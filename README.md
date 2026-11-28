@@ -191,6 +191,33 @@ display of a laptop taken into the field.
 
 ![The same campaign in English and in German, each with names typed in its language](docs/images/languages.png)
 
+## Standards
+
+OkeyDocu takes its limits, test plans, inspection questions and hints from the standards below.
+It names them where it uses them, in the measuring basis of every function and in the
+questions of a plan, and words them in its own words: no text of a standard is shipped. They
+inform the inspector; they do not stand in for the standard, and the inspector decides what
+applies to an inspection and checks the edition in force.
+
+- **Verification of installations:** DIN VDE 0100-600:2017 (IEC 60364-6), with
+  DIN VDE 0100-410 for the disconnection of supply and DIN VDE 0100-520 with DIN 18015-1 for
+  the voltage drop.
+- **Electrical equipment of machines:** EN 60204-1:2018 (VDE 0113-1), chapter 18 as amended by
+  A1:2025: protective bonding, insulation, voltage, residual voltage, loop impedance and
+  functional tests, the short-circuit current rating of the machine and the documents of
+  annex I. For those documents the plan of a machine inspection names IEC 82079-1,
+  IEC 61082-1, IEC 81346-1 and -2, IEC 62023, IEC 62027, IEC 61666, IEC 62491 and the safety
+  signs of ISO 7010; for the control cabinet EN 61439-1.
+- **Electrical equipment after repair and in periodic testing:** DIN EN 50678 (VDE 0701) and
+  DIN EN 50699 (VDE 0702), for protective conductor resistance and touch current, the latter
+  measured as IEC 60990 describes.
+- **Measuring methods and instruments:** the IEC 61557 series, part 2 (insulation), 3 (loop
+  impedance), 4 (continuity), 6 (RCD), 7 (phase sequence), 8 (insulation monitoring),
+  11 (residual current monitors) and 13 (current clamps); VDE 0413 for the conditions under
+  which such instruments measure as specified.
+- **Protective devices:** EN 60898-1 and IEC 60947-2 for the tripping curves of circuit
+  breakers, IEC 62020-1 for residual current monitors.
+
 ## Status
 
 OkeyDocu is in active development and has not had its first release. The test plans and limits
