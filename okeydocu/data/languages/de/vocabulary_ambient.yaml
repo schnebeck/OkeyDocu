@@ -5,6 +5,8 @@ texts:
   Air temperature: Lufttemperatur
   Battery voltage of the sensor: Batteriespannung des Sensors
   Ambient conditions: Umgebungsbedingungen
+  Air pressure: Luftdruck
+  Wind speed: Windgeschwindigkeit
   # Symbols
   r.H.: r. F.
   T/r.H.: T/r. F.

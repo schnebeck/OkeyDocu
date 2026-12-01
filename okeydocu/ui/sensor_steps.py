@@ -6,12 +6,9 @@
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""A search over several models listens with each of them at once: BlueZ serves several
-searches together, and every model's search ends with the same deadline or stop."""
+"""Steps run beside the card, and the mark of an enrolled sensor."""
 
 from __future__ import annotations
-
-import threading
 
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
@@ -39,27 +36,6 @@ class Step(QThread):
             self.done.emit(self.work())
         except DeviceError as error:
             self.failed.emit(tr(str(error)))
-
-
-def scan_all(enrolments: dict, seconds: float, heard, stopped) -> list:
-    """Every sensor any of `enrolments` (key to Enrolment) hears; a model that fails is left
-    out as long as another one listens."""
-    found, failures = [], []
-
-    def listen(enrolment) -> None:
-        try:
-            found.extend(enrolment.scan(seconds, heard, stopped))
-        except DeviceError as error:
-            failures.append(error)
-    threads = [threading.Thread(target=listen, args=(enrolment,), daemon=True)
-               for enrolment in enrolments.values()]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join(seconds + 30)
-    if failures and len(failures) == len(threads):
-        raise failures[0]
-    return found
 
 
 def mark(enrolled: bool) -> QIcon:

@@ -163,8 +163,9 @@ serial port, such as `LEQ,A,F,78.4,2026-05-04T10:15:02`.
    - `preparing`: what the operator is told while the program gets the instrument ready;
    - `simulated`: for a software instrument whose readings may never be signed;
    - `enrolment`: an `Enrolment` for a wireless sensor that is made known once (instructions,
-     and the functions that list the sensors in reach, let one show itself, keep it under a
-     name, drop it and tell whether it is kept);
+     and the functions that recognise one of its sensors in an advertisement heard, let one
+     show itself, keep it under a name, drop it and tell whether it is kept; the search
+     itself is one for all models, `devices/sensor_search.py`);
 
    The settings offer every kind with a pairing or an enrolment in one searchable choice,
    “Add instrument”, so their number does not change the card.

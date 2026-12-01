@@ -313,6 +313,25 @@ test. The report's head names the latest such measurement as the test conditions
 time and the sensor that took it, and the list of instruments marks the sensor as not
 calibrated, its values for information.
 
+### WEATHERmeter
+
+`devices/weathermeter/` reads the Tempest (WeatherFlow) WEATHERmeter, a hand-held meter of
+wind, temperature, humidity and air pressure. It sends no readings openly: it is woken by a
+short press of its centre button, and once a program connects and switches on the
+notifications of characteristic `961f0005`, a packet of 16 bytes arrives every second
+(`protocol.py`: wind in mm/s, temperature in tenths of a degree, humidity in percent, pressure
+in tenths of a hectopascal). Nothing is written to it beyond that. The driver holds the
+connection while its window is open and connects anew whenever the meter is woken again; a
+meter left without a connection switches itself off. It has no display, so it is pointed out
+by connecting to it. Its readings settle like those of the climate sensors, with a step of
+0.15 °C, since tenths flicker by one while the air stands. The meters enrolled are kept in
+`weathermeters.json` in the user's data folder.
+
+Sensors of every model are found in one search (`devices/sensor_search.py`): BlueZ does not
+start a second search of the same program beside a first one, so each model only recognises
+its own among the advertisements heard (`Enrolment.recognise`). The settings offer the class
+"Every sensor" before the single models.
+
 ### PROFITEST PRIME
 
 USB CDC at 115200 8N1 or Bluetooth over an RFCOMM socket (channel 1). The inspector only chooses the

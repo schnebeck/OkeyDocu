@@ -33,6 +33,8 @@ def conditions_text(service, campaign_id: int, names: dict[str, str]) -> str:
     text = tr("{temperature} \u00b0C", temperature=decimal(values["t_air"], 1))
     if "rh" in values:
         text += ", " + tr("{humidity} % r.H.", humidity=decimal(values["rh"], 0))
+    if "p_air" in values:
+        text += ", " + tr("{pressure} hPa", pressure=decimal(values["p_air"], 0))
     when = moment(datetime.fromisoformat(latest["local_time"]))
     instrument = names.get(latest["device_serial"] or "", "")
     said = tr("measured {moment} with {instrument}", moment=when, instrument=instrument) \

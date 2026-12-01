@@ -46,7 +46,13 @@ def enrolment(release: threading.Event):
     def slow_enrol(port, name, given_up):
         release.wait(5)
         return enrol(port, name, given_up)
-    return climate(scan=lambda seconds, heard, stopped: [FOUND], enrol=slow_enrol)
+    return climate(enrol=slow_enrol)
+
+
+def searching(monkeypatch, scan):
+    """The radio stood in for: `scan(seconds, heard, stopped)` is the one search."""
+    monkeypatch.setattr("okeydocu.ui.sensor_enrolment.search",
+                        lambda recognisers, seconds, heard, stopped: scan(seconds, heard, stopped))
 
 
 def test_an_enrolment_given_up_keeps_nothing_and_the_card_closes_at_once(window, qtbot,
@@ -107,7 +113,7 @@ def test_an_enrolled_sensor_is_marked_and_its_button_unenrols_it(window, monkeyp
     assert known_sensors() == [] and card.enrol_button.text() == tr("Enrol")
 
 
-def test_the_list_fills_while_the_search_runs(window, qtbot):
+def test_the_list_fills_while_the_search_runs(window, qtbot, monkeypatch):
     release = threading.Event()
 
     def scan(seconds, heard, stopped):
@@ -117,7 +123,8 @@ def test_the_list_fills_while_the_search_runs(window, qtbot):
                 break
             release.wait(0.05)
         return [FOUND]
-    card = SensorEnrolmentOverlay(climate(scan=scan), window)
+    searching(monkeypatch, scan)
+    card = SensorEnrolmentOverlay(climate(), window)
     card.search()
     qtbot.waitUntil(lambda: card.sensors.count() == 1, timeout=3000)
     assert card._busy()  # still listening
@@ -137,16 +144,17 @@ def test_a_sensor_listed_is_usable_at_once_and_ends_the_search(window, qtbot, mo
                 break
             threading.Event().wait(0.05)
         return [FOUND]
-    card = SensorEnrolmentOverlay(climate(scan=scan, point_out=lambda port: shown.append(port)
-                                          or 123), window)
+    searching(monkeypatch, scan)
+    card = SensorEnrolmentOverlay(climate(point_out=lambda port: shown.append(port)
+                                          or "shows 123"), window)
     card.search()
     qtbot.waitUntil(lambda: card.sensors.count() == 1, timeout=3000)
     card.sensors.setCurrentRow(0)
     assert card.show_button.isEnabled() and card.enrol_button.isEnabled()
     card.show_button.click()
     qtbot.waitUntil(lambda: shown == [ADDRESS], timeout=3000)
-    qtbot.waitUntil(lambda: not card._busy(), timeout=3000)
-    assert "123" in card.status.text()
+    # The thread ends before its result is delivered: wait for the result itself.
+    qtbot.waitUntil(lambda: "123" in card.status.text(), timeout=3000)
 
 
 def test_the_kinds_to_add_are_one_searchable_choice(window, monkeypatch):
@@ -163,7 +171,7 @@ def test_the_kinds_to_add_are_one_searchable_choice(window, monkeypatch):
     assert opened == [["climate"]]
     card.adding.kinds.setCurrentIndex(0)  # the class: every sensor at once
     card.adding.add_button.click()
-    assert opened[-1] == ["climate"]
+    assert opened[-1] == ["climate", "weathermeter"]
 
 
 def test_the_sensors_found_are_narrowed_by_a_filter(window):

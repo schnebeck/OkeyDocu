@@ -17,7 +17,6 @@ from ...model import DeviceIdentity
 from ..base import DeviceError, FoundInstrument
 from ..driver_info import DriverInfo, Enrolment
 from . import guides
-from .bluez import Bluez
 from .driver import ClimateSensor
 from .known import KnownSensor, forget, known_sensors, remember
 from .protocols import decode
@@ -37,28 +36,19 @@ def find() -> list[FoundInstrument]:
             for sensor in known_sensors()]
 
 
-def scan(seconds: float, heard=lambda found: None, stopped=lambda: False) -> list[FoundInstrument]:
-    """Every sensor heard within `seconds`, each told to `heard` the moment it is; `stopped`
-    ends the search early."""
-    found: dict[str, FoundInstrument] = {}
-    bus = Bluez()
-    try:
-        for advert in bus.listen(seconds, stopped):
-            decoded = decode(advert.service_data)
-            if decoded is not None and advert.address not in found:
-                protocol, reading = decoded
-                label = f"{advert.name or advert.address}  {tr(protocol.label)}"
-                if reading.temperature is not None:
-                    label += f"  {reading.temperature:.1f} \u00b0C"
-                found[advert.address] = FoundInstrument(KEY, label, advert.address,
-                                                        advert.name or "")
-                heard(found[advert.address])
-    finally:
-        bus.close()
-    return list(found.values())
+def recognise(advert) -> FoundInstrument | None:
+    """A sensor heard that sends its readings in one of the known protocols."""
+    decoded = decode(advert.service_data)
+    if decoded is None:
+        return None
+    protocol, reading = decoded
+    label = f"{advert.name or advert.address}  {tr(protocol.label)}"
+    if reading.temperature is not None:
+        label += f"  {reading.temperature:.1f} \u00b0C"
+    return FoundInstrument(KEY, label, advert.address, advert.name or "")
 
 
-def point_out(port: str) -> int:
+def point_out(port: str) -> str:
     return ClimateSensor(port).point_out()
 
 
@@ -99,7 +89,7 @@ DRIVER = DriverInfo(
     find=find,
     guide=guides.guide_for,
     guided=tuple(guides.GUIDES),
-    enrolment=Enrolment(INSTRUCTIONS, scan, point_out, enrol,
+    enrolment=Enrolment(INSTRUCTIONS, recognise, point_out, enrol,
                         forget, lambda port: any(sensor.address == port
                                                  for sensor in known_sensors())),
     companion=True,

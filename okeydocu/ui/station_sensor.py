@@ -28,9 +28,6 @@ from .station_texts import actions_text
 TICK_MS = 1000
 
 
-def shown_text(number: int) -> str:
-    return tr("Within a few seconds the sensor chosen shows {number} with a face, for half a"
-              " minute and in turn with its temperature.", number=number)
 
 
 class SensorStations:
@@ -75,7 +72,7 @@ class SensorStations:
 
         def work():
             try:
-                self.pointed.emit(shown_text(self.sensor.point_out()))
+                self.pointed.emit(self.sensor.point_out())
             except DeviceError as error:
                 self.pointed.emit(tr(str(error)))
         threading.Thread(target=work, daemon=True, name="point-out").start()
@@ -104,15 +101,20 @@ class SensorStations:
     def _live_text(self, reading, age: float, left: float) -> str:
         if not reading.complete:
             return "<p>" + escape(tr("Waiting for the first reading of the sensor \u2026")) + "</p>"
-        values = tr("{temperature} \u00b0C, {humidity} % r.H.",
-                    temperature=decimal(reading.temperature, 1),
-                    humidity=decimal(reading.humidity, 0))
+        values = escape(tr("{temperature} \u00b0C, {humidity} % r.H.",
+                           temperature=decimal(reading.temperature, 1),
+                           humidity=decimal(reading.humidity, 0)))
+        if reading.pressure is not None:
+            values += ", " + escape(tr("{pressure} hPa", pressure=decimal(reading.pressure, 1)))
+        if reading.wind is not None:  # beside the others, in smaller type
+            values += "</b><br><span style='font-size:11pt'>" + escape(
+                tr("Wind {speed} m/s", speed=decimal(reading.wind, 1))) + "</span><b>"
         if left > 0:
             state = tr("Still settling: {seconds} s of steady readings are missing.",
                        seconds=f"{left:.0f}")
         else:
             state = tr("Steady: less than 0.1 \u00b0C of change for a minute.")
-        text = f"<p style='font-size:16pt'><b>{escape(values)}</b></p><p>{escape(state)}</p>"
+        text = f"<p style='font-size:16pt'><b>{values}</b></p><p>{escape(state)}</p>"
         if age > 30:
             text += "<p>" + escape(tr("Last heard {seconds} s ago.", seconds=f"{age:.0f}")) \
                 + "</p>"

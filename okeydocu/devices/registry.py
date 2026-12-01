@@ -64,8 +64,10 @@ def _load_builtin() -> None:
     from .climate.simulated import DRIVER as SIMULATED_CLIMATE
     from .profitest_prime.info import DRIVER as PROFITEST_PRIME
     from .simulator import DRIVER as SIMULATOR
+    from .weathermeter.info import DRIVER as WEATHERMETER
 
     register_driver(PROFITEST_PRIME)
     register_driver(SIMULATOR)
     register_driver(CLIMATE)
     register_driver(SIMULATED_CLIMATE)
+    register_driver(WEATHERMETER)

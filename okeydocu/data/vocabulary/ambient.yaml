@@ -13,10 +13,14 @@
 quantities:
   temperature: {unit: °C, name: Temperature}
   humidity: {unit: "%", name: Relative humidity}
+  pressure: {unit: hPa, name: Air pressure}
+  speed: {unit: m/s, name: Speed}
 
 results:
   t_air: {symbol: T, quantity: temperature, name: Air temperature}
   rh: {symbol: r.H., quantity: humidity, name: Relative humidity}
+  p_air: {symbol: p, quantity: pressure, name: Air pressure}
+  v_wind: {symbol: v_wind, quantity: speed, name: Wind speed}
   u_battery: {symbol: U_batt, quantity: voltage, name: Battery voltage of the sensor}
 
 functions:

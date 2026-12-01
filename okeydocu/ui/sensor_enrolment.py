@@ -22,11 +22,11 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, \
     QPushButton
 
+from ..devices.sensor_search import search
 from ..l10n import plural, tr
 from .button_width import widest
 from .overlay import Overlay
-from .sensor_steps import Step, mark, scan_all
-from .station_sensor import shown_text
+from .sensor_steps import Step, mark
 
 FOUND = Qt.ItemDataRole.UserRole
 SCAN_S = 30.0  # a sensor that has just been connected may stay silent for a while
@@ -158,8 +158,9 @@ class SensorEnrolmentOverlay(Overlay):
             return
         self.sensors.clear()
         self.name.clear()
-        self._run(lambda step: scan_all(self.enrolments, SCAN_S, step.news.emit,
-                                        lambda: self.pending is not None or self.given_up),
+        recognisers = [enrolment.recognise for enrolment in self.enrolments.values()]
+        self._run(lambda step: search(recognisers, SCAN_S, step.news.emit,
+                                      lambda: self.pending is not None or self.given_up),
                   tr("Listening for sensors \u2026"), self._listed, self._add)
         self.searching = True
 
@@ -193,7 +194,7 @@ class SensorEnrolmentOverlay(Overlay):
         port = self._chosen().port
         enrolment = self._of(self._chosen())
         self._run(lambda _: enrolment.point_out(port), tr("Connecting to the sensor \u2026"),
-                  lambda number: self.status.setText(shown_text(number)))
+                  self.status.setText)
 
     def accept(self) -> None:
         """Enrols the sensor chosen, or unenrols it if it is enrolled."""

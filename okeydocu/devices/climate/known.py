@@ -32,12 +32,13 @@ class KnownSensor:
     firmware: str = ""
 
 
-def _path(folder: Path | None) -> Path:
-    return (folder or data_dir()) / FILE
+def _path(folder: Path | None, file: str) -> Path:
+    return (folder or data_dir()) / file
 
 
-def known_sensors(folder: Path | None = None) -> list[KnownSensor]:
-    path = _path(folder)
+def known_sensors(folder: Path | None = None, file: str = FILE) -> list[KnownSensor]:
+    """Each model keeps its list in a file of its own, named by `file`."""
+    path = _path(folder, file)
     if not path.exists():
         return []
     try:
@@ -47,15 +48,15 @@ def known_sensors(folder: Path | None = None) -> list[KnownSensor]:
         return []
 
 
-def remember(sensor: KnownSensor, folder: Path | None = None) -> None:
+def remember(sensor: KnownSensor, folder: Path | None = None, file: str = FILE) -> None:
     """Adds a sensor, or replaces the entry with its address."""
-    entries = [known for known in known_sensors(folder) if known.address != sensor.address]
+    entries = [known for known in known_sensors(folder, file) if known.address != sensor.address]
     entries.append(sensor)
-    _path(folder).write_text(json.dumps([asdict(entry) for entry in entries], indent=1,
+    _path(folder, file).write_text(json.dumps([asdict(entry) for entry in entries], indent=1,
                                         ensure_ascii=False), encoding="utf-8")
 
 
-def forget(address: str, folder: Path | None = None) -> None:
-    entries = [known for known in known_sensors(folder) if known.address != address]
-    _path(folder).write_text(json.dumps([asdict(entry) for entry in entries], indent=1,
+def forget(address: str, folder: Path | None = None, file: str = FILE) -> None:
+    entries = [known for known in known_sensors(folder, file) if known.address != address]
+    _path(folder, file).write_text(json.dumps([asdict(entry) for entry in entries], indent=1,
                                         ensure_ascii=False), encoding="utf-8")

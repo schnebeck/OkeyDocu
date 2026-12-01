@@ -52,3 +52,14 @@ texts:
   "Enrolled: {name}": "Angemeldet: {name}"
   "Unenrolled: {name}": "Abgemeldet: {name}"
   Filter by kind, name or protocol: Filtern nach Typ, Name oder Protokoll
+  # WEATHERmeter
+  WEATHERmeter: WEATHERmeter
+  "WEATHERmeter {name}": "WEATHERmeter {name}"
+  "{pressure} hPa": "{pressure} hPa"
+  "Wind {speed} m/s": "Wind {speed} m/s"
+  Wake up: Aufwecken
+  The meter chosen blinks fast while the program is connected to it.: Das gewählte Messgerät blinkt schnell, solange das Programm mit ihm verbunden ist.
+  The sensor is not in reach. Wake it up and try again.: Der Sensor ist nicht in Reichweite. Wecken Sie ihn auf und versuchen Sie es noch einmal.
+  "Press the centre button of the meter briefly; it wakes even if its light shows nothing.": "Drücken Sie kurz die mittlere Taste des Messgeräts; es wacht auch dann auf, wenn seine Leuchte nichts zeigt."
+  "The program connects as soon as it hears the meter. A phone app in reach may take the meter first: close it or switch off Bluetooth on the phone. Without a connection the meter switches itself off again after a short while.": "Das Programm verbindet sich, sobald es das Messgerät hört. Eine Telefon-App in Reichweite kann das Messgerät zuerst übernehmen: Schließen Sie sie oder schalten Sie Bluetooth am Telefon aus. Ohne Verbindung schaltet sich das Messgerät nach kurzer Zeit wieder aus."
+  "<p>The Tempest (WeatherFlow) WEATHERmeter is found once it is woken: press its centre button briefly, even if its light shows nothing, then search. A phone app in reach may take it first: close the app or switch off Bluetooth on the phone. It sends no readings openly and is listed by its name, with the number on its back. Identifying it connects for some seconds.</p>": "<p>Das Tempest-WEATHERmeter (WeatherFlow) wird gefunden, sobald es aufgeweckt ist: Drücken Sie kurz seine mittlere Taste, auch wenn die Leuchte nichts zeigt, und suchen Sie dann. Eine Telefon-App in Reichweite kann es zuerst übernehmen: Schließen Sie die App oder schalten Sie Bluetooth am Telefon aus. Es sendet keine Messwerte offen und erscheint mit seinem Namen und der Nummer auf seiner Rückseite. Beim Identifizieren verbindet sich das Programm für einige Sekunden.</p>"

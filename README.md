@@ -68,7 +68,7 @@ instrument booked stand in one choice, and the report lists every instrument.
 ![The campaign head names the PROFITEST PRIME and a climate sensor booked beside it; the guide choice offers the sensor's measurement](docs/images/instruments-head.png)
 
 A small Bluetooth climate sensor (such as the LYWSD03MMC with the open pvvx firmware) is one of
-them. Sensors are found by model or as a whole class, narrowed by a filter, and an enrolled one
+them, the Tempest WEATHERmeter another, with air pressure and wind besides. Sensors are found by model or as a whole class, narrowed by a filter, and an enrolled one
 carries a green dot. Identifying a sensor makes its display show a number named in the window,
 so the right one is found among several; it is then enrolled once under a name of its own.
 

@@ -36,11 +36,9 @@ class Enrolment:
     shows itself on its display, and it is kept under a name of the tester's choosing."""
 
     instructions: str  # simple markup allowed
-    # Seconds to listen, what to tell of each sensor the moment it is heard, and whether to
-    # stop early; all heard.
-    scan: Callable[[float, Callable[[FoundInstrument], None], Callable[[], bool]],
-                   list[FoundInstrument]]
-    point_out: Callable[[str], int]  # port in; the number the sensor now shows out
+    # An advertisement heard in: the sensor it tells of, if it is one of this model's.
+    recognise: Callable[[object], FoundInstrument | None]
+    point_out: Callable[[str], str]  # port in; what the sensor now does to show itself out
     # Port, name and whether the tester has given up in; the sensor kept, or None if given up.
     enrol: Callable[[str, str, Callable[[], bool]], FoundInstrument | None]
     forget: Callable[[str], None]  # port: the sensor is no longer offered

@@ -32,12 +32,21 @@ TURN_S, POLL_S, STALE_S = 8.0, 10.0, 120.0
 FUNCTION = "ambient"
 
 
+def shown_text(number: int) -> str:
+    return tr("Within a few seconds the sensor chosen shows {number} with a face, for half a"
+              " minute and in turn with its temperature.", number=number)
+
+
 def measurement(reading: Reading, moment: datetime) -> MeterMeasurement:
     """The figures of one reading, without a verdict: no standard sets a limit for them."""
     def value(key, label, text):
         return ResultValue(key, label, Quantity.parse(text), Verdict.NOT_EVALUATED, "", "")
     results = [value("t_air", "T", f"{reading.temperature:.2f}\u00b0C"),
                value("rh", "r.H.", f"{reading.humidity:.1f}%")]
+    if reading.pressure is not None:
+        results.append(value("p_air", "p", f"{reading.pressure:.1f}hPa"))
+    if reading.wind is not None:
+        results.append(value("v_wind", "v", f"{reading.wind:.2f}m/s"))
     if reading.battery_mv:
         results.append(value("u_battery", "U_batt", f"{reading.battery_mv / 1000:.3f}V"))
     return MeterMeasurement(str(uuid.uuid4()), FUNCTION, moment.replace(microsecond=0),
@@ -153,14 +162,14 @@ class ClimateSensor(MeterDriver):
             return DeviceIdentity(serial_no=self.address, name=bus.name(self.address), **found)
         return self._connected(work)
 
-    def point_out(self, seconds: int = commands.SHOW_S) -> int:
-        """Shows a number of its own and a face on the display of this very sensor; the number,
-        for the tester to look for among several sensors."""
+    def point_out(self, seconds: int = commands.SHOW_S) -> str:
+        """Shows a number of its own and a face on the display of this very sensor; what the
+        tester is to look for among several sensors, in words."""
         number = random.randint(*commands.SHOWN)
         # The display shows what was written; its echo is not waited for.
         self._connected(lambda bus: bus.ask(bus.characteristic(self.address, commands.COMMANDS),
                                             commands.show(number, seconds), needed=False))
-        return number
+        return shown_text(number)
 
     def rename(self, name: str) -> None:
         self._connected(lambda bus: bus.ask(bus.characteristic(self.address, commands.COMMANDS),

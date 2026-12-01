@@ -23,7 +23,7 @@ from ..base import Capability, DeviceError, LiveReading, MeterDriver
 from ..driver_info import DriverInfo
 from . import guides
 from .commands import SHOW_S, SHOWN
-from .driver import STALE_S, measurement
+from .driver import STALE_S, measurement, shown_text
 from .protocols import Reading
 from .settling import Settling
 
@@ -68,10 +68,10 @@ class SimulatedClimate(MeterDriver):
     def identify(self) -> DeviceIdentity:
         return DeviceIdentity("OkeyDocu", N_("Simulated climate sensor"), self.address, "1.0")
 
-    def point_out(self, seconds: int = SHOW_S) -> int:
+    def point_out(self, seconds: int = SHOW_S) -> str:
         if not self.started:
             raise DeviceError(N_("The sensor is not in reach."))
-        return random.randint(*SHOWN)
+        return shown_text(random.randint(*SHOWN))
 
     def read_clock(self) -> datetime:
         return datetime.now()

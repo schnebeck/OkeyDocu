@@ -32,6 +32,8 @@ class Reading:
     battery_mv: int | None = None
     battery_pct: int | None = None
     packet: int | None = None  # counter that changes with every new measurement
+    pressure: float | None = None  # hectopascal
+    wind: float | None = None  # metres per second
 
     @property
     def complete(self) -> bool:
