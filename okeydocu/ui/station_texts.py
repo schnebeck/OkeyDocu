@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from html import escape
 
-from ..devices.guide import PROBE, Guide
+from ..devices.guide import CLAMP, Guide
 from ..l10n import tr
 from ..vocabulary.basis import basis_of
 
@@ -81,7 +81,7 @@ def prepared_text(guide: Guide) -> str:
 
 def leads_text(guide: Guide) -> str:
     steps = "".join(f"<li>{escape(tr(lead.text))}</li>" for lead in guide.leads)
-    plugs = ", ".join(sorted(lead.plug for lead in guide.leads if lead.tool == PROBE))
+    plugs = ", ".join(sorted(lead.plug for lead in guide.leads if lead.tool != CLAMP))
     caution = (f"<p style='color:{CAUTION}'>⚠ {escape(tr(guide.caution))}</p>"
                if guide.caution else "")
     plugged = tr("Leads {plugs} are plugged into their rows of sockets.", plugs=plugs)

@@ -48,6 +48,9 @@ def test_a_sensor_booked_beside_is_guided_and_its_reading_filed_as_its_own(page,
     slot = book_sensor(page, app)
     starter = page.free.starter
     assert starter.slot_of("ambient") == slot and starter.slot_of("u") == 0
+    assert starter.choice.findData("ambient") < 0  # offered once the sensor is chosen
+    starter.chooser.choose(slot)
+    assert starter.choice.findData("u") < 0
     starter.choice.setCurrentIndex(starter.choice.findData("ambient"))
     starter.button.click()
     window = page.guide_window

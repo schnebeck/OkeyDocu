@@ -62,10 +62,11 @@ data or the booking is put right. A setting the RCD does not state is named inst
 
 **Several instruments, and the conditions of the test.** Further instruments are booked into a
 campaign beside its own, right from the campaign's head, and out again while they have not
-measured. Each reading names the instrument it came from, the guided measurements of every
-instrument booked stand in one choice, and the report lists every instrument.
+measured. The instrument to measure with is chosen in a search field, by its picture, name or
+a measurement it can take; each reading names the instrument it came from, and the report lists
+every instrument.
 
-![The campaign head names the PROFITEST PRIME and a climate sensor booked beside it; the guide choice offers the sensor's measurement](docs/images/instruments-head.png)
+![The campaign head names the PROFITEST PRIME and a climate sensor booked beside it; the sensor is chosen and its measurement offered](docs/images/instruments-head.png)
 
 A small Bluetooth climate sensor (such as the LYWSD03MMC with the open pvvx firmware) is one of
 them, the Tempest WEATHERmeter another, with air pressure and wind besides. Sensors are found by model or as a whole class, narrowed by a filter, and an enrolled one

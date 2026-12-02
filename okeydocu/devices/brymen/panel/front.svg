@@ -89,12 +89,14 @@
 <circle cx="420" cy="917" r="17" fill="#a3271e"/>
 <circle cx="420" cy="917" r="13.5" fill="url(#socket)"/>
 <circle cx="420" cy="917" r="5" fill="#050505"/></g>
-<rect x="94" y="853" width="52" height="24" rx="6" fill="#151618" stroke="#4a4f55" stroke-width="1.5"/>
+<g id="contacts-earth"><rect x="94" y="853" width="52" height="24" rx="6" fill="#151618" stroke="#4a4f55" stroke-width="1.5"/>
 <circle cx="109" cy="865" r="5" fill="#050505"/>
 <circle cx="131" cy="865" r="5" fill="#050505"/>
-<rect x="394" y="853" width="52" height="24" rx="6" fill="#151618" stroke="#4a4f55" stroke-width="1.5"/>
+</g>
+<g id="contacts-v"><rect x="394" y="853" width="52" height="24" rx="6" fill="#151618" stroke="#4a4f55" stroke-width="1.5"/>
 <circle cx="409" cy="865" r="5" fill="#050505"/>
 <circle cx="431" cy="865" r="5" fill="#050505"/>
+</g>
 <path d="M114.0,817.0 L126.0,817.0 M116.0,820.0 L124.0,820.0 M118.0,823.0 L122.0,823.0 M120.0,817.0 L120.0,812.0 M102.0,819.0 L111.0,819.0 M108.0,816.0 L111.0,819.0 L108.0,822.0 M138.0,819.0 L129.0,819.0 M132.0,816.0 L129.0,819.0 L132.0,822.0" stroke="#e2473b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
 <text x="120.0" y="839.1" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" fill="#e2473b" text-anchor="middle" font-weight="bold">200mA</text>
 <text x="208.0" y="857.7" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#eef0f1" text-anchor="middle" font-weight="bold">⊖ INS.</text>

@@ -28,6 +28,7 @@ from .board import UNIT, row_height
 from .elided_label import ElidedLabel
 from .framed import TEXT, Framed
 from .guide_starter import GuideStarter
+from .instrument_choice import named_instruments
 from .instruction_panel import InstructionPanel
 from .overlay import Overlay
 from .status_badges import BAD, GOOD
@@ -182,7 +183,8 @@ class FreeRunView(Framed):
         by_eye = is_manual(campaign["driver"])  # its guides need no connection
         self.starter.show_campaign(campaign["driver"] if driver is not None or by_eye else "",
                                    measured_functions(self.app.db, campaign["id"]),
-                                   booked_beside(self.app.service, campaign["id"]))
+                                   booked_beside(self.app.service, campaign["id"]),
+                                   named_instruments(self.app.service, campaign["id"]))
         if driver is None:
             self._say(BY_EYE_GUIDANCE if by_eye else
                       IMPORT_GUIDANCE if campaign["driver"] == IMPORTED else MANUAL_GUIDANCE)

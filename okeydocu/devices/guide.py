@@ -38,6 +38,7 @@ LOWER, UPPER = "lower", "upper"  # how a limit bounds a reading
 
 
 PROBE, CLAMP = "probe", "clamp"
+REMOTE = "remote"  # a probe with a TEST button of its own, to start the test at the test point
 # Asked of the element a guide is taken for: where the RCD stands that the measurement needs.
 # An RCD of the building installation stands in front and is no element of the structure.
 RCD_PLACE, IN_FRONT = "rcd_place", "upstream"

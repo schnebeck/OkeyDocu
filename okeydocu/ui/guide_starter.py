@@ -6,10 +6,10 @@
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Offered are the measurements the instrument's driver has a guide for, followed by those of
-the instruments booked beside it, each kept with the slot of its instrument. The first of a
-kind in a campaign is guided through all stations; once one is there, a repeat passes by what
-stays as it was."""
+"""Where more than one instrument is booked, the instrument to measure with is chosen first,
+by search; offered are then the measurements its driver has a guide for, each kept with the
+slot of its instrument. The first of a kind in a campaign is guided through all stations;
+once one is there, a repeat passes by what stays as it was."""
 
 from __future__ import annotations
 
@@ -21,6 +21,8 @@ from ..l10n import N_, tr
 from .board import UNIT
 from .button_width import widest
 from .dial_icons import BADGE, dial_icon
+from .common import function_short
+from .instrument_choice import InstrumentChoice, Offered
 
 LEAST = 16  # characters of a name the choice keeps in view when room is short
 FIRST, REPEAT = N_("Guided measurement …"), N_("Guided repeat …")
@@ -43,40 +45,66 @@ class GuideStarter(QWidget):
         self.choice.setMinimumWidth(BADGE.width() + 40
                                     + self.choice.fontMetrics().averageCharWidth() * LEAST)
         self.choice.currentIndexChanged.connect(lambda _: self._label())
+        self.sources: list = []  # slot and DriverInfo of each instrument with guides
+        self.chooser = InstrumentChoice()
+        self.chooser.chosen.connect(lambda _: self._fill())
         self.button = QPushButton()
         self.button.clicked.connect(self._request)
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(2 * UNIT)
+        row.addWidget(self.chooser)
         row.addWidget(self.choice)
         row.addWidget(self.button)
         self.hide()
 
     def show_campaign(self, driver: str, measured: set[str],
-                      beside: tuple[tuple[int, str], ...] = ()) -> None:
+                      beside: tuple[tuple[int, str], ...] = (),
+                      named: dict[int, tuple[str, tuple[str, ...]]] | None = None) -> None:
         """`driver` is the key of the instrument measuring, empty without one; `measured` the
         functions the campaign has readings of; `beside` slot and driver of each instrument
-        booked beside it."""
+        booked beside it; `named` by slot the name of each instrument and further words it is
+        found by."""
         info = driver_info(driver) if driver else None
         self.measured = measured
+        own = ((0, info),) if info is not None else ()
+        self.sources = [(slot, info_of) for slot, info_of in
+                        own + tuple((slot, driver_info(key)) for slot, key in beside)
+                        if info_of is not None and info_of.guided]
+        keys = {0: driver, **dict(beside)}
+        named = named or {}
+        self.chooser.show_offered(
+            [Offered(slot, keys[slot], named.get(slot, (tr(info_of.label), ()))[0],
+                     tuple(tr(info_of.guide(function).title) for function in info_of.guided),
+                     tuple(function_short(function) for function in info_of.guided),
+                     named.get(slot, ("", ()))[1])
+             for slot, info_of in self.sources], self.chooser.slot)
         if info is not self.info or beside != self.beside:
             self.info, self.beside = info, beside
-            kept = self.choice.currentData()
-            self.choice.blockSignals(True)
-            self.choice.clear()
-            sources = ((0, info),) if info is not None else ()
-            for slot, info_of in sources + tuple((slot, driver_info(key)) for slot, key in beside):
-                for function in info_of.guided if info_of is not None else ():
-                    if self.choice.findData(function) >= 0:
-                        continue  # one guide per function, from the first instrument with it
-                    guide = info_of.guide(function)
-                    self.choice.addItem(dial_icon(info_of.panel, guide.selector),
-                                        tr(guide.title), function)
-                    self.choice.setItemData(self.choice.count() - 1, slot, SLOT)
-            self.choice.view().setMinimumWidth(self.choice.sizeHint().width())
-            self.choice.setCurrentIndex(max(self.choice.findData(kept), 0))
-            self.choice.blockSignals(False)
+            self._fill()
         self.setVisible(self.choice.count() > 0)
+        self._label()
+
+    def _fill(self) -> None:
+        """The measurements of the instrument chosen, each kept with its slot."""
+        kept = self.choice.currentData()
+        self.choice.blockSignals(True)
+        self.choice.clear()
+        for slot, info_of in self.sources:
+            if slot != self.chooser.slot:
+                continue
+            for function in info_of.guided:
+                guide = info_of.guide(function)
+                self.choice.addItem(dial_icon(info_of.panel, guide.selector), tr(guide.title),
+                                    function)
+                self.choice.setItemData(self.choice.count() - 1, slot, SLOT)
+        self.choice.view().setMinimumWidth(self.choice.sizeHint().width())
+        wanted = self.chooser.wanted.casefold()
+        searched = next((index for index in range(self.choice.count()) if wanted
+                         and wanted in self.choice.itemText(index).casefold()), -1)
+        self.choice.setCurrentIndex(searched if searched >= 0 else
+                                    max(self.choice.findData(kept), 0))
+        self.choice.blockSignals(False)
         self._label()
 
     def follow(self, position) -> None:
@@ -91,14 +119,16 @@ class GuideStarter(QWidget):
             self.choice.setCurrentIndex(self.choice.findData(served[0]))
 
     def slot_of(self, function: str) -> int:
-        """The slot of the instrument whose guide is offered for `function`."""
+        """The slot of the instrument chosen where it guides through `function`, else of the
+        first instrument that does, such as for a point of an inspection plan."""
         index = self.choice.findData(function)
-        return (self.choice.itemData(index, SLOT) or 0) if index >= 0 else 0
+        if index >= 0:
+            return self.choice.itemData(index, SLOT) or 0
+        return next((slot for slot, info in self.sources if function in info.guided), 0)
 
     def guide_of(self, function: str):
         slot = self.slot_of(function)
-        key = dict(self.beside).get(slot) if slot else None
-        info = driver_info(key) if key else self.info
+        info = dict(self.sources).get(slot)
         return info.guide(function) if info is not None else None
 
     def is_first(self, function: str) -> bool:

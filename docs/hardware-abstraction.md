@@ -197,7 +197,9 @@ Nothing in `ui/`, `store/`, `campaign/` or `reporting/` changes for a new instru
 stands for the meter where the program asks for an instrument and answers only who it is. Its
 guides end in the station kind `read`, and each `Guide` lists in `readout` the figures read off
 (`Readout`: result key, label, units, the range the meter can show, and a lower or upper
-limit with its proposal). Its panel drawing stands `upright` with `jacks` at its foot, and its
+limit with its proposal). A lead whose tool is `remote` ends in a remote probe with a TEST
+button of its own; its plug covers the button's contacts, named `contacts-…` after its jack
+in the drawing. Its panel drawing stands `upright` with `jacks` at its foot, and its
 display is an `Lcd` view instead of a `Screen`.
 
 ## A sensor beside the instrument: the climate sensor

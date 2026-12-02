@@ -355,7 +355,10 @@ meter reports nothing.
 The meter is drawn upright, after measures taken off a photo, in shapes of its own and without
 its maker's logo (`tools/bm877-svg.py` writes `devices/brymen/panel/`). It stands beside the
 test point, its leads red and black from single jacks at its foot (`PanelDrawing.upright`,
-`jacks`). Its segment display (`devices/lcd.py`, `ui/lcd_art.py`) draws every digit from seven
+`jacks`). Earth continuity and insulation are measured with the remote probe, which carries a
+TEST button of its own: the test is started at the test point, and the hands stay on the
+measurement. It is drawn with that button on its grip and with its plug reaching over the
+button's contacts above the jack (lead tool `remote`). Its segment display (`devices/lcd.py`, `ui/lcd_art.py`) draws every digit from seven
 segments, unlit ones faintly as on the glass, with the secondary reading, the symbols and the
 bar graph; it shows the test voltage selected, TEST while measuring, and after reading the
 figures typed in, with PASS or FAIL where COMPARE judges them. The guides are AC voltage with
@@ -681,7 +684,15 @@ it is disconnected, so that no reading hits a closed record.
 ## Guided measurement
 
 Measuring without a plan, the campaign offers the measurements the instrument's driver has a
-guide for (`ui/guide_starter.py`). The first measurement of a kind in a campaign opens its own
+guide for (`ui/guide_starter.py`). Where more than one instrument is booked, the instrument to
+measure with is chosen first in a search field (`ui/instrument_choice.py`): it lists the
+instruments booked, each with a small picture drawn from its front panel
+(`ui/instrument_pictures.py`), its name and the symbols of its measurements, and finds an
+instrument by name, maker, model, serial number, kind or measurement. The choice of
+measurements then holds that instrument's guides only, so a measurement two instruments can
+take is taken with the one chosen; a measurement searched for is chosen with it. A guide
+opened otherwise, such as for a point of an inspection plan, comes from the instrument chosen
+where it has one, else from the first booked that does. The first measurement of a kind in a campaign opens its own
 window (`ui/measuring_window.py`) that leads through the stations of the guide; no station can be
 skipped, but “Next” never waits for the instrument, the tester confirms by going on. A later
 measurement of the same kind is a repeat (`ui/repeat_run.py`): it runs the same stations and

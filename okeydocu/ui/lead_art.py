@@ -18,13 +18,14 @@ probe."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
 
-from ..devices.guide import CLAMP, PROBE
+from ..devices.guide import CLAMP, PROBE, REMOTE
 from .test_objects import Anchor
 
 LEAD, EDGE, PLUG = QColor("#8d949b"), QColor("#5f666d"), QColor("#b4bac0")
 HALO = QColor(238, 241, 244, 230)  # a lead laid later runs visibly over one laid before
+BUTTON = QColor("#e0a800")  # the TEST button on the grip of a remote probe
 SHAFT, TIP, INK = QColor("#3a3f45"), QColor("#e9ebed"), QColor("#1f2933")
 BEND = 14
 REACH = 64  # from the tip of a probe, or the conductor in a clamp, to the end of the handle
@@ -91,23 +92,32 @@ def paint_plug(painter: QPainter, plug: QRectF, marking: str, round_one: bool = 
         painter.drawRoundedRect(plug, 7, 7)
     bold = QFont(painter.font())
     bold.setBold(True)
+    for _ in range(8):  # smaller, down to about two thirds, until the marking fits the plug
+        if QFontMetricsF(bold).horizontalAdvance(marking) <= plug.width() - 6:
+            break
+        bold.setPointSizeF(bold.pointSizeF() * 0.95)
     painter.setFont(bold)
     painter.setPen(QColor("#f2f4f5") if color else INK)
     painter.drawText(plug, Qt.AlignmentFlag.AlignCenter, marking)
 
 
 def paint_probe(painter: QPainter, anchor: Anchor, marking: str, left: bool,
-                narrow: bool = False) -> None:
+                narrow: bool = False, button: bool = False) -> None:
     """The marking stands beside the grip, left of it with `left`. `narrow` breaks it into
-    two lines, so it fits between probes on neighbouring terminals."""
+    two lines, so it fits between probes on neighbouring terminals. A remote probe has a
+    thicker grip with its TEST button under the thumb, near the guard."""
     tip, side = anchor.point, anchor.side
     guard = QPointF(tip.x(), tip.y() + side * 18)
     grip_y = tip.y() + side * REACH
-    handle = QRectF(tip.x() - 7, min(guard.y(), grip_y), 14, abs(grip_y - guard.y()))
+    half = 9 if button else 7
+    handle = QRectF(tip.x() - half, min(guard.y(), grip_y), 2 * half, abs(grip_y - guard.y()))
     painter.setPen(QPen(EDGE, 1.2))
     painter.setBrush(PLUG)
     painter.drawRoundedRect(handle, 5, 5)
-    painter.drawEllipse(guard, 11, 4)
+    painter.drawEllipse(guard, 11 + half - 7, 4)
+    if button:
+        painter.setBrush(BUTTON)
+        painter.drawRoundedRect(QRectF(tip.x() - 6, guard.y() + side * 16 - 6, 12, 12), 3, 3)
     painter.setPen(QPen(SHAFT, 3))
     painter.drawLine(guard, tip)
     painter.setPen(QPen(TIP, 2))
@@ -152,4 +162,4 @@ def paint_lead(painter: QPainter, plug: QRectF, marking: str, path: QPainterPath
     if progress >= 0.85 and tool == CLAMP:
         paint_clamp(painter, anchor)
     elif progress >= 0.85:
-        paint_probe(painter, anchor, probe, left, narrow)
+        paint_probe(painter, anchor, probe, left, narrow, tool == REMOTE)

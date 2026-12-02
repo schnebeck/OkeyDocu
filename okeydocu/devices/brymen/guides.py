@@ -9,10 +9,12 @@
 """After the maker's manual of the BM870 series. The meter has no interface: each guide runs
 through rotary switch, leads, preparation and keys as with any instrument, and ends with the
 figures read off the display. The black lead goes into COM or, for insulation, into -INS; the
-red one, or the remote probe with its own TEST button, into the jack of the function. The
-earth continuity test measures with at least 200 mA up to 2.199 ohms and refuses a circuit with
-more than 2 V on it; the insulation test refuses one with more than 30 V and applies 100 to
-120 percent of the test voltage selected."""
+red one into the jack of the function. Earth continuity and insulation are measured with the
+remote probe in that jack: its own TEST button starts the test at the test point, so the hands
+stay on the measurement and need not reach for the meter. The earth continuity test measures
+with at least 200 mA up to 2.199 ohms and refuses a circuit with more than 2 V on it; the
+insulation test refuses one with more than 30 V and applies 100 to 120 percent of the test
+voltage selected."""
 
 from __future__ import annotations
 
@@ -20,7 +22,7 @@ from dataclasses import replace
 
 from ...l10n import N_
 from ..guide import (
-    CONFIGURE, CONNECT, LOWER, MEASURE, PLACE, READ, SELECT, UPPER, Action, Guide,
+    CONFIGURE, CONNECT, LOWER, MEASURE, PLACE, READ, REMOTE, SELECT, UPPER, Action, Guide,
     Lead, Readout, Station,
 )
 from . import screens
@@ -85,17 +87,17 @@ RESISTANCE = Guide(
 ZERO = Action(("key-hold", "key-compare"), N_(
     "With long leads: short the probes, press LOCK, then TEST, and press ZERO: the leads' own"
     " resistance is taken off the following readings. Press LOCK again to end."))
-EARTH_TEST = Action(("key-test",), N_(
-    "Press and hold TEST, on the meter or on the remote probe, until the reading stands. The"
-    " small digits show the measuring current, 200 mA up to 2.199 \u03a9; below 2 \u03a9 the"
-    " meter beeps."))
+EARTH_TEST = Action((), N_(
+    "Hold the remote probe on the contact and press and hold its TEST button until the reading"
+    " stands. The small digits show the measuring current, 200 mA up to 2.199 \u03a9; below"
+    " 2 \u03a9 the meter beeps."))
 PROTECTIVE_CONDUCTOR = Guide(
     "rlo", N_("Protective conductor resistance"), EARTH, "cee_plug",
     N_("CEE plug and housing of the machine"),
     (Lead(*COM, "body", N_("Place the black probe on a bare metal spot of the housing."),
           color=BLACK),
      Lead("200mA", "jack-earth", N_("remote probe"), "pe_pin",
-          N_("Place the remote probe on the PE contact of the CEE plug."), color=RED)),
+          N_("Place the remote probe on the PE contact of the CEE plug."), REMOTE, RED)),
     N_("Measure only dead: the plug is pulled."),
     element_features=("line_conductors", "n_conductor", "supply_connection"), live=False,
     preparation=(DEAD, (N_("Find a bare metal spot"), N_("Paint and rust falsify the result."))),
@@ -109,10 +111,10 @@ PROTECTIVE_CONDUCTOR = Guide(
 COMPARE = Action(("key-compare",), N_(
     "Press COMPARE and step on to the limit, such as 1 M\u03a9: after the test PASS or FAIL"
     " lights up beside the reading. Held for a second it ends."))
-INSULATION_TEST = Action(("key-test",), N_(
-    "Press and hold TEST, or press LOCK and then TEST for a lasting test, until the reading"
-    " stands. The flashing flash warns of the test voltage; the small digits show the voltage"
-    " actually applied."))
+INSULATION_TEST = Action((), N_(
+    "Press and hold the TEST button of the remote probe until the reading stands; for a lasting"
+    " test press LOCK on the meter first, then TEST once. The flashing flash warns of the test"
+    " voltage; the small digits show the voltage actually applied."))
 DISCHARGE = Action((), N_("Release TEST and leave the probes on: the meter discharges the test"
                           " point. The last reading stays on the display."))
 INSULATION_GUIDE = Guide(
@@ -121,8 +123,7 @@ INSULATION_GUIDE = Guide(
     (Lead("\u2212", "jack-ins", "\u2212INS", "pe_pin",
           N_("Place the black probe on the PE contact of the CEE plug."), color=BLACK),
      Lead("+", "jack-v", "+INS", "l_pin",
-          N_("Place the red probe or the remote probe on the contact of line conductor L1."),
-          color=RED)),
+          N_("Place the remote probe on the contact of line conductor L1."), REMOTE, RED)),
     N_("The probes carry the test voltage: do not touch them, and leave them on until the"
        " meter has discharged the test point."),
     element_features=("line_conductors", "n_conductor", "supply_connection"), live=False,

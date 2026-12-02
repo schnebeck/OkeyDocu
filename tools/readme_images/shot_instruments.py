@@ -43,6 +43,7 @@ def test_instruments(window, app, qtbot, monkeypatch):
     page.show_campaign(campaign)
     quiet(page)
     starter = page.free.starter
+    starter.chooser.choose(app.service.instruments(campaign)[-1].slot)
     starter.choice.setCurrentIndex(starter.choice.findData("ambient"))
     qtbot.wait(400)
     corner = page.header.mapTo(window, page.header.rect().topLeft())

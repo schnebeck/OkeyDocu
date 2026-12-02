@@ -165,11 +165,13 @@ def jacks() -> list[str]:
                   f'<circle cx="{x}" cy="{JACK_Y}" r="17" fill="#a3271e"/>',
                   f'<circle cx="{x}" cy="{JACK_Y}" r="13.5" fill="url(#socket)"/>',
                   f'<circle cx="{x}" cy="{JACK_Y}" r="5" fill="#050505"/></g>']
-    for x in (JACK_X[0], JACK_X[3]):  # the contacts of the remote probe's TEST button
-        parts.append(f'<rect x="{x - 26}" y="{JACK_Y - 64}" width="52" height="24" rx="6"'
-                     ' fill="#151618" stroke="#4a4f55" stroke-width="1.5"/>')
+    for x, element in ((JACK_X[0], "contacts-earth"), (JACK_X[3], "contacts-v")):
+        # the contacts of the remote probe's TEST button, above the jack it plugs into
+        parts.append(f'<g id="{element}"><rect x="{x - 26}" y="{JACK_Y - 64}" width="52"'
+                     ' height="24" rx="6" fill="#151618" stroke="#4a4f55" stroke-width="1.5"/>')
         parts += [f'<circle cx="{x + dx}" cy="{JACK_Y - 52}" r="5" fill="#050505"/>'
                   for dx in (-11, 11)]
+        parts.append('</g>')
     parts += [earth_icon(JACK_X[0], JACK_Y - 96),
               text(JACK_X[0], JACK_Y - 82, "200mA", 11.5, RED),
               text(JACK_X[1] - 12, JACK_Y - 64, "\u2296 INS.", 13, WHITE),

@@ -15,9 +15,9 @@ from PySide6.QtGui import QImage, QPainter
 
 from okeydocu.campaign.records import MANUAL
 from okeydocu.devices import find_instruments, is_manual
-from okeydocu.devices.brymen import info, panel
+from okeydocu.devices.brymen import guides, info, panel
 from okeydocu.devices.brymen.screens import insulation
-from okeydocu.devices.guide import READ
+from okeydocu.devices.guide import CONNECT, READ, REMOTE
 from okeydocu.model import DeviceIdentity, Verdict
 from okeydocu.ui.instrument_booking import InstrumentBookingOverlay
 from okeydocu.ui.lcd_art import paint_lcd
@@ -116,6 +116,40 @@ def test_a_campaign_by_hand_takes_it_as_its_own_and_lets_it_go_again(window, app
     assert card.release_button.isEnabled()  # nothing hangs on a meter read by eye
     card.release()
     assert app.service.campaign(created)["driver"] == MANUAL
+
+
+def test_earth_and_insulation_are_started_at_the_test_point_with_the_remote_probe(
+        window, app, meter, machine):
+    for function, jack in (("rlo", "jack-earth"), ("riso", "jack-v")):
+        remote = [lead for lead in guides.GUIDES[function].leads if lead.tool == REMOTE]
+        assert [lead.row for lead in remote] == [jack]
+        guide = MeasuringWindow(app, opened(app, machine), info.KEY, function, machine)
+        assert guide.bench.panel.front.elementExists(jack.replace("jack-", "contacts-"))
+        guide.go_to(CONNECT)
+        guide.bench.finish()
+        assert not guide.bench.grab().isNull()
+        guide.close()
+
+
+def test_beside_another_instrument_it_is_chosen_by_search_with_the_measurement_wanted(
+        window, app, meter, machine):
+    created = opened(app, machine)
+    beside = app.service.book(created, "climate-simulator", None, beside=True)
+    window.campaign.show_campaign(created)
+    starter = window.campaign.free.starter
+    assert starter.chooser.isVisibleTo(window) and starter.chooser.slot == 0
+    assert [entry.slot for entry in starter.chooser.offered if entry.matches("umgebung")] == \
+        [beside]
+    assert starter.slot_of("ambient") == beside  # no other instrument guides through it
+    search = starter.chooser.search
+    search.show_offered(starter.chooser.offered, starter.chooser.slot)
+    search.typed.setText("Umgebung")
+    search._take_first()
+    assert starter.chooser.slot == beside and starter.choice.currentData() == "ambient"
+    search.show_offered(starter.chooser.offered, starter.chooser.slot)
+    search.typed.setText("isolation")
+    search._take_first()
+    assert starter.chooser.slot == 0 and starter.choice.currentData() == "riso"
 
 
 def test_the_display_draws_a_reading_typed_in(qapp):

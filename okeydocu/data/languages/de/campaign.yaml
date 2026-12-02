@@ -335,6 +335,10 @@ texts:
   The instrument has measured in this campaign.: Das Messgerät hat in dieser Kampagne gemessen.
   # Adding an instrument
   Add instrument: Gerät hinzufügen
+  Name, model, kind or measurement: Name, Modell, Art oder Messung
+  "The instrument to measure with: click to search the instruments booked into the campaign.": "Das Messgerät, mit dem gemessen wird: Klicken, um unter den in die Kampagne gebuchten Messgeräten zu suchen."
+  Sensor: Sensor
+  read by eye: abgelesen
   Kind of instrument: Gerätetyp
   Add …: Hinzufügen …
   "{instrument} – pair over Bluetooth": "{instrument} – über Bluetooth koppeln"

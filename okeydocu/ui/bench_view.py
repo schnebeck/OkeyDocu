@@ -20,7 +20,7 @@ from PySide6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
-from ..devices.guide import CLAMP, Guide, Lead
+from ..devices.guide import CLAMP, REMOTE, Guide, Lead
 from ..l10n import tr
 from .front_panel import FrontPanel
 from .lead_art import paint_lead, route, route_up
@@ -181,6 +181,19 @@ class BenchView(QWidget):
             paint_lead(painter, plug, lead.plug, path, anchor, lead.probe, left,
                        self.progress - index, self._crowded(same), lead.tool)
 
+    def _paint_button_plug(self, painter: QPainter, lead: Lead, jack: QRectF) -> None:
+        """The plug of a remote probe reaches over the contacts of its TEST button above the
+        jack, one moulded body in the lead's colour."""
+        contacts = lead.row.replace("jack-", "contacts-")
+        if not self.panel.front.elementExists(contacts):
+            return
+        top = self.panel.part_rect(contacts)
+        body = QRectF(top.left() + 2, top.top() + 2, top.width() - 4,
+                      jack.center().y() - top.top())
+        painter.setPen(QPen(QColor("#1d1f22"), 1.5))
+        painter.setBrush(QColor(lead.color or "#b4bac0").darker(115))
+        painter.drawRoundedRect(body, 7, 7)
+
     def _paint_jack_leads(self, painter: QPainter) -> None:
         """Banana plugs in the jacks at the meter's foot; each lead drops out of its jack,
         the further right the jack the lower, so leads cross in one place at most, and runs
@@ -198,6 +211,8 @@ class BenchView(QWidget):
             drop = jack.height() * 0.9 + 14 * (len(jacks) - jacks.index(lead.row))
             path = route_up(plug.center(), drop, lane - 10 * index, anchor, depth)
             left = anchor.mark_left or (len(same) > 1 and lead is same[0])
+            if lead.tool == REMOTE and self.progress - index > 0:
+                self._paint_button_plug(painter, lead, jack)
             paint_lead(painter, plug, lead.plug, path, anchor, tr(lead.probe), left,
                        self.progress - index, self._crowded(same), lead.tool, lead.color,
                        banana=True)
