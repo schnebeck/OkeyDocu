@@ -13,7 +13,8 @@ from __future__ import annotations
 
 from ..campaign.bonding_limit import CHARACTERISTIC
 from ..campaign.line_conductors import LINE_CONDUCTORS
-from ..devices.guide import MEASURE, PLACE, Station
+from ..devices.guide import MEASURE, PLACE, READ, Station
+from ..devices.lcd import Lcd
 from ..l10n import tr
 from ..model import CONDUCTOR, conductor_of
 from ..reporting.language import value_text
@@ -40,13 +41,23 @@ class StationKinds:
         """The instrument's display at this station: dark while the element is chosen, the
         view of the function from then on; while measuring with the softkey that shares a
         result, and with the values of the result once it has arrived."""
-        screen = None if self.kind == PLACE else self._view(self.kind == MEASURE)
-        result = self.reading if self.kind == MEASURE else None
-        values = {found.key: value_text(found.quantity.raw)
+        showing = self.kind in (MEASURE, READ)  # a meter read by eye shows what was read
+        screen = None if self.kind == PLACE else self._view(showing)
+        result = self.reading if showing else None
+        # A segment display shows a figure as typed in from it; a view of the instrument's
+        # own words shows it as the report does.
+        word = (lambda raw: raw) if isinstance(screen, Lcd) else value_text
+        values = {found.key: word(found.quantity.raw)
                   for found in (result.measurement.results if result else ())
                   if found.quantity is not None}
         if result is not None:
             values[CONDUCTOR] = conductor_of(result.measurement.parameters)
+        if isinstance(screen, Lcd):  # a segment display lights what the meter lights
+            if self.kind == MEASURE and result is None:
+                screen = screen.lit(*screen.testing)
+            elif result is not None:
+                verdict = result.measurement.verdict.value
+                screen = screen.judged({"passed": True, "failed": False}.get(verdict))
         self.bench.panel.show_screen(screen, self.display_stated, values)
 
     def _to_set(self) -> list[tuple[object, tuple[str, ...]]]:
@@ -96,7 +107,9 @@ class StationKinds:
     def _enter_configure(self, station: Station) -> None:
         parts = [part for _, pressed in self._to_set() for part in pressed]
         parts += parts_of(station.actions)
-        if station.zoom:
+        if self.bench and self.bench.upright:
+            pass  # an upright meter stays whole: its keys are large enough to show in place
+        elif station.zoom:
             self.bench.panel.crop_to(*station.zoom)
         elif parts:
             self.bench.panel.zoom_parts(*parts)

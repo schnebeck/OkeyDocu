@@ -18,8 +18,9 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QListWidget, QList
     QPushButton
 
 from ..campaign.instruments import InstrumentInUse
+from ..campaign.records import MANUAL
 from ..devices import DeviceError, FoundInstrument, available_drivers, driver_info, \
-    find_instruments, is_simulated
+    find_instruments, is_manual, is_simulated
 from ..l10n import tr
 from .overlay import Overlay
 
@@ -69,7 +70,7 @@ class InstrumentBookingOverlay(Overlay):
 
     def _offers(self) -> list[FoundInstrument]:
         offers = [found for found in find_instruments(companions=True)
-                  if driver_info(found.key).companion]
+                  if driver_info(found.key).companion or driver_info(found.key).manual]
         if is_simulated(self.app.service.campaign(self.campaign_id)["driver"]):
             offers += [FoundInstrument(info.key, tr(info.label)) for info in available_drivers()
                        if info.simulated and info.companion]
@@ -90,11 +91,18 @@ class InstrumentBookingOverlay(Overlay):
             self.offered.addItem(found.label, found)
         self._update()
 
+    def _leaves(self, slot) -> bool:
+        """Any instrument booked beside; the campaign's own only if it is read by eye, as no
+        connection hangs on it."""
+        if slot is None:
+            return False
+        return bool(slot) or is_manual(self.app.service.campaign(self.campaign_id)["driver"])
+
     def _update(self) -> None:
         item = self.booked.currentItem()
         slot = item.data(SLOT) if item is not None else None
-        self.release_button.setEnabled(bool(slot))
-        if slot and self.app.service.has_readings(self.campaign_id, slot):
+        self.release_button.setEnabled(self._leaves(slot))
+        if self._leaves(slot) and self.app.service.has_readings(self.campaign_id, slot):
             self.release_button.setEnabled(False)
             self.release_button.setToolTip(tr("It has measured in this campaign."))
         else:
@@ -111,14 +119,16 @@ class InstrumentBookingOverlay(Overlay):
         except DeviceError as error:
             self.status.setText(tr(str(error)))
             return
-        self.app.service.book(self.campaign_id, found.key, identity, beside=True)
+        # A meter read by eye may carry a campaign by hand as its own; any other stands beside.
+        own = info.manual and self.app.service.campaign(self.campaign_id)["driver"] == MANUAL
+        self.app.service.book(self.campaign_id, found.key, identity, beside=not own)
         self.changed = True
         self.status.setText(tr("Booked in: {name}", name=found.label))
         self.refresh()
 
     def release(self) -> None:
         item = self.booked.currentItem()
-        if item is None or not item.data(SLOT):
+        if item is None or not self._leaves(item.data(SLOT)):
             return
         try:
             self.app.service.release(self.campaign_id, item.data(SLOT))

@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QMenu, QWidget
 
 from .. import APP_NAME
 from ..campaign.service import NO_INSTRUMENT
+from ..devices import is_manual
 from ..l10n import tr
 from .campaign_items import SEPARATOR
 from .campaign_views import ELSEWHERE, ENDED, PAUSED
@@ -32,7 +33,9 @@ class CampaignDisplay:
         return self.app.service.campaign(self.campaign_id) if self.campaign_id else None
 
     def _driver(self, campaign):
-        if campaign["status"] != "open" or campaign["driver"] in NO_INSTRUMENT:
+        """The instrument to connect to; none for a campaign by hand or a meter read by eye."""
+        if campaign["status"] != "open" or campaign["driver"] in NO_INSTRUMENT \
+                or is_manual(campaign["driver"]):
             return None
         return self.app.devices.driver(campaign)
 
@@ -148,7 +151,8 @@ class CampaignDisplay:
     def _update(self) -> None:
         campaign = self._campaign()
         is_open = bool(campaign) and campaign["status"] == "open"
-        instrument = is_open and campaign["driver"] not in NO_INSTRUMENT
+        instrument = is_open and campaign["driver"] not in NO_INSTRUMENT \
+            and not is_manual(campaign["driver"])
         here = self.session is not None and self.live_id == self.campaign_id
         reachable = instrument and (self.session is None or here)
         guided = bool(campaign) and self.running_block() is not None

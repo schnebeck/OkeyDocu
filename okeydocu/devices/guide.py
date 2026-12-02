@@ -29,9 +29,12 @@ PLACE, SELECT, CONNECT, PREPARE, CONFIGURE, MEASURE = (
 # A sensor that measures when asked: it is pointed out among others in reach, and its
 # readings are watched until it has taken on the air around it.
 IDENTIFY, SETTLE = "identify", "settle"
+# A meter read by eye: what its display shows is typed in at the last station.
+READ = "read"
 KIND_TITLES = {PLACE: N_("Installation"), SELECT: N_("Function"), CONNECT: N_("Test leads"),
                PREPARE: N_("Preparation"), CONFIGURE: N_("Settings"), MEASURE: N_("Measure"),
-               IDENTIFY: N_("Identify"), SETTLE: N_("Settle")}
+               IDENTIFY: N_("Identify"), SETTLE: N_("Settle"), READ: N_("Read off")}
+LOWER, UPPER = "lower", "upper"  # how a limit bounds a reading
 
 
 PROBE, CLAMP = "probe", "clamp"
@@ -48,6 +51,7 @@ class Lead:
     terminal: str  # where on the test point the probe goes
     text: str  # what the tester does, to be translated
     tool: str = PROBE  # what the lead ends in: a probe on a terminal, a clamp round a conductor
+    color: str = ""  # of the lead, where it has one of its own, such as red or black
 
 
 @dataclass(frozen=True)
@@ -58,6 +62,23 @@ class Action:
     parts: tuple[str, ...]  # what the tester works with, as named in the panel drawing
     text: str  # what to do with it, to be translated
     key: Key | None = None
+
+
+@dataclass(frozen=True)
+class Readout:
+    """One figure the tester reads off the display and types in. `units` are those the
+    display shows it in, the first offered first; `least` and `most` bound what the meter can
+    show at all, in the base unit, so a slip of the finger is caught. A figure that bounds the
+    measurement has a `limit` kind and a proposed limit, which the tester may change."""
+
+    key: str  # result key in the vocabulary
+    label: str  # as the display or the window names it, to be translated
+    units: tuple[str, ...]
+    least: float | None = None
+    most: float | None = None
+    limit: str = ""  # LOWER or UPPER, empty where the figure is judged by nothing
+    proposed: str = ""  # a limit with its unit, such as "1MOhm"; empty: none proposed
+    optional: bool = False  # may stay empty, such as a frequency the display does not show
 
 
 @dataclass(frozen=True)
@@ -107,6 +128,7 @@ class Guide:
     flow: tuple[Station, ...] = DEFAULT_FLOW
     variants: tuple[Variant, ...] = ()  # guides that take over for what the element states
     follow: Guide | None = None  # guided next in the same run, from where its flow begins
+    readout: tuple[Readout, ...] = ()  # what is read off a meter read by eye
 
     def kinds(self) -> tuple[str, ...]:
         return tuple(station.kind for station in self.flow)
@@ -161,3 +183,7 @@ class PanelDrawing:
     value_at: Callable[[float], int]  # degrees from the top to the nearest position
     display: str = ""  # the part a view of the display is drawn into
     softkeys: tuple[str, ...] = ()  # the keys beside the display, top to bottom
+    # A hand-held meter stands upright beside the test point; its leads plug into single
+    # jacks at its foot, named left to right, instead of rows of sockets at its side.
+    upright: bool = False
+    jacks: tuple[str, ...] = ()

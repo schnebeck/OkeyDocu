@@ -28,7 +28,7 @@ PLAIN = {"campaign": "campaign-en", "overview": "overview-en", "guide-dial": "gu
          "settings-check": "settings-check-en", "report": "report-en-1",
          "languages": "languages", "banner": "banner",
          "instruments-head": "instruments-head-en", "sensor-enrol": "sensor-enrol-en",
-         "sensor-settle": "sensor-settle-en"}
+         "sensor-settle": "sensor-settle-en", "bm877": "bm877-en"}
 BULLETS = ("Live readings by Push/Print from the PROFITEST PRIME",
            "Guided measurements on the instrument's own front panel",
            "Campaign templates that learn \u00b7 sealed, signed reports")

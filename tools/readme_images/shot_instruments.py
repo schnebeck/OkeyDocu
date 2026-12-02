@@ -8,7 +8,8 @@
 
 """Writes instruments-head (the campaign head naming the PROFITEST PRIME and a climate sensor
 beside it), sensor-enrol (the enrolment card with two sensors in reach, one enrolled) and
-sensor-settle (the guided measurement of the ambient conditions while the sensor settles).
+sensor-settle (the guided measurement of the ambient conditions while the sensor settles), and
+bm877 (a meter read by eye at the end of an insulation test).
 The sensors and their addresses are invented."""
 import time
 
@@ -17,7 +18,8 @@ from PySide6.QtCore import QRect
 from okeydocu.devices import FoundInstrument, registry
 from okeydocu.devices.climate.known import KnownSensor, remember
 from okeydocu.devices.climate.simulated import SimulatedClimate
-from okeydocu.devices.guide import SETTLE
+from okeydocu.devices.brymen import info as bm877
+from okeydocu.devices.guide import CONNECT, READ, SETTLE
 from okeydocu.model import DeviceIdentity
 from okeydocu.ui.measuring_window import MeasuringWindow
 from okeydocu.ui.sensor_enrolment import SensorEnrolmentOverlay
@@ -74,3 +76,27 @@ def test_instruments(window, app, qtbot, monkeypatch):
         qtbot.wait(200)
     window_._sensor_tick()
     save(window_, f"sensor-settle-{LANG}", QRect(0, 0, 1440, 520))  # the rest is empty
+
+
+def test_read_by_eye(window, app, qtbot):
+    """The BM877 at the read-off station of an insulation test, its figures typed in."""
+    breeze()
+    ids = demo.plant(app, LANG)
+    meter = bm877.save(DeviceIdentity("", "", "EX-0877", name="Meter 1"))
+    campaign = app.service.create(ids["machine"], demo.WORDS[LANG]["now"], "Inspector",
+                                  driver_key=bm877.KEY, identity=bm877.identity_of(meter.port))
+    guide = MeasuringWindow(app, campaign, bm877.KEY, "riso", ids["machine"])
+    qtbot.addWidget(guide)
+    guide.sensor_read.connect(guide.show_reading)
+    guide.resize(1440, 960)
+    guide.show()
+    guide._choose(ids["machine"])
+    guide.go_to(CONNECT)
+    qtbot.wait(2600)
+    guide.go_to(READ)
+    resistance, volts = guide.read_form.rows
+    resistance[0].setText(">550")
+    volts[0].setText("523")
+    guide.take_read.click()
+    qtbot.wait(300)
+    save(guide, f"bm877-{LANG}")

@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 from ..campaign.measuring_place import measured_functions
 from ..campaign.plan import says_draft
 from ..campaign.service import IMPORTED
-from ..devices import Capability, driver_info
+from ..devices import Capability, driver_info, is_manual
 from ..l10n import N_, tr
 from .campaign_items import count_text
 from .common import AppContext, function_short
@@ -46,6 +46,10 @@ DRAFT_POINTS = N_("{plan} (draft, {count} points)")
 MANUAL_GUIDANCE = N_(
     "<b>Enter readings by hand or add photos.</b>"
     " This campaign runs without an instrument."
+)
+BY_EYE_GUIDANCE = N_(
+    "<b>Measure with a guided measurement and type in what the display shows.</b>"
+    " The instrument of this campaign is read by eye; readings can also be entered by hand."
 )
 IMPORT_GUIDANCE = N_(
     "<b>Check and revise the imported data.</b> Ending the campaign seals the record, only then is"
@@ -175,11 +179,13 @@ class FreeRunView(Framed):
                 self.simulate_function.addItem(function_short(key), key)
         self.simulate_function.setVisible(simulated)
         self.simulate_button.setVisible(simulated)
-        self.starter.show_campaign(campaign["driver"] if driver is not None else "",
+        by_eye = is_manual(campaign["driver"])  # its guides need no connection
+        self.starter.show_campaign(campaign["driver"] if driver is not None or by_eye else "",
                                    measured_functions(self.app.db, campaign["id"]),
                                    booked_beside(self.app.service, campaign["id"]))
         if driver is None:
-            self._say(IMPORT_GUIDANCE if campaign["driver"] == IMPORTED else MANUAL_GUIDANCE)
+            self._say(BY_EYE_GUIDANCE if by_eye else
+                      IMPORT_GUIDANCE if campaign["driver"] == IMPORTED else MANUAL_GUIDANCE)
 
     def show_idle(self, text: str) -> None:
         """Nothing is measured for the campaign on screen: the row only says why."""

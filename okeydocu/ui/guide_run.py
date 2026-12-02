@@ -20,7 +20,7 @@ from ..campaign.expected_voltage import between_lines, misfits, nominal_frequenc
     off_frequency
 from ..campaign.line_conductors import LINE_CONDUCTORS
 from ..campaign.short_circuit import RATING, above_rating
-from ..devices.guide import CONNECT, MEASURE, Guide
+from ..devices.guide import CONNECT, MEASURE, READ, Guide
 from ..l10n import decimal, tr
 from .station_texts import measure_text
 
@@ -86,6 +86,8 @@ class GuideRun:
             self.step_text.setText(self.measure_text())
             self._on_display()
             self._sensor_buttons()
+        elif self.kind == READ and self.guide.ended_by(function):
+            self._on_display()
 
     def measure_text(self) -> str:
         return measure_text(self.guide, self.reading, self._warnings())

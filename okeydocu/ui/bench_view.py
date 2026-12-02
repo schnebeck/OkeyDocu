@@ -14,6 +14,8 @@ where they ran before."""
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from PySide6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
@@ -21,7 +23,7 @@ from PySide6.QtWidgets import QWidget
 from ..devices.guide import CLAMP, Guide, Lead
 from ..l10n import tr
 from .front_panel import FrontPanel
-from .lead_art import paint_lead, route
+from .lead_art import paint_lead, route, route_up
 from .test_objects import DRAWINGS
 
 LAY_MS = 900  # one lead
@@ -30,6 +32,9 @@ PANEL_LEAST = 0.5  # of the height, which the panel gets even where that room is
 LANE_GAP = 28  # between two lanes beside the socket field
 PLUG = (124, 40)  # plug size in panel units, over all three sockets of a row
 CROWDED = 64  # a marking in one line needs this much room to the next probe
+UPRIGHT_GAP = 70  # between an upright meter and the test point, room for the lanes
+DRAWN_WIDTH, DRAWN_HEIGHT = 560, 300  # the least room a test point drawing is made for
+UPRIGHT_TOP = 0.22  # of the bench's height, where the test point stands beside a meter
 
 
 class _Leads(QWidget):
@@ -103,14 +108,26 @@ class BenchView(QWidget):
 
     # Layout and painting --------------------------------------------------------
 
+    @property
+    def upright(self) -> bool:
+        return self.panel.drawing.upright
+
     def resizeEvent(self, _event) -> None:
-        room = max(self.height() - OBJECT_ROOM, int(self.height() * PANEL_LEAST))
-        height = min(int(self.width() * 725 / 1040), room)
-        self.panel.setGeometry(0, 0, self.width(), height)
+        if self.upright:  # the meter at the left, as tall as the bench, the test point beside
+            box = self.panel.front.viewBoxF()
+            width = min(int(self.height() * box.width() / box.height()), self.width() // 2)
+            self.panel.setGeometry(0, 0, width, self.height())
+        else:
+            room = max(self.height() - OBJECT_ROOM, int(self.height() * PANEL_LEAST))
+            height = min(int(self.width() * 725 / 1040), room)
+            self.panel.setGeometry(0, 0, self.width(), height)
         self.leads_layer.setGeometry(self.rect())
         self.leads_layer.raise_()
 
     def object_box(self) -> QRectF:
+        if self.upright:
+            left = self.panel.width() + UPRIGHT_GAP
+            return QRectF(left, 6, self.width() - left - 6, self.height() - 12)
         top = self.panel.height() + 20
         return QRectF(self.width() * 0.04, top, self.width() * 0.92, self.height() - top - 6)
 
@@ -124,14 +141,27 @@ class BenchView(QWidget):
         if self.guide is None:
             return
         draw = DRAWINGS[self.guide.test_object]
-        self.anchors = draw(painter, box, self.data, self.poles, self.n_left, self.guide.live)
+        scale = min(1.0, box.width() / DRAWN_WIDTH)  # drawings are made for a wide bench
+        top = box.topLeft() + QPointF(0, box.height() * UPRIGHT_TOP if self.upright else 0)
+        painter.save()
+        painter.translate(top)
+        painter.scale(scale, scale)
+        drawn = QRectF(0, 0, box.width() / scale, min(box.height() / scale, DRAWN_HEIGHT))
+        found = draw(painter, drawn, self.data, self.poles, self.n_left, self.guide.live)
+        painter.restore()
+        self.anchors = {key: replace(anchor, point=top + anchor.point * scale)
+                        for key, anchor in found.items()}
         painter.setPen(QColor("#1f2933"))
-        painter.drawText(box.adjusted(box.width() * 0.72, 16, -12, 0),
-                         Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap,
+        words = box.adjusted(box.width() * 0.72, 16, -12, 0) if scale == 1.0 else \
+            QRectF(box.left() + 16, box.top() + 16, box.width() - 32, 80)
+        painter.drawText(words, Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap,
                          tr(self.guide.test_point))
 
     def paint_leads(self, painter: QPainter) -> None:
         if self.guide is None or not self.anchors:
+            return
+        if self.upright:
+            self._paint_jack_leads(painter)
             return
         scale = self.panel._frame()[0]
         field = self.panel.part_rect("socket-1").left()
@@ -150,6 +180,27 @@ class BenchView(QWidget):
             left = anchor.mark_left or (len(same) > 1 and lead is same[0])
             paint_lead(painter, plug, lead.plug, path, anchor, lead.probe, left,
                        self.progress - index, self._crowded(same), lead.tool)
+
+    def _paint_jack_leads(self, painter: QPainter) -> None:
+        """Banana plugs in the jacks at the meter's foot; each lead drops out of its jack,
+        the further right the jack the lower, so leads cross in one place at most, and runs
+        to the lane beside the meter."""
+        jacks = list(self.panel.drawing.jacks)
+        lane = self.panel.width() + UPRIGHT_GAP / 2
+        below, above = self._side(1), self._side(-1)
+        for index, lead in enumerate(self.guide.leads):
+            anchor = self.anchors[lead.terminal]
+            jack = self.panel.part_rect(lead.row)
+            plug = jack.adjusted(jack.width() * 0.12, jack.height() * 0.12,
+                                 -jack.width() * 0.12, -jack.height() * 0.12)
+            same = below if lead in below else above
+            depth = 18 + 16 * same.index(lead)
+            drop = jack.height() * 0.9 + 14 * (len(jacks) - jacks.index(lead.row))
+            path = route_up(plug.center(), drop, lane - 10 * index, anchor, depth)
+            left = anchor.mark_left or (len(same) > 1 and lead is same[0])
+            paint_lead(painter, plug, lead.plug, path, anchor, tr(lead.probe), left,
+                       self.progress - index, self._crowded(same), lead.tool, lead.color,
+                       banana=True)
 
     def _plug(self, lead: Lead, scale: float) -> QRectF:
         """The plug of a lead: over all three sockets of its row, or over the single socket a

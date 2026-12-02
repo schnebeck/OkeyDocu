@@ -68,3 +68,8 @@ texts:
   RCD type: RCD-Typ
   Rated residual current: Bemessungsdifferenzstrom
   Rated current: Nennstrom
+  # Read off a hand-held meter
+  Ratio: Verhältnis
+  DC voltage: Gleichspannung
+  Polarization index: Polarisationsindex
+  Dielectric absorption ratio: Dielektrisches Absorptionsverhältnis

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from shiboken6 import isValid
 
-from ..devices import Capability, DeviceError, create_driver
+from ..devices import Capability, DeviceError, create_driver, is_manual
 from .measuring_window import MeasuringWindow
 
 
@@ -39,9 +39,9 @@ class CampaignGuide:
         simulated = driver is not None and Capability.SIMULATED_TRIGGER in driver.capabilities
         slot = self.free.starter.slot_of(function)
         booked = self.app.service.instrument(campaign_id, slot) if slot else None
-        try:
+        try:  # a sensor is held by the window; a meter read by eye needs nothing held
             sensor = create_driver(booked.driver, port=booked.identity.serial_no) \
-                if booked is not None else None
+                if booked is not None and not is_manual(booked.driver) else None
         except DeviceError:
             return
         window = MeasuringWindow(self.app, campaign_id,

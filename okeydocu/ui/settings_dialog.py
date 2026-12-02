@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
 from ..devices import DriverInfo, driver_info, find_instruments
 from ..l10n import tr
 from .instrument_adding import InstrumentAdding
+from .instrument_register import RegistrationOverlay
 from .instrument_log import InstrumentLogOverlay
 from .instrument_prepare import InstrumentPrepareOverlay
 from .instrument_setup import InstrumentSetupOverlay
@@ -96,12 +97,18 @@ class SettingsOverlay(Overlay):
         item = self.instruments.currentItem()
         return item.data(FOUND) if item is not None and self.app is not None else None
 
+    @staticmethod
+    def _registered(found) -> bool:
+        """Read by eye: nothing to connect to, so nothing to set up or test."""
+        return driver_info(found.key).registration is not None
+
     def _update(self) -> None:
         found = self._chosen()
         enrolled = found is not None and self._enrolled(found)
-        self.prepare_button.setEnabled(found is not None and not enrolled)
-        self.test_button.setEnabled(found is not None)
-        self.forget_button.setVisible(enrolled)
+        registered = found is not None and self._registered(found)
+        self.prepare_button.setEnabled(found is not None and not enrolled and not registered)
+        self.test_button.setEnabled(found is not None and not registered)
+        self.forget_button.setVisible(enrolled or registered)
         self.log_button.setEnabled(self.app is not None)
 
     def _add(self, chosen) -> None:
@@ -110,8 +117,14 @@ class SettingsOverlay(Overlay):
             self._enrol(chosen)
         elif chosen.pairing is not None:
             self._pair(chosen)
+        elif chosen.registration is not None:
+            self._register(chosen)
         else:
             self._enrol([chosen])
+
+    def _register(self, info: DriverInfo, identity=None) -> None:
+        RegistrationOverlay(info, self, identity).exec()
+        self.refresh()
 
     def _enrol(self, infos: list[DriverInfo]) -> None:
         SensorEnrolmentOverlay(infos, self).exec()
@@ -121,6 +134,9 @@ class SettingsOverlay(Overlay):
         found = self._chosen()
         if found is not None and self._enrolled(found):
             driver_info(found.key).enrolment.forget(found.port)
+            self.refresh()
+        elif found is not None and self._registered(found):
+            driver_info(found.key).registration.forget(found.port)
             self.refresh()
 
     def _pair(self, info: DriverInfo) -> None:
@@ -135,8 +151,12 @@ class SettingsOverlay(Overlay):
             InstrumentTestOverlay(self.app, found.key, found.port, found.label, self).exec()
 
     def _prepare_chosen(self) -> None:
+        """A meter read by eye opens its registration instead, to enter a recalibration."""
         found = self._chosen()
-        if found is not None and not self._enrolled(found):
+        if found is not None and self._registered(found):
+            info = driver_info(found.key)
+            self._register(info, info.identity_of(found.port))
+        elif found is not None and not self._enrolled(found):
             self.prepare(found.key, found.port)
 
     def prepare(self, driver_key: str, port: str) -> None:

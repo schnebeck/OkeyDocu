@@ -20,6 +20,7 @@ from ..devices import available_drivers
 from ..l10n import N_, tr
 
 PAIR, ENROL = N_("{instrument} \u2013 pair over Bluetooth"), N_("{instrument} \u2013 enrol")
+REGISTER = N_("{instrument} \u2013 register, read by eye")
 EVERY_SENSOR = N_("Every sensor \u2013 enrol")
 
 
@@ -37,8 +38,10 @@ class InstrumentAdding(QWidget):
         if sensors:
             self.kinds.addItem(tr(EVERY_SENSOR), sensors)
         for info in drivers:
-            if info.pairing is not None or info.enrolment is not None:
-                way = PAIR if info.pairing is not None else ENROL
+            if info.pairing is not None or info.enrolment is not None \
+                    or info.registration is not None:
+                way = PAIR if info.pairing is not None else \
+                    REGISTER if info.registration is not None else ENROL
                 self.kinds.addItem(tr(way, instrument=tr(info.label)), info)
         completer = QCompleter(self.kinds.model(), self.kinds)
         completer.setFilterMode(Qt.MatchFlag.MatchContains)

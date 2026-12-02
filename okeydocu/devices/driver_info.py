@@ -46,6 +46,16 @@ class Enrolment:
 
 
 @dataclass(frozen=True)
+class Registration:
+    """Making a meter read by eye known to this program: it tells nothing of itself, so the
+    tester types in its serial number and calibration dates once."""
+
+    save: Callable[[object], FoundInstrument]  # identity in, the meter as offered out
+    forget: Callable[[str], None]  # serial number: no longer offered
+    known: Callable[[], list]  # the identities registered
+
+
+@dataclass(frozen=True)
 class DriverInfo:
     key: str  # stored with every campaign; never changes
     label: str
@@ -68,3 +78,6 @@ class DriverInfo:
     identity_of: Callable[[str], object] | None = None  # port to identity, without a link
     # Result key to value in, untranslated texts out: what the figures mean for the test.
     advice: Callable[[dict[str, float]], list[str]] | None = None
+    # Read by eye: the program never connects to it; guides end in typing in what it shows.
+    manual: bool = False
+    registration: Registration | None = None

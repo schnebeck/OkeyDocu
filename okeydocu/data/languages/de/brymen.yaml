@@ -1,0 +1,71 @@
+# OkeyDocu - German texts: the Brymen BM877 and the measurements read off a meter by eye.
+texts:
+  # Driver and registration
+  Brymen BM877: Brymen BM877
+  "{model} {name}": "{model} {name}"
+  The meter is not registered.: Das Messgerät ist nicht angelegt.
+  The serial number is missing.: Die Seriennummer fehlt.
+  "{instrument} – register, read by eye": "{instrument} – anlegen, abgelesen"
+  "Register {instrument}": "{instrument} anlegen"
+  Register: Anlegen
+  known: bekannt
+  "The meter is read by eye and tells nothing of itself: type in what its type plate and its calibration certificate say.": "Das Messgerät wird abgelesen und meldet nichts von sich: Geben Sie ein, was sein Typenschild und sein Kalibrierschein angeben."
+  "<b>Measure with a guided measurement and type in what the display shows.</b> The instrument of this campaign is read by eye; readings can also be entered by hand.": "<b>Geführt messen und eingeben, was das Display zeigt.</b> Das Messgerät dieser Kampagne wird abgelesen; Messwerte lassen sich auch von Hand eingeben."
+  # Read-off station
+  Read off: Ablesen
+  Keys: Tasten
+  as shown: wie angezeigt
+  if shown: falls angezeigt
+  no limit: kein Grenzwert
+  "{name} is missing.": "{name} fehlt."
+  "{name}: not a number.": "{name}: keine Zahl."
+  "{name}: the meter cannot show {value}.": "{name}: {value} kann das Messgerät nicht anzeigen."
+  Store reading: Messwert speichern
+  "Stored: {values}": "Gespeichert: {values}"
+  Type in the next reading at this test point, or go on.: Geben Sie den nächsten Messwert an dieser Prüfstelle ein oder gehen Sie weiter.
+  "Type in what the display shows, as it shows it; where it shows its range exceeded, write \">\" before the number.": "Geben Sie ein, was das Display zeigt, so wie es es zeigt; zeigt es den Messbereich überschritten, schreiben Sie „>“ vor die Zahl."
+  "The meter reports nothing: turn its switch, click that position in the drawing or go on.": "Das Messgerät meldet nichts: Drehen Sie den Schalter, klicken Sie diese Stellung in der Zeichnung an oder gehen Sie weiter."
+  "Plug the leads into the jacks {plugs}, the black one first.": "Stecken Sie die Messleitungen in die Buchsen {plugs}, die schwarze zuerst."
+  # Guides
+  AC voltage: Wechselspannung
+  "True RMS; the small digits show the frequency. SELECT switches to VFD for the output of a frequency converter.": "Echteffektivwert; die kleinen Ziffern zeigen die Frequenz. SELECT schaltet auf VFD für den Ausgang eines Frequenzumrichters."
+  "Hold the probes in place: the voltage stands in the large digits, its frequency in the small ones.": "Halten Sie die Prüfspitzen an: Die Spannung steht in den großen Ziffern, ihre Frequenz in den kleinen."
+  For further pairs of conductors move the probes and read each.: Für weitere Leiterpaare setzen Sie die Prüfspitzen um und lesen jedes ab.
+  Place the black probe on the PE bar.: Setzen Sie die schwarze Prüfspitze auf die PE-Schiene.
+  Place the red probe on the incoming line conductor L1.: Setzen Sie die rote Prüfspitze auf den ankommenden Außenleiter L1.
+  "DC voltage, such as of a control supply or a capacitor still charged.": "Gleichspannung, etwa einer Steuerspannung oder eines noch geladenen Kondensators."
+  Hold the probes in place and read the voltage with its sign.: Halten Sie die Prüfspitzen an und lesen Sie die Spannung mit Vorzeichen ab.
+  Place the black probe on terminal -V.: Setzen Sie die schwarze Prüfspitze auf die Klemme -V.
+  Place the red probe on terminal +V.: Setzen Sie die rote Prüfspitze auf die Klemme +V.
+  Output terminals of the DC supply: Ausgangsklemmen des Netzteils
+  Power supply: Netzteil
+  Plug of the load, pulled: Stecker des Verbrauchers, gezogen
+  Place the black probe on contact N.: Setzen Sie die schwarze Prüfspitze auf den Kontakt N.
+  Place the red probe on contact L.: Setzen Sie die rote Prüfspitze auf den Kontakt L.
+  "Resistance up to 60 MΩ; SELECT switches to the continuity beeper and the diode test.": "Widerstand bis 60 MΩ; SELECT schaltet auf den Durchgangsprüfer und die Diodenprüfung."
+  Hold the probes in place until the reading stands.: Halten Sie die Prüfspitzen an, bis der Messwert steht.
+  The keys: Die Tasten
+  "SELECT switches between the functions of a position, RANGE leaves auto-ranging; held for a second each goes back.": "SELECT wechselt zwischen den Funktionen einer Stellung, RANGE verlässt die automatische Bereichswahl; eine Sekunde gehalten geht jede zurück."
+  "The meter refuses the test while more than 2 V (earth continuity) or 30 V (insulation) stand on the test point, and shows that voltage instead.": "Das Messgerät verweigert die Prüfung, solange mehr als 2 V (Schutzleiter) oder 30 V (Isolation) an der Prüfstelle anliegen, und zeigt stattdessen diese Spannung."
+  "With long leads: short the probes, press LOCK, then TEST, and press ZERO: the leads' own resistance is taken off the following readings. Press LOCK again to end.": "Bei langen Leitungen: Prüfspitzen kurzschließen, LOCK und dann TEST drücken und ZERO drücken: Der Widerstand der Leitungen wird von den folgenden Messwerten abgezogen. Erneut LOCK beendet."
+  "Press and hold TEST, on the meter or on the remote probe, until the reading stands. The small digits show the measuring current, 200 mA up to 2.199 Ω; below 2 Ω the meter beeps.": "Halten Sie TEST am Messgerät oder an der Fernsonde gedrückt, bis der Messwert steht. Die kleinen Ziffern zeigen den Messstrom, 200 mA bis 2,199 Ω; unter 2 Ω piept das Messgerät."
+  Place the black probe on a bare metal spot of the housing.: Setzen Sie die schwarze Prüfspitze auf eine blanke Metallstelle des Gehäuses.
+  remote probe: Fernsonde
+  Place the remote probe on the PE contact of the CEE plug.: Setzen Sie die Fernsonde auf den PE-Kontakt des CEE-Steckers.
+  "Earth continuity test with at least 200 mA, after IEC 61557-4, from 0.015 to 2.199 Ω.": "Schutzleiterprüfung mit mindestens 200 mA nach IEC 61557-4, von 0,015 bis 2,199 Ω."
+  "Press COMPARE and step on to the limit, such as 1 MΩ: after the test PASS or FAIL lights up beside the reading. Held for a second it ends.": "Drücken Sie COMPARE und schalten Sie weiter bis zum Grenzwert, etwa 1 MΩ: Nach der Prüfung leuchtet PASS oder FAIL neben dem Messwert. Eine Sekunde gehalten endet es."
+  "Press and hold TEST, or press LOCK and then TEST for a lasting test, until the reading stands. The flashing flash warns of the test voltage; the small digits show the voltage actually applied.": "Halten Sie TEST gedrückt, oder drücken Sie für eine Dauerprüfung LOCK und dann TEST, bis der Messwert steht. Der blinkende Blitz warnt vor der Prüfspannung; die kleinen Ziffern zeigen die tatsächlich anliegende Spannung."
+  "Release TEST and leave the probes on: the meter discharges the test point. The last reading stays on the display.": "Lassen Sie TEST los und die Prüfspitzen angelegt: Das Messgerät entlädt die Prüfstelle. Der letzte Messwert bleibt im Display."
+  Place the black probe on the PE contact of the CEE plug.: Setzen Sie die schwarze Prüfspitze auf den PE-Kontakt des CEE-Steckers.
+  Place the red probe or the remote probe on the contact of line conductor L1.: Setzen Sie die rote Prüfspitze oder die Fernsonde auf den Kontakt des Außenleiters L1.
+  "The probes carry the test voltage: do not touch them, and leave them on until the meter has discharged the test point.": "Die Prüfspitzen führen die Prüfspannung: nicht berühren und angelegt lassen, bis das Messgerät die Prüfstelle entladen hat."
+  Only what is connected through is measured.: Gemessen wird nur, was durchgeschaltet ist.
+  "The test voltage is chosen with the rotary switch: 50, 100, 250, 500 or 1000 V. 500 V is usual; lower where parts would not stand it.": "Die Prüfspannung wird mit dem Drehschalter gewählt: 50, 100, 250, 500 oder 1000 V. Üblich sind 500 V; niedriger, wo Teile das nicht vertragen."
+  "Press PI/DAR: PI, pressed again DAR. The small digits show the time the test takes.": "Drücken Sie PI/DAR: PI, erneut gedrückt DAR. Die kleinen Ziffern zeigen die Dauer der Prüfung."
+  "Press LOCK and then TEST: the time counts down, and the ratio stands at 00'00\".": "Drücken Sie LOCK und dann TEST: Die Zeit läuft herunter, und das Verhältnis steht bei 00'00\"."
+  Polarization index (PI): Polarisationsindex (PI)
+  "PI is the insulation resistance after 10 minutes over that after 1 minute. Above 4 the insulation is excellent, below 2 questionable, below 1 dangerous.": "PI ist der Isolationswiderstand nach 10 Minuten geteilt durch den nach 1 Minute. Über 4 ist die Isolation ausgezeichnet, unter 2 fraglich, unter 1 gefährlich."
+  "Wait for the count-down: 10 minutes; leave the probes in place.": "Warten Sie den Countdown ab: 10 Minuten; Prüfspitzen angelegt lassen."
+  Dielectric absorption ratio (DAR): Dielektrisches Absorptionsverhältnis (DAR)
+  "DAR is the insulation resistance after 1 minute over that after 30 seconds. Above 1.6 the insulation is good, below 1.3 questionable.": "DAR ist der Isolationswiderstand nach 1 Minute geteilt durch den nach 30 Sekunden. Über 1,6 ist die Isolation gut, unter 1,3 fraglich."
+  "Wait for the count-down: 1 minute; leave the probes in place.": "Warten Sie den Countdown ab: 1 Minute; Prüfspitzen angelegt lassen."

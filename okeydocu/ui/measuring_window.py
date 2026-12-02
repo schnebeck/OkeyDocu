@@ -23,7 +23,7 @@ from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton,
     QStackedWidget, QVBoxLayout
 
 from ..devices import driver_info
-from ..devices.guide import CONFIGURE, CONNECT, MEASURE, PLACE, SELECT
+from ..devices.guide import CONFIGURE, CONNECT, MEASURE, PLACE, READ, SELECT
 from ..l10n import N_, tr
 from .bench_view import BenchView
 from .button_width import widest
@@ -38,6 +38,7 @@ from .place_station import PlaceStation
 from .repeat_run import RepeatRun
 from .station_bar import StationBar
 from .station_kinds import StationKinds
+from .station_read import ReadStation
 from .station_sensor import SensorStations
 
 
@@ -60,8 +61,8 @@ class Absent:
         return False
 
 
-class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, ListStation,
-                      RepeatRun, GuideRun, QDialog):
+class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, ReadStation,
+                      ListStation, RepeatRun, GuideRun, QDialog):
     place_made = Signal(int)  # an element made on the way
     place_kept = Signal(int)  # the element readings now go to, made on the way or chosen
     parent_chosen = Signal(int)  # where new elements hang, kept until changed
@@ -138,6 +139,8 @@ class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, L
             self.key_press = KeyPress(self.bench.panel)
             self.bench.panel.installEventFilter(self)
         self._sensor_setup(sensor, info.advice)
+        self._read_setup(info)
+        self.right.addWidget(self.read_panel)
         self._lay_out()
         self.show_place(asset_id)
         self.go(0)
@@ -209,6 +212,8 @@ class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, L
             self._keep_place()
         if self.kind == CONNECT and forward:
             self.bench.finish()
+        if self.kind == SELECT and forward and self.manual and self.has_dial:
+            self._set_by_going_on()
         self.index = self._past_passed(max(index, 0), 1 if forward else -1)
         self.listed = self.view_now = None  # lists and switched views end with the station
         self._take_guide()
@@ -220,7 +225,8 @@ class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, L
                                 f"{escape(tr(station.heading()))}</b>")
         here = self.kind == PLACE or not self.bench
         self.left.setCurrentWidget(self.scene if here else self.bench)
-        self.right.setCurrentWidget(self.form if self.kind == PLACE else self.step_text)
+        self.right.setCurrentWidget(self.form if self.kind == PLACE else
+                                    self.read_panel if self.kind == READ else self.step_text)
         self.column.setStretch(RIGHT, int(self.kind == PLACE))  # the tree takes what is left
         self.column.setStretch(GAP, int(self.kind != PLACE))
         self.back.setEnabled(self.index > 0)

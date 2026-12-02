@@ -57,7 +57,7 @@ class DialStation:
 
     def _show_dial(self) -> None:
         self._show_actual()
-        self.step_text.setText(dial_text(self.guide, self.position))
+        self.step_text.setText(dial_text(self.guide, self.position, self.manual))
         if fits(self.guide, self.position):
             QTimer.singleShot(AUTO_MS, self._dial_done)
 

@@ -30,6 +30,12 @@ def driver_info(key: str) -> DriverInfo | None:
     return _DRIVERS.get(key)
 
 
+def is_manual(key: str) -> bool:
+    """Whether the instrument is read by eye: the program never connects to it."""
+    info = driver_info(key)
+    return info is not None and info.manual
+
+
 def is_simulated(key: str) -> bool:
     info = driver_info(key)
     return info is not None and info.simulated
@@ -63,6 +69,7 @@ def _load_builtin() -> None:
     from .climate.info import DRIVER as CLIMATE
     from .climate.simulated import DRIVER as SIMULATED_CLIMATE
     from .profitest_prime.info import DRIVER as PROFITEST_PRIME
+    from .brymen.info import DRIVER as BM877
     from .simulator import DRIVER as SIMULATOR
     from .weathermeter.info import DRIVER as WEATHERMETER
 
@@ -71,3 +78,4 @@ def _load_builtin() -> None:
     register_driver(CLIMATE)
     register_driver(SIMULATED_CLIMATE)
     register_driver(WEATHERMETER)
+    register_driver(BM877)

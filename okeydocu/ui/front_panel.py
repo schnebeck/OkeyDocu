@@ -8,28 +8,26 @@
 
 """The knob stands where the instrument reports its dial, and where the guide wants it as long
 as nothing is reported. The position wanted pulses orange around its label until the dial
-serves the measurement; then the position it stands on is ringed solid green. Parts named in `point_at` pulse, so a guide can show the socket, key or detent that comes
-next. A click on a detent asks for that position. `zoom_dial` moves in on the dial and back
-out to the whole panel, `zoom_parts` in on other parts, such as display and softkeys.
-`crop_to` shows one part alone, such as the key block with display and softkeys, framed by
-its own edge and with room around it, so it does not fill the bench.
+serves the measurement; then the position it stands on is ringed solid green. Parts named in
+`point_at` pulse, so a guide can show the socket, key or detent that comes next. A click on a
+detent asks for that position. `zoom_dial` moves in on the dial and back out to the whole
+panel, `zoom_parts` in on other parts, such as display and softkeys. `crop_to` shows one part
+alone, such as the key block with display and softkeys, framed by its own edge and with room
+around it, so it does not fill the bench.
 `show_screen` puts a view on the display, its rows at the height of the softkeys."""
 
 from __future__ import annotations
 
 import math
 
-from PySide6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QVariantAnimation, Signal
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PySide6.QtCore import QEasingCurve, QRectF, QVariantAnimation, Signal
+from PySide6.QtGui import QPainter, QPainterPath
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from ..devices.guide import PanelDrawing
 from ..devices.screen import Screen
-from .screen_art import paint_screen
-
-_POINT = QColor("#ff9f1c")
-_MATCH = QColor("#3ec46d")
+from .front_panel_paint import PanelPainting
 _TURN_MS = 700
 _ZOOM_MS = 500
 _ZOOM_MARGIN = 1.25  # of the dial's reach, around the dial when zoomed in
@@ -38,7 +36,7 @@ _CROP_EDGE = 3.0  # drawing units kept around a part shown alone
 _CROP_ROOM = 1.5  # the view around a part shown alone, against the part's size
 
 
-class FrontPanel(QWidget):
+class FrontPanel(PanelPainting, QWidget):
     position_chosen = Signal(int)
     viewed = Signal()  # the part of the panel in view changed
 
@@ -192,34 +190,6 @@ class FrontPanel(QWidget):
         super().hideEvent(event)
         self._pulse_if_wanted()
 
-    # Geometry -----------------------------------------------------------------
-
-    def _frame(self) -> tuple[float, QPointF]:
-        """Scale and top left corner of the drawing, so the part in view fills the widget in
-        proportion, centred."""
-        view = self.view
-        scale = min(self.width() / view.width(), self.height() / view.height())
-        corner = QPointF((self.width() - view.width() * scale) / 2 - view.x() * scale,
-                         (self.height() - view.height() * scale) / 2 - view.y() * scale)
-        return scale, corner
-
-    def _to_widget(self, rect: QRectF) -> QRectF:
-        scale, corner = self._frame()
-        return QRectF(corner.x() + rect.x() * scale, corner.y() + rect.y() * scale,
-                      rect.width() * scale, rect.height() * scale)
-
-    def _bounds(self, element: str) -> QRectF:
-        """Where a part is in the drawing."""
-        return self.front.transformForElement(element).mapRect(
-            self.front.boundsOnElement(element))
-
-    def part_rect(self, element: str) -> QRectF:
-        """Where a part of the drawing is in the widget."""
-        return self._to_widget(self._bounds(element))
-
-    def _dial_centre(self) -> QPointF:
-        return self._to_widget(QRectF(*self.drawing.dial, 0, 0)).topLeft()
-
     # Drawing ------------------------------------------------------------------
 
     def _turned(self, value) -> None:
@@ -248,34 +218,6 @@ class FrontPanel(QWidget):
         painter.translate(centre)
         painter.rotate(self.angle)
         self.knob.render(painter, QRectF(-radius, -radius, 2 * radius, 2 * radius))
-
-    def _paint_screen(self, painter: QPainter) -> None:
-        if self.screen is None or not self.front.elementExists(self.drawing.display):
-            return
-        centres = [self.part_rect(key).center().y() for key in self.drawing.softkeys]
-        paint_screen(painter, self.part_rect(self.drawing.display), centres, self.screen,
-                     self.stated, self.values)
-
-    def _paint_detent(self, painter: QPainter) -> None:
-        if self.right and self.front.elementExists(f"pos-{self.actual}"):
-            painter.setPen(QPen(_MATCH, 3))
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRoundedRect(self.part_rect(f"pos-{self.actual}").adjusted(-6, -5, 6, 5),
-                                    6, 6)
-        elif self.target is not None and self.front.elementExists(f"pos-{self.target}"):
-            self._glow(painter, f"pos-{self.target}")
-
-    def _paint_pointed(self, painter: QPainter) -> None:
-        for element in self.pointed:
-            self._glow(painter, element)
-
-    def _glow(self, painter: QPainter, element: str) -> None:
-        glow = QColor(_POINT)
-        glow.setAlphaF(0.35 + 0.65 * (1 - abs(2 * self.pulse - 1)))
-        painter.setPen(QPen(glow, 3 + 3 * self.pulse))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        grow = 4 + 6 * self.pulse
-        painter.drawRoundedRect(self.part_rect(element).adjusted(-grow, -grow, grow, grow), 8, 8)
 
     # Choosing a position ------------------------------------------------------
 

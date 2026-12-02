@@ -24,11 +24,15 @@ def fits(guide: Guide, position) -> bool:
     return position is not None and guide.served_at(position.value)
 
 
-def dial_text(guide: Guide, position) -> str:
+def dial_text(guide: Guide, position, manual: bool = False) -> str:
     turn = tr("Turn the rotary switch to {position}.", position="§")
     turn = escape(turn).replace("§", f"<b>{escape(tr(guide.selector_label))}</b>")
     note = f"<p>{escape(tr(guide.selector_note))}</p>" if guide.selector_note else ""
-    if position is None:
+    if position is None and manual:
+        alone = tr("The meter reports nothing: turn its switch, click that position in the"
+                   " drawing or go on.")
+        state = f"<p><i>{escape(alone)}</i></p>"
+    elif position is None:
         alone = tr("No instrument connected: turn the switch, then go on.")
         state = f"<p><i>{escape(alone)}</i></p>"
     elif fits(guide, position):
@@ -81,6 +85,9 @@ def leads_text(guide: Guide) -> str:
     caution = (f"<p style='color:{CAUTION}'>⚠ {escape(tr(guide.caution))}</p>"
                if guide.caution else "")
     plugged = tr("Leads {plugs} are plugged into their rows of sockets.", plugs=plugs)
+    if any(lead.color for lead in guide.leads):  # single jacks of a hand-held meter
+        plugged = tr("Plug the leads into the jacks {plugs}, the black one first.",
+                     plugs=" \u00b7 ".join(lead.plug for lead in guide.leads))
     rows = f"<p>{escape(plugged)}</p>" if plugs else ""
     return f"{rows}<ol>{steps}</ol>{caution}"
 

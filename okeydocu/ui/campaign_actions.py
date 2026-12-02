@@ -15,7 +15,7 @@ from ..campaign.setting_check import SettingCheck
 from ..l10n import tr
 from .campaign_dialog import CampaignDialog
 from .campaign_tasks import CampaignTasks
-from ..devices import driver_info
+from ..devices import driver_info, is_manual
 from .common import run_busy
 from .instrument_start import reach_instrument
 from .live_session import LiveSession
@@ -51,9 +51,12 @@ class CampaignActions(CampaignTasks):
         if names is None:
             return
         self._end_session()  # the instrument is about to be asked for by the new campaign
+        # A meter read by eye is never connected to: who it is comes from its registration.
+        by_eye = instrument is not None and is_manual(instrument.key)
         created = self.app.service.create(
             asset, title, tester, plan, instrument.key if instrument else MANUAL, user_id=user,
-            awaiting=instrument is not None,
+            identity=driver_info(instrument.key).identity_of(instrument.port) if by_eye else None,
+            awaiting=instrument is not None and not by_eye,
         )
         if instrument is not None:
             self.app.devices.ports[created] = instrument.port

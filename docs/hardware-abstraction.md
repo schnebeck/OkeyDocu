@@ -190,6 +190,16 @@ serial port, such as `LEQ,A,F,78.4,2026-05-04T10:15:02`.
 
 Nothing in `ui/`, `store/`, `campaign/` or `reporting/` changes for a new instrument.
 
+## A meter read by eye: the BM877
+
+`devices/brymen/` is the third kind: a meter without an interface. Its `DriverInfo` says
+`manual=True` and brings a `Registration` (save, forget, the meters registered); its factory
+stands for the meter where the program asks for an instrument and answers only who it is. Its
+guides end in the station kind `read`, and each `Guide` lists in `readout` the figures read off
+(`Readout`: result key, label, units, the range the meter can show, and a lower or upper
+limit with its proposal). Its panel drawing stands `upright` with `jacks` at its foot, and its
+display is an `Lcd` view instead of a `Screen`.
+
 ## A sensor beside the instrument: the climate sensor
 
 `devices/climate/` is the second kind of driver: an instrument that applies nothing to the

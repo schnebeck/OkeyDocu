@@ -332,6 +332,37 @@ start a second search of the same program beside a first one, so each model only
 its own among the advertisements heard (`Enrolment.recognise`). The settings offer the class
 "Every sensor" before the single models.
 
+### Brymen BM877, read by eye
+
+`devices/brymen/` describes the Brymen BM877, an insulation tester and multimeter without any
+interface. The program never connects to it (`DriverInfo.manual`). It is registered once in the
+settings with its serial number, a name and the dates of its calibration certificate
+(`Registration`, `devices/manual_known.py`, kept in `manual-instruments.json` in the user's data
+folder), offered like any instrument, and can carry a campaign of its own, for instance while
+the PROFITEST PRIME is away for calibration, or be booked beside another. A campaign it carries
+is opened from its registration and never waits for an instrument to answer.
+
+Its guides run through the same stations as the PRIME's, rotary switch, test leads, preparation,
+keys and measuring, and end in a station of their own, `read` (`ui/station_read.py`,
+`ui/read_form.py`): the tester types in what the display shows, unit by unit, with ">" where it
+shows its range exceeded. A figure the meter cannot show at all is refused; a figure that
+bounds the measurement has a limit beside it, proposed by the guide (1 MΩ for insulation) or the
+element (the protective conductor's limit by length and cross-section), and the verdict follows.
+The figures go out like a reading pushed by an instrument and are filed as this meter's, with
+its serial number. A click on the drawn dial says where the tester has turned the switch, as the
+meter reports nothing.
+
+The meter is drawn upright, after measures taken off a photo, in shapes of its own and without
+its maker's logo (`tools/bm877-svg.py` writes `devices/brymen/panel/`). It stands beside the
+test point, its leads red and black from single jacks at its foot (`PanelDrawing.upright`,
+`jacks`). Its segment display (`devices/lcd.py`, `ui/lcd_art.py`) draws every digit from seven
+segments, unlit ones faintly as on the glass, with the secondary reading, the symbols and the
+bar graph; it shows the test voltage selected, TEST while measuring, and after reading the
+figures typed in, with PASS or FAIL where COMPARE judges them. The guides are AC voltage with
+frequency, DC voltage, resistance, protective conductor resistance with at least 200 mA
+(IEC 61557-4), insulation resistance at 50 to 1000 V (IEC 61557-2), polarization index and
+dielectric absorption ratio.
+
 ### PROFITEST PRIME
 
 USB CDC at 115200 8N1 or Bluetooth over an RFCOMM socket (channel 1). The inspector only chooses the

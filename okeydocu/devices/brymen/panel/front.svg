@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 562 1133">
+<!-- SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net> -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Written by tools/bm877-svg.py. -->
+<defs>
+<linearGradient id="holster" x1="0" y1="0" x2="1" y2="0">
+ <stop offset="0" stop-color="#9e1c14"/><stop offset="0.08" stop-color="#d8342a"/>
+ <stop offset="0.5" stop-color="#e2443a"/><stop offset="0.92" stop-color="#d8342a"/>
+ <stop offset="1" stop-color="#9e1c14"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#3b3f44"/><stop offset="1" stop-color="#2b2e32"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="0.3" y2="1">
+ <stop offset="0" stop-color="#d6ddd3"/><stop offset="1" stop-color="#b8c2b5"/></linearGradient>
+<linearGradient id="key" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#d9d4c8"/><stop offset="1" stop-color="#b3ad9f"/></linearGradient>
+<linearGradient id="test" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#4f86d6"/><stop offset="1" stop-color="#2a58a6"/></linearGradient>
+<radialGradient id="socket" cx="0.5" cy="0.45" r="0.6">
+ <stop offset="0" stop-color="#0c0d0e"/><stop offset="1" stop-color="#2a2c2f"/></radialGradient>
+</defs>
+<rect x="4" y="4" width="554" height="1125" rx="70" fill="url(#holster)" stroke="#7a140e" stroke-width="3"/>
+<rect x="20" y="24" width="522" height="1085" rx="58" fill="none" stroke="#f06a5f" stroke-opacity="0.35" stroke-width="3"/>
+<path d="M58,70 Q58,52 80,50 H482 Q504,52 504,70 V1035 Q504,1058 480,1060 H82 Q58,1058 58,1035 Z" fill="url(#face)" stroke="#1d1f22" stroke-width="3"/>
+<rect x="80" y="78" width="402" height="290" rx="16" fill="#1d2023" stroke="#4a4f55" stroke-width="2"/>
+<rect id="lcd" x="98" y="94" width="366" height="258" rx="6" fill="url(#glass)" stroke="#8b9488" stroke-width="1.5"/>
+<rect id="keys" x="80" y="394" width="402" height="132" rx="10" fill="#26292d" stroke="#4a4f55" stroke-width="1.5"/>
+<rect id="key-select" x="92.0" y="422.0" width="82" height="30" rx="15.0" fill="url(#key)" stroke="#15171a" stroke-width="2"/>
+<text x="133.0" y="440.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#7a5c00" text-anchor="middle" font-weight="bold">SELECT</text>
+<rect id="key-range" x="187.0" y="422.0" width="82" height="30" rx="15.0" fill="url(#key)" stroke="#15171a" stroke-width="2"/>
+<text x="228.0" y="440.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#2a2c2f" text-anchor="middle" font-weight="bold">RANGE</text>
+<rect id="key-compare" x="279.0" y="422.0" width="92" height="30" rx="15.0" fill="url(#key)" stroke="#15171a" stroke-width="2"/>
+<text x="325.0" y="440.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#8a1d14" text-anchor="middle" font-weight="bold">COMPARE</text>
+<rect id="key-hold" x="383.0" y="422.0" width="82" height="30" rx="15.0" fill="url(#key)" stroke="#15171a" stroke-width="2"/>
+<text x="424.0" y="440.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#2a2c2f" text-anchor="middle" font-weight="bold">HOLD</text>
+<text x="115.0" y="415.7" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#e8b923" text-anchor="middle" font-weight="bold">∿</text>
+<text x="143.0" y="415.3" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#e8b923" text-anchor="middle" font-weight="bold">☀</text>
+<text x="325.0" y="415.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#e2473b" text-anchor="middle" font-weight="bold">ZERO</text>
+<text x="424.0" y="415.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#eef0f1" text-anchor="middle" font-weight="bold">LOCK</text>
+<rect id="key-pidar" x="92.0" y="482.0" width="82" height="30" rx="15.0" fill="url(#key)" stroke="#15171a" stroke-width="2"/>
+<text x="133.0" y="500.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#7a5c00" text-anchor="middle" font-weight="bold">PI/DAR</text>
+<rect id="key-rec" x="383.0" y="482.0" width="82" height="30" rx="15.0" fill="url(#key)" stroke="#15171a" stroke-width="2"/>
+<text x="424.0" y="500.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#2a2c2f" text-anchor="middle" font-weight="bold">REC</text>
+<rect id="key-test" x="214" y="478" width="126" height="38" rx="7" fill="url(#test)" stroke="#15171a" stroke-width="2"/>
+<text x="248.0" y="500.1" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#eef0f1" text-anchor="middle" font-weight="bold">INSULATION</text>
+<rect x="286" y="488" width="46" height="18" rx="3" fill="#eef0f1"/>
+<text x="309.0" y="500.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#2a58a6" text-anchor="middle" font-weight="bold">TEST</text>
+<path d="M185.9,736.5 L178.8,740.1" stroke="#eef0f1" stroke-width="2.5"/>
+<text id="pos-0" x="151.1" y="760.3" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#eef0f1" text-anchor="middle" font-weight="bold">OFF</text>
+<path d="M175.3,704.1 L167.4,705.3" stroke="#eef0f1" stroke-width="2.5"/>
+<rect x="115.8" y="719.2" width="42" height="17" rx="3" fill="#e8b923"/><text x="136.8" y="731.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#2a2c2f" text-anchor="middle" font-weight="bold">VFD</text>
+<text id="pos-1" x="136.8" y="715.2" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#eef0f1" text-anchor="middle" font-weight="bold">Hz V∼</text>
+<path d="M175.3,669.9 L167.4,668.7" stroke="#eef0f1" stroke-width="2.5"/>
+<text id="pos-2" x="136.8" y="669.6" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#eef0f1" text-anchor="middle" font-weight="bold">V ⎓</text>
+<path d="M185.9,637.5 L178.8,633.9" stroke="#eef0f1" stroke-width="2.5"/>
+<text id="pos-3" x="151.1" y="625.2" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#e8b923" text-anchor="middle" font-weight="bold">Ω ·)))</text>
+<text x="157.1" y="607.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#e8b923" text-anchor="middle" font-weight="bold">→|</text>
+<path d="M205.9,609.9 L200.3,604.3" stroke="#eef0f1" stroke-width="2.5"/>
+<text id="pos-4" x="178.3" y="586.7" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#e2473b" text-anchor="middle" font-weight="bold">200mA</text>
+<path d="M172.9,564.7 L183.7,564.7 M174.7,567.4 L181.9,567.4 M176.5,570.1 L180.1,570.1 M178.3,564.7 L178.3,560.2 M162.1,566.5 L170.2,566.5 M167.5,563.8 L170.2,566.5 L167.5,569.2 M194.5,566.5 L186.4,566.5 M189.1,563.8 L186.4,566.5 L189.1,569.2" stroke="#e2473b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M233.5,589.9 L229.9,582.8" stroke="#eef0f1" stroke-width="2.5"/>
+<text id="pos-5" x="223.1" y="573.7" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#eef0f1" text-anchor="middle" font-weight="bold">50V</text>
+<path d="M265.9,579.3 L264.7,571.4" stroke="#eef0f1" stroke-width="2.5"/>
+<text id="pos-6" x="262.4" y="560.9" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#eef0f1" text-anchor="middle" font-weight="bold">100V</text>
+<path d="M300.1,579.3 L301.3,571.4" stroke="#eef0f1" stroke-width="2.5"/>
+<text id="pos-7" x="303.6" y="560.9" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#eef0f1" text-anchor="middle" font-weight="bold">250V</text>
+<path d="M332.5,589.9 L336.1,582.8" stroke="#eef0f1" stroke-width="2.5"/>
+<text id="pos-8" x="342.9" y="573.7" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#eef0f1" text-anchor="middle" font-weight="bold">500V</text>
+<path d="M360.1,609.9 L365.7,604.3" stroke="#eef0f1" stroke-width="2.5"/>
+<text id="pos-9" x="376.3" y="598.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#eef0f1" text-anchor="middle" font-weight="bold">1kV</text>
+<path d="M199.1,576.6 V562.6 A150.0,150.0 0 0 1 401.2,594.7 V608.7" fill="none" stroke="#e8b923" stroke-width="2"/>
+<rect x="256.5" y="529.8" width="100" height="18" fill="#383c41"/><text x="306.5" y="543.2" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#eef0f1" text-anchor="middle" font-weight="bold">INSULATION</text>
+<g id="jack-earth"><circle cx="120" cy="917" r="31" fill="#161719" stroke="#0a0b0c" stroke-width="2"/>
+<circle cx="120" cy="917" r="25" fill="#232528"/>
+<circle cx="120" cy="917" r="17" fill="#a3271e"/>
+<circle cx="120" cy="917" r="13.5" fill="url(#socket)"/>
+<circle cx="120" cy="917" r="5" fill="#050505"/></g>
+<g id="jack-ins"><circle cx="220" cy="917" r="31" fill="#161719" stroke="#0a0b0c" stroke-width="2"/>
+<circle cx="220" cy="917" r="25" fill="#232528"/>
+<circle cx="220" cy="917" r="17" fill="#a3271e"/>
+<circle cx="220" cy="917" r="13.5" fill="url(#socket)"/>
+<circle cx="220" cy="917" r="5" fill="#050505"/></g>
+<g id="jack-com"><circle cx="320" cy="917" r="31" fill="#161719" stroke="#0a0b0c" stroke-width="2"/>
+<circle cx="320" cy="917" r="25" fill="#232528"/>
+<circle cx="320" cy="917" r="17" fill="#a3271e"/>
+<circle cx="320" cy="917" r="13.5" fill="url(#socket)"/>
+<circle cx="320" cy="917" r="5" fill="#050505"/></g>
+<g id="jack-v"><circle cx="420" cy="917" r="31" fill="#161719" stroke="#0a0b0c" stroke-width="2"/>
+<circle cx="420" cy="917" r="25" fill="#232528"/>
+<circle cx="420" cy="917" r="17" fill="#a3271e"/>
+<circle cx="420" cy="917" r="13.5" fill="url(#socket)"/>
+<circle cx="420" cy="917" r="5" fill="#050505"/></g>
+<rect x="94" y="853" width="52" height="24" rx="6" fill="#151618" stroke="#4a4f55" stroke-width="1.5"/>
+<circle cx="109" cy="865" r="5" fill="#050505"/>
+<circle cx="131" cy="865" r="5" fill="#050505"/>
+<rect x="394" y="853" width="52" height="24" rx="6" fill="#151618" stroke="#4a4f55" stroke-width="1.5"/>
+<circle cx="409" cy="865" r="5" fill="#050505"/>
+<circle cx="431" cy="865" r="5" fill="#050505"/>
+<path d="M114.0,817.0 L126.0,817.0 M116.0,820.0 L124.0,820.0 M118.0,823.0 L122.0,823.0 M120.0,817.0 L120.0,812.0 M102.0,819.0 L111.0,819.0 M108.0,816.0 L111.0,819.0 L108.0,822.0 M138.0,819.0 L129.0,819.0 M132.0,816.0 L129.0,819.0 L132.0,822.0" stroke="#e2473b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<text x="120.0" y="839.1" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" fill="#e2473b" text-anchor="middle" font-weight="bold">200mA</text>
+<text x="208.0" y="857.7" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#eef0f1" text-anchor="middle" font-weight="bold">⊖ INS.</text>
+<rect x="194" y="816" width="40" height="17" rx="2" fill="none" stroke="#eef0f1" stroke-width="1.2"/>
+<text x="214.0" y="828.4" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.5" fill="#eef0f1" text-anchor="middle" font-weight="bold">JACK</text>
+<text x="320.0" y="858.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#eef0f1" text-anchor="middle" font-weight="bold">COM</text>
+<text x="320.0" y="836.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#eef0f1" text-anchor="middle" font-weight="bold">⊥</text>
+<text x="420.0" y="825.3" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#eef0f1" text-anchor="middle" font-weight="bold">⊕ INS.</text>
+<text x="420.0" y="841.3" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#eef0f1" text-anchor="middle" font-weight="bold">Ω V →|</text>
+<text x="254.0" y="857.7" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#eef0f1" text-anchor="middle" font-weight="normal">⚠</text>
+<text x="358.0" y="857.7" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#eef0f1" text-anchor="middle" font-weight="normal">⚠</text>
+<text x="380.0" y="857.7" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#eef0f1" text-anchor="middle" font-weight="normal">⚠</text>
+<text x="120.0" y="964.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#eef0f1" text-anchor="middle" font-weight="bold">(0.25A)</text>
+<text x="120.0" y="977.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#eef0f1" text-anchor="middle" font-weight="bold">HBC FUSED</text>
+<text x="220.0" y="964.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#eef0f1" text-anchor="middle" font-weight="bold">(0.4A)</text>
+<text x="220.0" y="977.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#eef0f1" text-anchor="middle" font-weight="bold">HBC FUSED</text>
+<text x="390.0" y="960.6" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#eef0f1" text-anchor="middle" font-weight="bold">MAX</text>
+<text x="390.0" y="972.6" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#eef0f1" text-anchor="middle" font-weight="bold">1000V CAT III</text>
+<text x="390.0" y="984.6" font-family="DejaVu Sans, Arial, sans-serif" font-size="10" fill="#eef0f1" text-anchor="middle" font-weight="bold">600V CAT IV</text>
+<path d="M76,985 H164 M176,985 H264" stroke="#eef0f1" stroke-width="1.2"/>
+<path d="M220,995 H420 M220,989 V995 M420,989 V995" stroke="#eef0f1" stroke-width="1.2" fill="none"/>
+<rect x="258.0" y="988" width="124" height="15" fill="#2e3135"/>
+<text x="320.0" y="998.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="10.5" fill="#eef0f1" text-anchor="middle" font-weight="bold">⊖ INSULATION ⊕</text>
+<rect x="96" y="1018" width="370" height="30" rx="4" fill="#202326"/>
+<text x="170.0" y="1039.1" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#eef0f1" text-anchor="middle" font-weight="bold">BM877</text>
+<text x="330.0" y="1037.3" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#eef0f1" text-anchor="middle" font-weight="normal">True RMS Insulation DMM</text>
+</svg>

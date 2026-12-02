@@ -31,9 +31,14 @@ quantities:
   frequency: {unit: Hz, name: Frequency}
   time: {unit: s, name: Duration}
   direction: {unit: "", name: Direction}
+  ratio: {unit: "", name: Ratio}
 
 results:
   u: {symbol: U, quantity: voltage, name: Voltage}
+  u_dc: {symbol: U_DC, quantity: voltage, name: DC voltage}
+  r: {symbol: R, quantity: resistance, name: Resistance}
+  pi: {symbol: PI, quantity: ratio, name: Polarization index}
+  dar: {symbol: DAR, quantity: ratio, name: Dielectric absorption ratio}
   u_ln: {symbol: U_L-N, quantity: voltage, name: Voltage L-N}
   u_lpe: {symbol: U_L-PE, quantity: voltage, name: Voltage L-PE}
   u_npe: {symbol: U_N-PE, quantity: voltage, name: Voltage N-PE}
@@ -72,6 +77,10 @@ results:
 functions:
   u: {symbol: U, name: Voltage, conditions: [f]}
   u3: {symbol: U3~, name: Phase sequence, conditions: [f]}
+  u_dc: {symbol: U_DC, name: DC voltage}
+  r: {symbol: R, name: Resistance}
+  pi: {symbol: PI, name: Polarization index, conditions: [u_iso]}
+  dar: {symbol: DAR, name: Dielectric absorption ratio, conditions: [u_iso]}
   rlo: {symbol: R_LO, name: Protective conductor resistance, conditions: [rlo_offset]}
   rlo_25a: {symbol: R_LO 25 A, name: Protective conductor resistance 25 A,
             conditions: [rlo_offset]}

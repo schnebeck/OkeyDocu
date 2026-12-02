@@ -48,6 +48,27 @@ def route(start: QPointF, lane: float, anchor: Anchor, depth: float) -> QPainter
     return path
 
 
+def route_up(start: QPointF, drop: float, lane: float, anchor: Anchor,
+             depth: float) -> QPainterPath:
+    """From a jack at the foot of an upright meter: down out of the jack by `drop`, across to
+    the lane beside the meter, then to the end of the probe's handle as `route` does."""
+    grip = QPointF(anchor.point.x(), anchor.point.y() + anchor.side * REACH)
+    turn = grip.y() + anchor.side * depth
+    low = start.y() + drop
+    path = QPainterPath(start)
+    path.lineTo(start.x(), low - BEND)
+    path.quadTo(start.x(), low, start.x() + BEND, low)
+    path.lineTo(lane - BEND, low)
+    up = -1 if turn < low else 1
+    path.quadTo(lane, low, lane, low + up * BEND)
+    path.lineTo(lane, turn - up * BEND)
+    path.quadTo(lane, turn, lane + BEND, turn)
+    path.lineTo(grip.x() - BEND, turn)
+    path.quadTo(grip.x(), turn, grip.x(), turn - anchor.side * BEND)
+    path.lineTo(grip)
+    return path
+
+
 def partial(path: QPainterPath, fraction: float) -> QPainterPath:
     """The first `fraction` of a path, as laid out so far."""
     if fraction >= 1:
@@ -58,10 +79,12 @@ def partial(path: QPainterPath, fraction: float) -> QPainterPath:
     return cut
 
 
-def paint_plug(painter: QPainter, plug: QRectF, marking: str, round_one: bool = False) -> None:
-    """Over a row of sockets, or with `round_one` over a single round socket."""
+def paint_plug(painter: QPainter, plug: QRectF, marking: str, round_one: bool = False,
+               color: str = "") -> None:
+    """Over a row of sockets, or with `round_one` over a single round socket; a plug in the
+    colour of its lead, where the lead has one, carries a light marking."""
     painter.setPen(QPen(EDGE, 1.5))
-    painter.setBrush(PLUG)
+    painter.setBrush(QColor(color) if color else PLUG)
     if round_one:
         painter.drawEllipse(plug)
     else:
@@ -69,7 +92,7 @@ def paint_plug(painter: QPainter, plug: QRectF, marking: str, round_one: bool = 
     bold = QFont(painter.font())
     bold.setBold(True)
     painter.setFont(bold)
-    painter.setPen(INK)
+    painter.setPen(QColor("#f2f4f5") if color else INK)
     painter.drawText(plug, Qt.AlignmentFlag.AlignCenter, marking)
 
 
@@ -113,17 +136,19 @@ def paint_clamp(painter: QPainter, anchor: Anchor) -> None:
 
 def paint_lead(painter: QPainter, plug: QRectF, marking: str, path: QPainterPath,
                anchor: Anchor, probe: str, left: bool, progress: float,
-               narrow: bool = False, tool: str = PROBE) -> None:
+               narrow: bool = False, tool: str = PROBE, color: str = "",
+               banana: bool = False) -> None:
+    """`color` is the lead's own, where it has one; `banana` plugs it round into a jack."""
     if progress <= 0:
         return
     laid = partial(path, min(progress / 0.85, 1.0))
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    for color, width in ((HALO, 12), (LEAD, 6)):
+    for color, width in ((HALO, 12), (QColor(color) if color else LEAD, 6)):
         pen = QPen(color, width)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         painter.setPen(pen)
         painter.drawPath(laid)
-    paint_plug(painter, plug, marking, tool == CLAMP)
+    paint_plug(painter, plug, marking, tool == CLAMP or banana, color if banana else "")
     if progress >= 0.85 and tool == CLAMP:
         paint_clamp(painter, anchor)
     elif progress >= 0.85:

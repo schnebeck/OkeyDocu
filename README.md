@@ -81,6 +81,15 @@ conditions, the sensor marked as not calibrated.
 
 ![The sensor out of a warm pocket, still settling at the equipment](docs/images/sensor-settle.png)
 
+**Meters read by eye.** An instrument without an interface, such as the Brymen BM877
+insulation tester, is registered once with its serial number and calibration dates and carries
+a campaign of its own or stands beside another, for instance while the PROFITEST PRIME is away
+for calibration. Its guides lead through rotary switch, leads and keys on a drawing of the meter
+and end with the figures read off its display: typed in, checked against what the meter can
+show at all, judged against a proposed limit and filed as this meter's readings.
+
+![The BM877 drawn upright beside the test point, its display showing the insulation resistance read off](docs/images/bm877.png)
+
 **Guided measurement.** A measurement is guided station by station, and each instrument brings
 its own flow. With the PROFITEST PRIME there are six: installation, rotary switch, test leads,
 supply, mode and limits, measure. The first station shows the structure tree: elements of every

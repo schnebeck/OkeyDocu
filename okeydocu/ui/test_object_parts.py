@@ -82,7 +82,10 @@ def metal_part(painter: QPainter, part: QRectF, title: str, note: str) -> Anchor
     _fit_font(painter, title, part.width() - 8)
     painter.drawText(QRectF(part.left(), part.top() + 10, part.width(), 18), CENTER, title)
     painter.restore()
+    painter.save()
+    _fit_font(painter, note, part.width() - 8)
     painter.drawText(QRectF(part.left(), spot.y() - 36, part.width(), 18), CENTER, note)
+    painter.restore()
     return Anchor(QPointF(spot.x(), spot.y() + 8), 1)
 
 

@@ -1,0 +1,127 @@
+# OkeyDocu - tests/test_bm877.py
+# A meter read by eye: its dial, its registration, its readings typed in, and campaigns it
+# carries or stands beside.
+#
+# Producer: thorsten.schnebeck@gmx.net
+# Generator: Claude Opus 5.5
+# SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+from datetime import date
+
+import pytest
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QImage, QPainter
+
+from okeydocu.campaign.records import MANUAL
+from okeydocu.devices import find_instruments, is_manual
+from okeydocu.devices.brymen import info, panel
+from okeydocu.devices.brymen.screens import insulation
+from okeydocu.devices.guide import READ
+from okeydocu.model import DeviceIdentity, Verdict
+from okeydocu.ui.instrument_booking import InstrumentBookingOverlay
+from okeydocu.ui.lcd_art import paint_lcd
+from okeydocu.ui.measuring_window import MeasuringWindow
+
+SERIAL = "EX-0042"  # invented
+OHM = chr(0x3A9)
+
+
+@pytest.fixture
+def meter():
+    return info.save(DeviceIdentity("", "", SERIAL, calibrated_on=date(2026, 1, 15),
+                                    recalibration_due=date(2027, 1, 15), name="Bench"))
+
+
+@pytest.fixture
+def machine(app):
+    owner = app.db.add_customer("Example Works")
+    return app.db.add_asset(owner, "machine", "Press")
+
+
+def opened(app, machine):
+    return app.service.create(machine, "Inspection", "Inspector", driver_key=info.KEY,
+                              identity=info.identity_of(SERIAL))
+
+
+def test_the_dial_has_ten_detents_from_off_round_to_one_kilovolt():
+    assert panel.angle_of(panel.OFF) == -117 and panel.angle_of(panel.INS_1000) == 45
+    for value in panel.VALUES:
+        assert panel.value_at(panel.angle_of(value)) == value
+    assert panel.value_at(120) == panel.INS_1000 and panel.value_at(-170) == panel.OFF
+
+
+def test_a_registered_meter_is_offered_and_tells_who_it_is(meter):
+    assert is_manual(info.KEY) and meter.port == SERIAL
+    assert any(found.port == SERIAL for found in find_instruments())
+    who = info.identity_of(SERIAL)
+    assert (who.manufacturer, who.model, who.name) == (info.MAKER, info.MODEL, "Bench")
+    assert who.recalibration_due == date(2027, 1, 15)
+    info.DRIVER.registration.forget(SERIAL)
+    assert not any(found.port == SERIAL for found in find_instruments())
+
+
+def test_a_campaign_it_carries_reads_it_by_eye_and_files_the_figures_as_its_own(
+        window, app, meter, machine):
+    created = opened(app, machine)
+    page = window.campaign
+    page.show_campaign(created)
+    assert not app.service.awaits_instrument(created)
+    assert page._driver(app.service.campaign(created)) is None
+    starter = page.free.starter
+    starter.choice.setCurrentIndex(starter.choice.findData("riso"))
+    starter.button.click()
+    guide = page.guide_window
+    guide._choose(guide.root)
+    guide.go_to(READ)
+    resistance, volts = guide.read_form.rows
+    resistance[0].setText(">550")
+    volts[0].setText("523")
+    guide.take_read.click()
+    row = app.service.measurements(created)[0]
+    assert (row["source"], row["device_serial"], row["verdict"]) == \
+        (f"device:{info.KEY}", SERIAL, Verdict.PASSED.value)
+    assert guide.reading is not None  # the drawn display shows what was typed in
+
+
+def test_what_the_meter_cannot_show_is_refused(window, app, meter, machine):
+    guide = MeasuringWindow(app, opened(app, machine), info.KEY, "rlo", machine)
+    guide.go_to(READ)
+    value, _unit, limit = guide.read_form.rows[0]
+    value.setText("30")  # the meter shows 21.99 ohms at most
+    assert guide.read_form.measurement("rlo") is None
+    value.setText("0,12")
+    limit.setText(f"0.1{OHM}")
+    taken = guide.read_form.measurement("rlo")
+    assert taken.verdict == Verdict.FAILED and taken.results[0].upper_limit == f"<0.1{OHM}"
+    guide.close()
+
+
+def test_a_click_on_the_drawn_dial_says_where_the_switch_stands(window, app, meter, machine):
+    guide = MeasuringWindow(app, opened(app, machine), info.KEY, "riso", machine)
+    guide._turned_by_hand(panel.INS_250)
+    assert guide.position.value == panel.INS_250 and "riso" in guide.position.functions
+    assert guide.guide.served_at(panel.INS_250)
+    guide.close()
+
+
+def test_a_campaign_by_hand_takes_it_as_its_own_and_lets_it_go_again(window, app, meter,
+                                                                   machine):
+    created = app.service.create(machine, "Inspection", "Inspector")
+    card = InstrumentBookingOverlay(app, created, window)
+    card.offered.setCurrentIndex(card.offered.findText(meter.label))
+    card.book()
+    assert app.service.campaign(created)["driver"] == info.KEY
+    card.booked.setCurrentRow(0)
+    assert card.release_button.isEnabled()  # nothing hangs on a meter read by eye
+    card.release()
+    assert app.service.campaign(created)["driver"] == MANUAL
+
+
+def test_the_display_draws_a_reading_typed_in(qapp):
+    image = QImage(400, 300, QImage.Format.Format_ARGB32)
+    painter = QPainter(image)
+    paint_lcd(painter, QRectF(0, 0, 400, 300), insulation(500),
+              {"riso": f"> 550 M{OHM}", "u_iso": "523 V"})
+    painter.end()
+    assert not image.isNull()

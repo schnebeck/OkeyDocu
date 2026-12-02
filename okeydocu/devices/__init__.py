@@ -9,12 +9,13 @@
 from .base import Cancelled, Capability, DeviceError, MeterDriver
 from .base import DeviceBlocked, DeviceTexts, FoundInstrument, LinkState, LiveReading
 from .base import SelectorPosition
-from .driver_info import PREPARING, DriverInfo, Enrolment, Pairing
+from .driver_info import PREPARING, DriverInfo, Enrolment, Pairing, Registration
 from .registry import (
     available_drivers,
     create_driver,
     driver_info,
     find_instruments,
+    is_manual,
     is_simulated,
     register_driver,
     setting_words,
@@ -40,6 +41,8 @@ __all__ = [
     "PREPARING",
     "Pairing",
     "Enrolment",
+    "Registration",
     "driver_info",
     "is_simulated",
+    "is_manual",
 ]

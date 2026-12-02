@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">
+<!-- SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net> -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Written by tools/bm877-svg.py; it points up and turns about 0,0. -->
+<defs><radialGradient id="k" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#3a3d41"/><stop offset="1" stop-color="#111214"/></radialGradient></defs>
+<circle r="96" fill="url(#k)" stroke="#060607" stroke-width="3"/>
+<circle r="80" fill="none" stroke="#2c2f33" stroke-width="2"/>
+<path d="M-17,-94 Q0,-100 17,-94 L22,88 Q0,96 -22,88 Z" fill="#1b1d20" stroke="#4c5056" stroke-width="2.5"/>
+<path d="M-6,-88 L6,-88 L4,-52 L-4,-52 Z" fill="#d9dcde"/>
+</svg>
