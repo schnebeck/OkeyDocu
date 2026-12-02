@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QUrl
-from PySide6.QtGui import QDesktopServices, QIcon
+from PySide6.QtGui import QAction, QDesktopServices, QIcon
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox
 
 from ..devices import instrument_documents as store
@@ -31,6 +31,37 @@ ATTACH_TEXT = {store.MANUAL: N_("Attach manual \u2026"),
 def document_text(document: store.Document) -> str:
     added = stored_day(document.added_at) if document.added_at else ""
     return f"{tr(KIND_TEXT[document.kind])} \u2013 {document.original_name} ({added})"
+
+
+class ManualActions:
+    """In the help menu, the manuals of the instrument measured with, each opening in the
+    desktop's viewer; nothing where none is attached."""
+
+    def __init__(self, menu: QMenu, measured_with):
+        self.menu, self.measured_with = menu, measured_with
+        self.shown: list = []
+        self.before = menu.addSeparator()
+        menu.aboutToShow.connect(self._list)
+
+    def _list(self) -> None:
+        for action in self.shown:
+            self.menu.removeAction(action)
+        self.shown = []
+        current = self.measured_with()
+        who = current.identity if current is not None else None
+        if who is None or not who.serial_no:
+            return
+        for document in store.documents(current.driver, who.serial_no):
+            if document.kind != store.MANUAL:
+                continue
+            action = QAction(tr("Manual: {name}", name=document.original_name), self.menu)
+            action.triggered.connect(lambda _=False, entry=document: open_document(entry))
+            self.menu.insertAction(self.before, action)
+            self.shown.append(action)
+
+
+def open_document(document: store.Document) -> None:
+    QDesktopServices.openUrl(QUrl.fromLocalFile(str(store.path_of(document))))
 
 
 class DocumentsMenu(QMenu):
@@ -69,7 +100,7 @@ class DocumentsMenu(QMenu):
                 action.triggered.connect(lambda _=False, entry=document: self._remove(entry))
 
     def _open(self, document: store.Document) -> None:
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(store.path_of(document))))
+        open_document(document)
 
     def _attach(self, kind: str) -> None:
         name, _ = QFileDialog.getOpenFileName(

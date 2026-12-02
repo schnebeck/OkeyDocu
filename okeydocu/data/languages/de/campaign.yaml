@@ -166,7 +166,6 @@ texts:
   "{plan} (draft, {count} points)": "{plan} (Entwurf, {count} Messschritte)"
   There is no test plan yet.: Es gibt noch keinen Messplan.
   Simulate measurement: Messung simulieren
-  Measurement instructions: Anleitung zur Messung
   Location: Ort
   Assign test plan …: Messplan zuweisen …
   Without a step: Ohne Messschritt
@@ -273,8 +272,6 @@ texts:
   Procedure: Vorgehen
   "Source: {source}": "Quelle: {source}"
   There are no instructions for this measurement yet.: Für diese Messung gibt es noch keine Anleitung.
-  From the rotary switch: Vom Drehschalter
-  Shows the instructions for the rotary switch position: Zeigt die Anleitung zur Stellung des Drehschalters
   All readings: Alle Messwerte
   Master data: Stammdaten
   Report archive: Protokollarchiv

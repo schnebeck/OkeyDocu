@@ -88,11 +88,17 @@ class InstrumentMenu:
         campaign_id = getattr(self.page, "campaign_id", None)
         return self.page.app.service.instruments(campaign_id) if campaign_id else []
 
-    def _refresh(self) -> None:
+    def measured_with(self):
+        """The instrument booked that is measured with, else the first booked; None."""
         booked = self._booked()
         slots = [entry.slot for entry in booked]
         chosen = self.chooser.slot if self.chooser.slot in slots else (slots[0] if slots else 0)
-        current = next((entry for entry in booked if entry.slot == chosen), None)
+        return next((entry for entry in booked if entry.slot == chosen), None)
+
+    def _refresh(self) -> None:
+        booked = self._booked()
+        current = self.measured_with()
+        chosen = current.slot if current is not None else 0
         self.book_action.setEnabled(self.page.instruments_action.isEnabled())
         self._list_choice(booked, chosen)
         self._show_head(current)

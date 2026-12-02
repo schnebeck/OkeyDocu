@@ -77,7 +77,6 @@ def test_the_board_keeps_its_place_when_measuring_pauses(page, qtbot):
     assert page.free.isVisible() and not page.free.leading
     assert page.free.guidance.text() == "Die Messung ist unterbrochen."
     assert not page.free.starter.isVisible()
-    assert not page.free.instruction_action.isEnabled()
     assert page.current_work() is None
     assert top(page.board, page) == before
 

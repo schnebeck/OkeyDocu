@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QWidget
 
@@ -15,8 +16,11 @@ from .. import APP_NAME
 from ..l10n import tr
 from .board import EDGE
 from .company_form import CompanyForm
+from .context_help import ContextHelp
+from .instrument_documents_menu import ManualActions
 from .instrument_menu import InstrumentMenu
 from .language_choice import LanguageOverlay
+from .measuring_cards_overlay import MeasuringCardsOverlay
 from .users import UsersOverlay
 
 
@@ -113,7 +117,14 @@ class MainMenus:
         self.language_action.triggered.connect(lambda: LanguageOverlay(self).exec())
 
         menu = bar.addMenu(tr("&Help"))
-        menu.addAction(campaign.free.instruction_action)
+        self.context_help = ContextHelp(self)
+        self.help_action = menu.addAction(tr("Help here"))
+        self.help_action.setShortcut(QKeySequence.StandardKey.HelpContents)
+        self.help_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
+        self.help_action.triggered.connect(self.context_help.toggle)
+        self.cards_action = menu.addAction(tr("Measuring cards \u2026"))
+        self.cards_action.triggered.connect(lambda: MeasuringCardsOverlay(self).exec())
+        self.manuals = ManualActions(menu, self.instrument_menu.measured_with)
         menu.addSeparator()
         self.about_action = menu.addAction(tr("About {name}", name=APP_NAME))
         self.about_action.triggered.connect(self._about)

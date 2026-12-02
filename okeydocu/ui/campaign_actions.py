@@ -147,7 +147,6 @@ class CampaignActions(CampaignTasks):
         self._refresh_home()
         if campaign_id == self.campaign_id:
             self.guided.show_received(reading)
-            self.free.instruction.show_function(reading.measurement.function)
             self.values.refresh()
             self.values.show_newest()
             self._refresh_structure()
@@ -173,7 +172,6 @@ class CampaignActions(CampaignTasks):
     def _selector_read(self, position) -> None:
         if self.live_id == self.campaign_id:
             self.guided.show_selector(position)
-            self.free.instruction.show_selector(position)
             self.guide_selector(position)
 
     def _end_session(self) -> None:

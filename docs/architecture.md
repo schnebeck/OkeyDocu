@@ -61,8 +61,7 @@ there. A characteristic curve is drawn for the element: its rated current turns 
 system type together with the rated current gives the required disconnection time, at which Iₐ is marked. The tooltip
 itself is a general component (`ui/rich_tip.py`) for text, table and images that any
 widget can use through `install_tip`. F1 in the choice field sets all values of the list side by side in these
-properties, the chosen one in bold; the field takes the key before the shortcut of the
-window. The system type is usually given at the machine or supply:
+properties, the chosen one in bold; the field takes the key before the help of the program. The system type is usually given at the machine or supply:
 if it is missing at the element, the one of the next element above applies (`ui/suited_methods.py`).
 
 In the campaign the side panel shows the chosen element (`ui/place_panel.py`) with the same
@@ -351,7 +350,9 @@ shows its range exceeded. A figure the meter cannot show at all is refused; a fi
 bounds the measurement has a limit beside it, proposed by the guide (1 MΩ for insulation) or the
 element (the protective conductor's limit by length and cross-section), and the verdict follows.
 The figures go out like a reading pushed by an instrument and are filed as this meter's, with
-its serial number. A click on the drawn dial says where the tester has turned the switch, as the
+its serial number. Voltage and insulation are read off pair by pair of conductors (`Guide.paths`), as far
+as the test point has them: the next pair still open is offered, each reading carries its
+pair, and once all are stored the station says where to measure next. A click on the drawn dial says where the tester has turned the switch, as the
 meter reports nothing.
 
 The meter is drawn upright, after measures taken off a photo, in shapes of its own and without
@@ -631,8 +632,8 @@ verdict (`ui/verdict_marks.py`) that differs in shape and colour, even when the 
 (`ui/measurement_cells.py`), such as “no – Is complete circuit documentation available?”.
 
 With a test plan, connection diagram and instructions of the step are above the measured values; without a plan only the
-hint on what to do next. Without a plan, “Help → Measurement instructions” (F1) fetches the instructions for the
-measuring function set. Connection, instrument clock and state of the campaign are in
+hint on what to do next; the guided measurement leads through it, and F1 shows help for the
+place (see Help). Connection, instrument clock and state of the campaign are in
 the status bar, so always in view.
 
 Without a chosen campaign the middle shows the overview (`ui/dashboard.py`): open and
@@ -682,6 +683,23 @@ disappears. A push goes first into `CampaignService.receive()`, which stores it 
 active step or leaves it open. The connection is exclusive: for fetching from the instrument
 and the clock check the session briefly steps aside (`ui/instrument_control.py`). Before closing
 it is disconnected, so that no reading hits a closed record.
+
+## Help
+
+F1 opens a narrow window beside the window it is pressed in, with help for the place there:
+the start page, a campaign, a page such as the master data, or the station of a guide
+(`ui/context_help.py`). It names the place in a line, what the tester does there in a few
+points, and the keys that work there, printed as the keyboard of the language prints them; a
+guide's help links its measuring card. It follows the active window and the station while it is
+open. The texts stand in `data/help.yaml`, by place, and are translated like every other text.
+
+A measuring card holds on one page what to look up about a function (`ui/measuring_cards.py`,
+"Help → Measuring cards …"): standards, the first sentence of why it is measured, the limit a
+guide proposes, the pairs of conductors, per instrument the position of its rotary switch, what
+to do beforehand, the caution and where to measure next. It is written from the basis, the
+guides and the instruments, so nothing is kept twice; "PDF …" writes every card listed, one to
+an A4 page, to take along. Where a manual is attached to the instrument measured with, the help
+menu offers it too, opening in the desktop's viewer.
 
 ## Guided measurement
 

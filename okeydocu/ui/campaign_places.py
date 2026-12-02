@@ -43,7 +43,6 @@ class CampaignPlaces:
         expected = check.expected(asset_id)
         element = check.element(asset_id) if check.owner(asset_id) is not None else None
         self.guided.show_element(expected, element)
-        self.free.instruction.show_element(expected, element)
 
     def place_target(self, campaign_id: int) -> int:
         """Where a reading for that campaign is booked: the chosen element, or the whole."""

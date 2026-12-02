@@ -8,7 +8,6 @@
 
 from __future__ import annotations
 
-from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -29,7 +28,6 @@ from .elided_label import ElidedLabel
 from .framed import TEXT, Framed
 from .guide_starter import GuideStarter
 from .instrument_choice import named_instruments
-from .instruction_panel import InstructionPanel
 from .overlay import Overlay
 from .status_badges import BAD, GOOD
 from .users import UserChoice
@@ -141,16 +139,6 @@ class FreeRunView(Framed):
         self.simulate_function = QComboBox()
         self.simulate_button = QPushButton(tr("Simulate measurement"))
         self.simulate_button.clicked.connect(self.simulate)
-        # Help lives in the help menu; the action is there and works while this view shows.
-        self.instruction_action = QAction(tr("Measurement instructions"), self)
-        self.instruction_action.setCheckable(True)
-        self.instruction_action.setShortcut(QKeySequence.StandardKey.HelpContents)
-        self.instruction_action.setEnabled(False)
-        self.instruction = InstructionPanel()
-        self.instruction.setFixedHeight(260)
-        self.instruction.hide()
-        self.instruction_action.toggled.connect(self._toggle_instruction)
-        self.instruction.read_requested.connect(self._read_selector)
         self.starter = GuideStarter()
         self.guidance.setMinimumHeight(row_height())
         row = QHBoxLayout()
@@ -162,16 +150,12 @@ class FreeRunView(Framed):
         row.addWidget(self.starter.chooser)  # the starter alone shares the edges of the head
         row.addWidget(self.starter)
         self.box.addLayout(row)
-        self.box.addWidget(self.instruction)
 
     def show_campaign(self, campaign, session) -> None:
         self._lead(True)
         self.session = session
         self.driver = driver = session.driver if session is not None else None
         simulated = driver is not None and Capability.SIMULATED_TRIGGER in driver.capabilities
-        self.instruction.read_button.setVisible(
-            driver is not None and Capability.SELECTOR in driver.capabilities
-        )
         offered = tuple(driver.simulated_functions) if simulated else ()
         known = [self.simulate_function.itemData(index)
                  for index in range(self.simulate_function.count())]
@@ -201,9 +185,6 @@ class FreeRunView(Framed):
 
     def _lead(self, leading: bool) -> None:
         self.leading = leading
-        if not leading:
-            self.instruction_action.setChecked(False)
-        self.instruction_action.setEnabled(leading and self.isVisible())
 
     def align_starter(self, width: int | None) -> None:
         """The guide choice takes the width of the head's actions, so both share their edges."""
@@ -215,23 +196,6 @@ class FreeRunView(Framed):
         head, _, rest = tr(text).partition("</b>")
         self.guidance.setText(head.removeprefix("<b>"))
         self.guidance.setToolTip(tr(text) if rest.strip() else "")
-
-    def showEvent(self, event) -> None:
-        super().showEvent(event)
-        self.instruction_action.setEnabled(self.leading)
-
-    def hideEvent(self, event) -> None:
-        super().hideEvent(event)
-        self.instruction_action.setEnabled(False)
-
-    def _toggle_instruction(self, shown: bool) -> None:
-        self.instruction.setVisible(shown)
-        if shown:
-            self._read_selector()
-
-    def _read_selector(self) -> None:
-        if self.session is not None:
-            self.session.read_selector()
 
     def show_link(self, kind: str) -> None:
         self._say(GUIDANCE.get(kind, WAITING_GUIDANCE))

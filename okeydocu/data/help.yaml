@@ -1,0 +1,100 @@
+# OkeyDocu - okeydocu/data/help.yaml
+# Help for the place in the program it is asked for.
+#
+# Producer: thorsten.schnebeck@gmx.net
+# Generator: Claude Opus 5.5
+# SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# topics: by the place in the program F1 is pressed at
+#   here: what this place is, one line
+#   do:   what the tester does here, a few short points
+#   keys: the keys that work here, as [keys, what they do]
+# A guide's stations are named guide.<kind of station>. The texts are English and translated
+# by the catalogues; keys read the same in every language.
+
+topics:
+  home:
+    here: Start page with the open campaigns.
+    do:
+      - Open a campaign or start a new one.
+      - A campaign needs a customer and an installation first.
+    keys: [["Ctrl+N", "New campaign"], ["F9", "Campaign list"]]
+  campaign:
+    here: One campaign, its readings by element.
+    do:
+      - Choose the instrument, then the measurement, in the row below the head.
+      - Guided measurement leads through it station by station.
+      - Each reading is booked to the element it was taken at.
+    keys: [["Ctrl+P", "Report preview"], ["Alt+Home", "Start page"], ["F7", "Assign photos"],
+           ["F2", "Edit reading"], ["Del", "Delete reading"]]
+  measurements:
+    here: Every reading of every campaign.
+    do:
+      - Narrow the list by typing in the filter.
+    keys: [["Ctrl+F", "Search"], ["Enter", "Edit reading"], ["Del", "Delete reading"]]
+  master_data:
+    here: Customers, their installations and their structure.
+    do:
+      - Build an installation element by element.
+    keys: [["Ins", "New element"], ["F2", "Rename"], ["Del", "Delete"], ["Ctrl+↑", "Move up"],
+           ["Ctrl+↓", "Move down"]]
+  reports:
+    here: Every report written.
+    do:
+      - Open, sign or write a report again.
+  templates:
+    here: How reports look.
+    do:
+      - Change a template and see it in the preview.
+  plan_editor:
+    here: Test plans, the steps to go through.
+    do:
+      - Build a plan step by step and assign it to a campaign.
+  kinds:
+    here: Kinds of elements and what they state.
+  choice_lists:
+    here: Lists to choose from in forms.
+  guide.place:
+    here: Where the reading goes.
+    do:
+      - Choose the element measured at, or make one.
+  guide.select:
+    here: Rotary switch.
+    do:
+      - Turn the switch to the position ringed orange.
+      - "Green ring: set right."
+  guide.connect:
+    here: Test leads.
+    do:
+      - Plug in as drawn, the black lead first.
+      - Place the probes as listed.
+  guide.prepare:
+    here: Before measuring.
+    do:
+      - Do what is listed; the program cannot check it.
+  guide.configure:
+    here: Keys and settings.
+    do:
+      - Set what is listed.
+      - "Below: the basis, standards and why."
+  guide.measure:
+    here: Measuring.
+    do:
+      - Start the measurement on the instrument.
+      - A reading the instrument sends arrives by itself.
+  guide.read:
+    here: Read off.
+    do:
+      - Type in what the display shows.
+      - "Range exceeded: write > before the number."
+      - "Pair by pair: the next pair is offered."
+  guide.identify:
+    here: Which sensor.
+    do:
+      - Let the sensor show itself, then confirm it.
+  guide.settle:
+    here: Settling.
+    do:
+      - Wait until the sensor has taken on the air around it.
+always: [["F1", "Help"]]

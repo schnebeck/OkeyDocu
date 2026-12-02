@@ -1,0 +1,52 @@
+# OkeyDocu - German texts of the help for the place in the program (data/help.yaml).
+texts:
+  A reading the instrument sends arrives by itself.: Ein Messwert, den das Gerät sendet, kommt von selbst.
+  Before measuring.: Vor dem Messen.
+  "Below: the basis, standards and why.": "Darunter: die Grundlage, Normen und Zweck."
+  Build a plan step by step and assign it to a campaign.: Einen Plan Schritt für Schritt aufbauen und einer Kampagne zuweisen.
+  Build an installation element by element.: Eine Anlage Element für Element aufbauen.
+  Change a template and see it in the preview.: Eine Vorlage ändern und in der Vorschau ansehen.
+  Choose the element measured at, or make one.: Das Element wählen, an dem gemessen wird, oder eines anlegen.
+  Choose the instrument, then the measurement, in the row below the head.: In der Zeile unter dem Kopf erst das Messgerät, dann die Messung wählen.
+  Customers, their installations and their structure.: Kunden, ihre Anlagen und deren Aufbau.
+  Delete reading: Messwert löschen
+  Do what is listed; the program cannot check it.: Erledigen, was aufgeführt ist; das Programm kann es nicht prüfen.
+  Each reading is booked to the element it was taken at.: Jeder Messwert wird auf das Element gebucht, an dem er entstand.
+  Edit reading: Messwert bearbeiten
+  Every reading of every campaign.: Alle Messwerte aller Kampagnen.
+  Every report written.: Alle geschriebenen Protokolle.
+  "Green ring: set right.": "Grüner Ring: richtig gestellt."
+  Guided measurement leads through it station by station.: Geführt messen führt Schritt für Schritt hindurch.
+  How reports look.: Wie Protokolle aussehen.
+  Keys and settings.: Tasten und Einstellungen.
+  Kinds of elements and what they state.: Arten von Elementen und ihre Angaben.
+  Let the sensor show itself, then confirm it.: Den Sensor sich zeigen lassen, dann bestätigen.
+  Lists to choose from in forms.: Auswahllisten für Formulare.
+  Measuring.: Messen.
+  Narrow the list by typing in the filter.: Die Liste über den Filter eingrenzen.
+  New element: Neues Element
+  One campaign, its readings by element.: Eine Kampagne, ihre Messwerte nach Element.
+  Open a campaign or start a new one.: Eine Kampagne öffnen oder eine neue beginnen.
+  Open, sign or write a report again.: Ein Protokoll öffnen, signieren oder neu schreiben.
+  "Pair by pair: the next pair is offered.": "Paar für Paar: das nächste Paar wird angeboten."
+  Place the probes as listed.: Die Prüfspitzen wie aufgeführt ansetzen.
+  Plug in as drawn, the black lead first.: Wie gezeichnet einstecken, die schwarze Leitung zuerst.
+  "Range exceeded: write > before the number.": "Messbereich überschritten: > vor die Zahl schreiben."
+  Read off.: Ablesen.
+  Rotary switch.: Drehschalter.
+  Set what is listed.: Einstellen, was aufgeführt ist.
+  Settling.: Angleichen.
+  Start page: Startseite
+  Start page with the open campaigns.: Startseite mit den offenen Kampagnen.
+  Start the measurement on the instrument.: Die Messung am Gerät starten.
+  Test leads.: Messleitungen.
+  Test plans, the steps to go through.: Prüfpläne mit ihren Messschritten.
+  Turn the switch to the position ringed orange.: Den Schalter auf die orange umrandete Stellung drehen.
+  Type in what the display shows.: Eingeben, was das Display zeigt.
+  Wait until the sensor has taken on the air around it.: Warten, bis der Sensor die Umgebungsluft angenommen hat.
+  Where the reading goes.: Wohin der Messwert gebucht wird.
+  Which sensor.: Welcher Sensor.
+  Ctrl: Strg
+  Del: Entf
+  Ins: Einfg
+  Home: Pos1

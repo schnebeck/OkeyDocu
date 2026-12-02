@@ -10,11 +10,9 @@ import pytest
 from PySide6.QtWidgets import QMessageBox
 
 from okeydocu.campaign.plan import load_plans, parse_plan
-from okeydocu.devices import SelectorPosition
 from okeydocu.l10n import tr
 from okeydocu.ui.campaign_views import AssignPlanOverlay
 from okeydocu.ui.common import ROW_ID
-from okeydocu.ui.instruction_panel import NO_INSTRUCTION, InstructionPanel
 from okeydocu.ui.plan_editor import PlanEditorPage
 from okeydocu.ui.plan_test_run import PlanTestRun
 
@@ -221,58 +219,6 @@ def test_without_plans_the_overlay_says_so(qtbot):
     qtbot.addWidget(overlay)
     assert not overlay.ok_button.isEnabled()
     assert "keinen Messplan" in overlay.hint.text()
-
-
-# Instructions without a plan -------------------------------------------------
-
-
-def test_instruction_shows_wiring_and_text(qtbot):
-    panel = InstructionPanel()
-    qtbot.addWidget(panel)
-    panel.show_function("rlo")
-    assert "Drehschalter" in panel.text.text()
-    assert panel.wiring.step is not None
-
-
-def test_a_function_without_instruction_says_so(qtbot):
-    panel = InstructionPanel()
-    qtbot.addWidget(panel)
-    panel.show_function("ures")
-    assert panel.text.text() == tr(NO_INSTRUCTION)
-    assert panel.wiring.step is None
-
-
-def test_the_instruction_follows_the_switch(qtbot):
-    panel = InstructionPanel()
-    qtbot.addWidget(panel)
-    panel.show_selector(SelectorPosition("U", frozenset({"u", "u3"})))
-    assert panel.choice.currentData() == "u3"
-    assert "RISO" not in panel.text.text()
-
-
-def test_a_position_naming_no_function_keeps_the_instruction(qtbot):
-    panel = InstructionPanel()
-    qtbot.addWidget(panel)
-    panel.show_function("riso")
-    panel.show_selector(SelectorPosition("Extra"))
-    assert panel.choice.currentData() == "riso"
-
-
-def test_a_switch_without_an_instruction_says_so(qtbot):
-    panel = InstructionPanel()
-    qtbot.addWidget(panel)
-    panel.show_selector(SelectorPosition("IMD", frozenset({"imd"})))
-    assert panel.text.text() == tr(NO_INSTRUCTION)
-
-
-def test_free_measuring_offers_the_instruction_on_request(window, app, asset):
-    campaign = app.service.create(asset, "T", "Anna")
-    window.campaign.refresh()
-    window.campaign.enter(campaign)
-    free = window.campaign.free
-    assert not free.instruction.isVisible()
-    free.instruction_action.trigger()
-    assert free.instruction.isVisible()
 
 
 def test_a_shipped_plan_is_edited_in_this_language_and_kept_in_its_own(app, editor):
