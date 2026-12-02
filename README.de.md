@@ -4,267 +4,283 @@
 
 # OkeyDocu
 
-OkeyDocu ist für die Menschen gemacht, die elektrische Anlagen und Maschinen sicher halten:
-Elektrikerinnen und Elektriker, Prüfer und Servicetechniker, die ihren Tag zwischen Schaltschränken,
-Motoren und RCDs verbringen. Sie tragen das Messgerät; OkeyDocu ist der Laptop an ihrer Seite.
-Jeder Messwert, den das Gerät sendet, landet im Moment der Messung an der richtigen Stelle der
-Anlage, Fotos finden ihre Messung über die Zeit, zu der sie aufgenommen wurden, und das
-Prüfprotokoll entsteht, während die Arbeit noch läuft, nicht erst am Abend danach.
+OkeyDocu ist für alle, die elektrische Anlagen und Maschinen prüfen: Elektrofachkräfte, Prüfer
+und Servicetechniker, die ihren Arbeitstag zwischen Schaltschränken, Motoren und RCDs
+verbringen. Sie haben das Messgerät in der Hand, OkeyDocu läuft auf dem Laptop daneben. Jeder
+Messwert, den das Gerät schickt, landet sofort beim richtigen Teil der Anlage. Fotos ordnen sich
+anhand ihrer Aufnahmezeit der passenden Messung zu. Und das Prüfprotokoll entsteht während der
+Arbeit, nicht erst abends am Schreibtisch.
 
-OkeyDocu geht von dem aus, was der Prüfer tatsächlich vorfindet. Vor der ersten Messung muss keine
-Struktur eingetippt werden: Elemente entstehen unterwegs, dort, wo sie gefunden werden. Eine
-Messung wird Schritt für Schritt auf einer Zeichnung der Frontplatte des Messgeräts geführt, vom
-Drehschalter bis zu den Prüfspitzen an den Klemmen, und nennt die Norm, auf der sie beruht, und
-wozu sie gemacht wird. Die nächste Messung gleicher Art durchläuft dieselben Schritte und überspringt,
-was unverändert bleibt. Eine abgeschlossene Prüfung wird zur Vorlage für die nächste, und die
-Vorlage lernt aus jeder Kampagne, bis Reihenfolge der Punkte, Hinweise und Bemerkungen stimmen.
+Dabei geht OkeyDocu von der Praxis aus. Niemand muss vor der ersten Messung die Anlage
+abtippen: Elemente legt man unterwegs an, dort, wo man sie vorfindet. Jede Messung wird Schritt
+für Schritt auf einer Zeichnung des Messgeräts erklärt, vom Drehschalter bis zu den
+Prüfspitzen an den Klemmen, mit der zugrunde liegenden Norm und dem Zweck der Messung. Bei der
+nächsten Messung derselben Art überspringt die Anleitung, was schon passt. Aus einer
+abgeschlossenen Prüfung wird eine Vorlage für die nächste, und diese Vorlage wird mit jeder
+Kampagne besser, bis Reihenfolge, Hinweise und Bemerkungen stimmen.
 
-OkeyDocu ist freie Software unter der GPL. Es ist für den Linux-Desktop gemacht, hält alle Daten
-auf dem eigenen Rechner des Prüfers und spricht mit dem Messgerät über USB oder Bluetooth. Gebaut
-und erprobt wird es an echten Prüfungen mit dem
-[GOSSEN METRAWATT](https://www.gossenmetrawatt.com) PROFITEST PRIME und nutzt dessen
-Push/Print-Betrieb: Der Prüfer misst wie gewohnt am Gerät, und wo die Speichertaste das Ergebnis
-sonst im Gerätespeicher ablegen würde, gibt das Gerät es stattdessen an seiner Schnittstelle aus,
-direkt an OkeyDocu. Messgeräte stehen hinter einer Treiberschnittstelle, weitere können folgen.
+OkeyDocu ist freie Software unter der GPL. Es läuft unter Linux, speichert alle Daten
+ausschließlich auf dem eigenen Rechner und verbindet sich per USB oder Bluetooth mit dem
+Messgerät. Entwickelt und erprobt wird es bei echten Prüfungen mit dem PROFITEST PRIME von
+[GOSSEN METRAWATT](https://www.gossenmetrawatt.com). Dabei kommt der Push/Print-Modus zum
+Einsatz: Man misst wie gewohnt am Gerät, doch statt das Ergebnis im Gerätespeicher abzulegen,
+schickt das Gerät es direkt an OkeyDocu. Die Anbindung der Messgeräte läuft über Treiber,
+weitere Geräte lassen sich also ergänzen.
 
 ![Die Übersicht: offene und abgeschlossene Kampagnen, Stammdaten, Prüfpläne und Vorlagen](docs/images/de/overview.png)
 
-## Was es kann
+## Funktionen
 
 **Messkampagnen.** Jede Prüfung ist eine Kampagne an einer Anlage eines Kunden, mit
-Vorgangsnummer, Ansprechpartner und Prüfer. Der Arbeitsbereich ist eine gerahmte Tabelle, deren
-Zeilen ihre Kanten teilen. Die erste sagt, worum es in der Kampagne geht, je eine Zeile für Kunde,
-Anlage, Prüfer und Prüfplan, und hält, was sich damit tun lässt: Messung unterbrechen, Fotos,
-Protokoll-Vorschau, Kampagne beenden, und daneben, was vor dem Abschluss noch offen ist. Die
-zweite sagt, was jetzt am Messgerät zu tun ist, und startet eine geführte Messung. Die dritte hält
-die Daten: die Messwerte in einer Tabelle neben dem Aufbau der Anlage, wie Dateien neben Ordnern.
-Zeilen, die auf ein Element gezogen werden, werden umgebucht; der Baum zählt, was diesmal gegenüber
-dem letzten Mal gemessen wurde.
+Vorgangsnummer, Ansprechpartner und Prüfer. Die Arbeitsansicht ist in drei Bereiche gegliedert:
+- Oben steht der **Kopf** mit Kunde, Anlage, Prüfer und Prüfplan. Daneben die Befehle für die
+  Kampagne (Messung unterbrechen, Fotos, Protokoll-Vorschau, Kampagne beenden) und was vor dem
+  Abschluss noch fehlt.
+- Darunter steht eine Zeile, die sagt, was **jetzt am Messgerät** zu tun ist, und von der aus
+  man eine geführte Messung startet.
+- Im **Datenbereich** stehen die Messwerte in einer Tabelle neben dem Aufbau der Anlage, ähnlich
+  wie Dateien neben Ordnern. Zieht man Messwerte auf ein anderes Element, werden sie umgebucht.
+  Der Baum zeigt, wie viel diesmal im Vergleich zum letzten Mal gemessen wurde.
 
-![Eine Kampagne nach Vorlage mit zugewiesenem Prüfplan: Aufbau, Messwerte, offene Punkte und das gewählte Element](docs/images/de/campaign.png)
+![Eine Kampagne nach Vorlage mit Prüfplan: Aufbau, Messwerte, offene Punkte und das gewählte Element](docs/images/de/campaign.png)
 
-**Live-Messwerte per Push/Print.** Im Push/Print-Betrieb behält der PROFITEST PRIME nichts im
-eigenen Speicher: Der Softkey, der sonst ein Ergebnis speichert, gibt es stattdessen an die
-Schnittstelle aus. Das Ergebnis gibt es also nur in OkeyDocu, das es speichert, bevor irgendetwas
-anderes geschieht, und auf das gewählte Element bucht. Die Messung selbst wird am Gerät gestartet
-und durchgeführt. Die Uhr des Geräts wird zu Beginn einer Kampagne gestellt. Ein stummes Gerät wird
-abgefragt, und die Statusleiste zeigt, ob es verbunden ist. Messwerte, die der Prüfer bei
-unterbrochener Verbindung im Gerätespeicher abgelegt hat, werden später ausgelesen. Werte lassen
-sich auch von Hand eingeben, und ein eingebauter Simulator liefert Zufallswerte, um alles ohne
-Messgerät auszuprobieren.
+**Messwerte live per Push/Print.** Im Push/Print-Modus speichert der PROFITEST PRIME nichts
+selbst. Der Softkey, der sonst speichert, schickt das Ergebnis über die Schnittstelle an
+OkeyDocu. Das Ergebnis existiert also nur dort; OkeyDocu sichert es deshalb als Erstes und bucht
+es auf das gewählte Element. Gemessen wird weiterhin am Gerät. Beim Start einer Kampagne wird
+die Uhr des Geräts gestellt. Meldet sich das Gerät nicht, fragt OkeyDocu nach, und die
+Statusleiste zeigt den Verbindungszustand. Hat man ohne Verbindung im Gerät gespeichert, liest
+OkeyDocu diese Werte später aus. Messwerte lassen sich auch von Hand eingeben. Zum Ausprobieren
+ohne Messgerät gibt es einen Simulator, der Zufallswerte liefert.
 
-**Einstellungen gegen das Betriebsmittel geprüft.** Eine RCD-Prüfung kommt mit den Einstellungen
-an, auf die das Gerät gestellt war: Bemessungsfehlerstrom, Typ und Bemessungsstrom. OkeyDocu hält
-sie gegen das, was der RCD auf seinem Typenschild angibt: der RCD am gemessenen Element, der
-nächste darüber oder der vorgeschaltete RCD, den die Maschine angibt. Eine Abweichung löst eine
-Warnung aus, sobald der Messwert eintrifft, solange der Prüfer noch am RCD steht und nachmessen
-kann. Der Messwert bleibt gespeichert, in der Tabelle markiert und in den Prüfungen darüber
-genannt, bis Gerät, Angaben des RCD oder Buchung berichtigt sind. Eine Einstellung, die der RCD
-nicht angibt, wird genannt statt bewertet.
+**Geräteeinstellung gegen den RCD geprüft.** Eine RCD-Messung bringt die Einstellungen mit, auf
+denen das Gerät stand: Bemessungsdifferenzstrom, Typ und Bemessungsstrom. OkeyDocu vergleicht
+sie mit den Angaben auf dem Typenschild des RCD. Das ist der RCD am gemessenen Element, der
+nächste darüber, oder der vorgeschaltete RCD, den die Maschine angibt. Passt etwas nicht,
+erscheint sofort eine Warnung, solange man noch vor dem RCD steht und nachmessen kann. Der
+Messwert bleibt gespeichert und markiert, bis Geräteeinstellung, RCD-Angaben oder Buchung
+korrigiert sind. Gibt der RCD einen Wert nicht an, wird das genannt, aber nicht bewertet.
 
-![Ein RCD mit 300 mA und Typ AC geprüft, wo der RCD 30 mA und Typ A angibt](docs/images/de/settings-check.png)
+![Ein RCD wurde mit 300 mA und Typ AC geprüft, laut Typenschild hat er 30 mA und Typ A](docs/images/de/settings-check.png)
 
-**Mehrere Messgeräte und die Bedingungen der Prüfung.** Weitere Messgeräte werden neben dem
-eigenen in eine Kampagne gebucht, direkt aus dem Kopf der Kampagne, und wieder ausgebucht, solange
-sie nicht gemessen haben. Das Gerät, mit dem gemessen wird, wird in einem Suchfeld gewählt, nach
-Bild, Name oder einer Messung, die es kann; jeder Messwert nennt das Gerät, von dem er stammt, und
-das Protokoll führt alle Geräte auf.
+**Mehrere Messgeräte und die Umgebungsbedingungen.** Weitere Messgeräte lassen sich direkt im
+Kopf der Kampagne einbuchen, und wieder ausbuchen, solange sie noch nichts gemessen haben. Mit
+welchem Gerät gemessen wird, wählt man in einem Suchfeld: nach Bild, Name oder einer Messung,
+die das Gerät beherrscht. Jeder Messwert weiß, von welchem Gerät er stammt, und das Protokoll
+führt alle verwendeten Geräte auf.
 
-![Der Kopf der Kampagne nennt den PROFITEST PRIME und einen daneben gebuchten Klimasensor; der Sensor ist gewählt und seine Messung angeboten](docs/images/de/instruments-head.png)
+![Im Kopf der Kampagne stehen der PROFITEST PRIME und ein Klimasensor; der Sensor ist gewählt, seine Messung wird angeboten](docs/images/de/instruments-head.png)
 
-Ein kleiner Bluetooth-Klimasensor (etwa der LYWSD03MMC mit der offenen pvvx-Firmware) ist einer
-davon, das Tempest WEATHERmeter ein weiterer, zusätzlich mit Luftdruck und Wind. Sensoren werden
-nach Modell oder als ganze Klasse gesucht, über einen Filter eingegrenzt, und ein angemeldeter
-trägt einen grünen Punkt. Beim Identifizieren zeigt das Display des Sensors eine Zahl, die im
-Fenster genannt wird, so dass unter mehreren der richtige gefunden wird; danach wird er einmal
-unter einem eigenen Namen angemeldet.
+Dazu gehören zum Beispiel ein kleiner Bluetooth-Klimasensor (etwa der LYWSD03MMC mit der freien
+pvvx-Firmware) und das Tempest WEATHERmeter, das auch Luftdruck und Wind misst. Sensoren findet
+man nach Modell oder als ganze Gruppe, eingegrenzt über einen Filter; angemeldete tragen einen
+grünen Punkt. Damit man unter mehreren Sensoren den richtigen erwischt, lässt man ihn eine Zahl
+anzeigen, die auch im Fenster steht. Danach meldet man ihn einmal unter einem eigenen Namen an.
 
-![Sensoren anmelden: zwei in Reichweite, einer angemeldet, der andere mit eigenem Namen gewählt](docs/images/de/sensor-enrol.png)
+![Sensoren anmelden: zwei in Reichweite, einer schon angemeldet, der andere gewählt und benannt](docs/images/de/sensor-enrol.png)
 
-Die geführte Messung legt den Sensor am Betriebsmittel aus und beobachtet ihn, bis sich seine
-Temperatur eine Minute lang um weniger als 0,1 °C geändert hat; erst dann wird gemessen.
-Temperatur und Feuchte werden ohne Bewertung gespeichert und im Kopf des Protokolls als
-Prüfbedingungen genannt, der Sensor als nicht kalibriert gekennzeichnet.
+Bei der geführten Messung legt man den Sensor am Betriebsmittel ab. OkeyDocu wartet, bis sich
+die Temperatur eine Minute lang um weniger als 0,1 °C ändert, und übernimmt erst dann den Wert.
+Temperatur und Luftfeuchte werden ohne Bewertung gespeichert und im Protokollkopf als
+Prüfbedingungen angegeben; der Sensor ist dort als nicht kalibriert gekennzeichnet.
 
-![Der Sensor, frisch aus einer warmen Tasche, gleicht sich am Betriebsmittel noch an](docs/images/de/sensor-settle.png)
+![Der Sensor kommt aus einer warmen Jackentasche und gleicht sich noch an](docs/images/de/sensor-settle.png)
 
-**Abgelesene Messgeräte.** Ein Messgerät ohne Schnittstelle, etwa das Isolationsmessgerät Brymen
-BM877, wird einmal mit Seriennummer und Kalibrierdaten angemeldet und führt eine eigene Kampagne
-oder steht neben einem anderen Gerät, zum Beispiel solange der PROFITEST PRIME zur Kalibrierung
-ist. Seine Anleitungen führen auf einer Zeichnung des Geräts durch Drehschalter, Messleitungen und
-Tasten und enden mit den Werten, die von seinem Display abgelesen werden: eingegeben, gegen das
-geprüft, was das Gerät überhaupt anzeigen kann, gegen einen vorgeschlagenen Grenzwert bewertet und
-als Messwerte dieses Geräts abgelegt.
+**Messgeräte ohne Schnittstelle.** Ein Gerät, das man nur ablesen kann, etwa das
+Isolationsmessgerät Brymen BM877, wird einmal mit Seriennummer und Kalibrierdaten angemeldet.
+Es kann eine eigene Kampagne führen oder neben einem anderen Gerät eingebucht werden, zum
+Beispiel wenn der PROFITEST PRIME gerade zur Kalibrierung ist. Die Anleitungen zeigen
+Drehschalter, Messleitungen und Tasten auf einer Zeichnung des Geräts. Am Ende tippt man ab,
+was das Display zeigt. OkeyDocu prüft, ob das Gerät diesen Wert überhaupt anzeigen kann,
+bewertet ihn gegen einen vorgeschlagenen Grenzwert und speichert ihn als Messwert dieses
+Geräts. Spannung und Isolation werden dabei Leiterpaar für Leiterpaar abgelesen.
 
-![Das BM877 hochkant neben der Prüfstelle, sein Display zeigt den abgelesenen Isolationswiderstand](docs/images/de/bm877.png)
+![Das BM877 neben der Prüfstelle; das Display zeigt den abgelesenen Isolationswiderstand](docs/images/de/bm877.png)
 
-**Geführte Messung.** Eine Messung wird Station für Station geführt, und jedes Messgerät bringt
-seinen eigenen Ablauf mit. Beim PROFITEST PRIME sind es sechs: Anlage, Drehschalter, Messleitungen,
-Versorgung, Modus und Grenzwerte, Messen. Die erste Station zeigt den Strukturbaum: Elemente jeder
-Art werden dort während des Messens angelegt, verschoben und gelöscht. Der gezeichnete Drehknopf
-steht dort, wo das Gerät ihn meldet, und die anzufahrende Stellung pulsiert, bis der Schalter zur
-Messung passt. Die Messleitungen werden einzeln von den Buchsen zu den Klemmen der Prüfstelle
-gelegt: ein RCD, ein Hauptschalter, ein CEE-Stecker, ein Schukostecker, ein Überwachungsgerät, ein
-berührbares Teil, die Adern der Zuleitung. Die Station Versorgung sagt, ob unter Spannung oder
-spannungsfrei gemessen wird. Modus und Grenzwerte zeigt den Tastenblock des Geräts allein, mit den
-einzustellenden Softkeys neben ihren Beschriftungen, und nennt die Normen samt Abschnitten, auf
-denen die Messung beruht, und wozu sie gemacht wird. Die Softkeys der Zeichnung lassen sich
-drücken: Sie schalten die Ansicht um oder öffnen die Liste einer Einstellung und bedienen sie wie
-am Gerät, mit der vom Element angegebenen Wahl markiert. Die letzte Station wartet auf das
-Ergebnis, setzt seine Werte auf das gezeichnete Display und sagt, wo weiter gemessen wird.
+**Geführte Messung.** Jede Messung führt in Stationen durch den Ablauf, und jedes Messgerät hat
+seinen eigenen. Beim PROFITEST PRIME sind es sechs: Anlage, Drehschalter, Messleitungen,
+Versorgung, Modus und Grenzwerte, Messen.
+- **Anlage:** Hier steht der Anlagenbaum. Während des Messens kann man Elemente anlegen,
+  verschieben und löschen.
+- **Drehschalter:** Der gezeichnete Knopf steht so, wie das Gerät es meldet. Die richtige
+  Stellung blinkt, bis der Schalter passt.
+- **Messleitungen:** Die Leitungen werden nacheinander von den Buchsen zur Prüfstelle gelegt,
+  zum Beispiel an einen RCD, einen Hauptschalter, einen CEE- oder Schukostecker, ein
+  Überwachungsgerät, ein berührbares Teil oder die Adern der Zuleitung.
+- **Versorgung:** Hier steht, ob unter Spannung oder spannungsfrei gemessen wird.
+- **Modus und Grenzwerte:** Zu sehen ist nur der Tastenblock des Geräts, mit den Softkeys, die
+  eingestellt werden müssen. Dazu die Normen mit Abschnitt und der Zweck der Messung. Die Softkeys
+  der Zeichnung lassen sich drücken und bedienen die Einstellungen wie am Gerät; der Wert, den das
+  Element vorgibt, ist markiert.
+- **Messen:** Die Station wartet auf das Ergebnis, zeigt es im gezeichneten Display und sagt, wo
+  weiter gemessen wird.
 
-Geführt werden Spannung, Schutzleiter mit 200 mA und 25 A, Isolation mit fester und ansteigender
-Spannung, die drei RCD-Prüfungen, die Schleifenimpedanz auf ihre vier Arten (mit vollem
-Prüfstrom und drei für einen Stromkreis hinter einem RCD), Restspannung, das Ansprechen von
-Isolationsüberwachungen und Differenzstromüberwachungen, der Ableitstrom an berührbaren Teilen,
-der Strom mit der Zange und der Spannungsfall. Die Auswahlliste zeigt jede Messung mit der
-Beschriftung ihrer Stellung am Drehschalter.
+Geführt werden:
+- Spannung
+- Schutzleiter mit 200 mA und 25 A
+- Isolation mit fester und ansteigender Spannung
+- die drei RCD-Prüfungen
+- Schleifenimpedanz auf vier Arten: mit vollem Prüfstrom und drei Verfahren für Stromkreise
+  hinter einem RCD
+- Restspannung
+- das Ansprechen von Isolations- und Differenzstromüberwachungen
+- Ableitstrom an berührbaren Teilen
+- Strom mit der Zange
+- Spannungsfall
 
-Eine Anleitung folgt dem, was das Element angibt. Eine Maschine, ein Gerät oder ein Betriebsmittel
-gibt seinen Anschluss an: fest, CEE-Stecker oder Schukostecker. Schutzleiter und Isolation werden
-dann an den Einspeiseklemmen, am gezogenen CEE-Stecker oder am gezogenen Schukostecker gemessen,
-jeweils mit eigenem Bild der Messleitungen. Ist der RCD am Element vom Typ B, warnt die Anleitung
-zur Schleifenimpedanz vor den Verfahren, die dieser Typ ausschließt, und zeigt auf das passende.
-Ein RCD der Gebäudeinstallation gehört nicht zur Maschine: Die Anleitung fragt, wo der RCD steht,
-die Maschine gibt den vorgeschalteten an, und gemessen wird an ihrem Hauptschalter.
+In der Auswahlliste steht bei jeder Messung die Beschriftung ihrer Drehschalterstellung.
 
-**Messung wiederholen.** Sobald eine Kampagne einen Messwert einer Art hat, durchläuft die nächste
-Messung dieser Art dieselben Stationen und überspringt zwei davon: den Drehschalter, wenn das Gerät
-schon richtig steht, und die Messleitungen, wenn die Prüfspitzen dorthin gehören, wo sie schon
-sind. Versorgung, Modus und Grenzwerte und die Messung selbst werden jedes Mal gezeigt, weil
-Messen unter Spannung oder spannungsfrei und die Grenzwerte eines neuen Elements jedes Mal
-gefragt sind.
+Die Anleitung richtet sich nach den Angaben des Elements. Eine Maschine, ein Gerät oder ein
+Betriebsmittel gibt an, wie es angeschlossen ist: fest, mit CEE-Stecker oder mit Schukostecker.
+Schutzleiter und Isolation werden dann an den Einspeiseklemmen oder am gezogenen Stecker
+gemessen, jeweils mit eigenem Bild der Messleitungen. Hat das Element einen RCD vom Typ B, warnt
+die Anleitung zur Schleifenimpedanz vor ungeeigneten Verfahren und nennt das passende. Liegt der
+RCD in der Gebäudeinstallation und nicht in der Maschine, fragt die Anleitung danach, wo er
+sitzt, und gemessen wird am Hauptschalter der Maschine.
 
-![Station 2: Der Knopf dreht auf IΔN, das Gerät meldet noch IF](docs/images/de/guide-dial.png)
+**Messung wiederholen.** Hat eine Kampagne schon einen Messwert einer Art, überspringt die
+nächste Messung dieser Art zwei Stationen: den Drehschalter, wenn er schon richtig steht, und die
+Messleitungen, wenn die Prüfspitzen schon an der richtigen Stelle sind. Versorgung, Modus und
+Grenzwerte sowie das Messen selbst kommen jedes Mal, denn ob unter Spannung gemessen wird und
+welche Grenzwerte gelten, kann sich bei jedem Element ändern.
 
-![Station 3: Messleitungen von den Buchsenreihen zu den Klemmen des RCD](docs/images/de/guide-leads.png)
+![Station 2: Der Knopf dreht auf IΔN, das Gerät steht noch auf IF](docs/images/de/guide-dial.png)
 
-**Außenleiter.** Elemente geben an, wie viele Außenleiter und ob N bei ihnen ankommen, vererbt
-entlang des Baums. Die AUTO-Messungen des Geräts messen jedes Leiterpaar; Messwerte gegen einen
-Leiter, der nicht vorhanden ist, bleiben erhalten, werden aber als entfallen gekennzeichnet und
-aus Bewertung und Protokoll herausgelassen. Die geführte Spannungsmessung folgt der Angabe: Bei
-drei Außenleitern misst sie die 400 V zwischen L1, L2 und L3 mit dem Drehfeld zuerst und danach
-die Einzelspannungen, bei einem nur diese; eine Spannung, die nicht zum Erwarteten passt, wird
-benannt.
+![Station 3: Messleitungen von den Buchsen zu den Klemmen des RCD](docs/images/de/guide-leads.png)
 
-**Fotos, über ihre Aufnahmezeit zugeordnet.** Fotos von Telefon oder Kamera werden einer
-Kampagne in einem Zug hinzugefügt, und jedes findet seine Messung über die Aufnahmezeit, gelesen
-aus den EXIF-Daten oder dem Dateinamen. Eine Zeitleiste zeigt Messungen und Fotos als Spuren wie
-im Videoschnitt, mit einer Linie von jedem Foto zu seiner Messung. Geht die Uhr der Kamera falsch,
-verschiebt ein seitlich gezogenes Foto alle, bis sie auf ihren Messungen sitzen; ein nach oben auf
-eine Messung gezogenes Foto bindet nur dieses eine; eine Lücke verschiebt alles nach einer Pause.
-Ein Foto, das nirgends passt, wartet auf einem Stapel und kann später auf eine Zeile der Tabelle
-gezogen werden, oder auf ein Element des Aufbaus, wo es als Bild dieses Elements liegt.
+**Außenleiter.** Jedes Element gibt an, wie viele Außenleiter ankommen und ob ein N dabei ist;
+im Baum gilt das nach unten weiter. Die AUTO-Messungen des Geräts messen jedes Leiterpaar. Werte
+gegen einen Leiter, den es an dieser Stelle gar nicht gibt, bleiben gespeichert, gelten aber als
+entfallen und fließen weder in die Bewertung noch ins Protokoll ein. Die geführte
+Spannungsmessung richtet sich danach: Bei drei Außenleitern misst sie zuerst das Drehfeld und
+die 400 V zwischen L1, L2 und L3, dann die Einzelspannungen; bei einem Außenleiter nur diese.
+Passt eine Spannung nicht zum erwarteten Wert, weist OkeyDocu darauf hin.
 
-![Die Kamerauhr ging 2½ Minuten vor: einmal ziehen, und jedes Foto sitzt auf seiner Messung](docs/images/de/photo-timeline.gif)
+**Fotos, zugeordnet über die Aufnahmezeit.** Fotos von Handy oder Kamera lassen sich in einem
+Rutsch zu einer Kampagne hinzufügen. Jedes findet seine Messung über die Aufnahmezeit aus den
+EXIF-Daten oder dem Dateinamen. Eine Zeitleiste zeigt Messungen und Fotos als Spuren, ähnlich
+wie im Videoschnitt, mit einer Linie von jedem Foto zu seiner Messung.
+- Geht die Uhr der Kamera falsch, zieht man ein Foto zur Seite, und alle anderen wandern mit,
+  bis sie auf ihren Messungen liegen.
+- Zieht man ein Foto nach oben auf eine Messung, wird nur dieses eine zugeordnet.
+- Eine Lücke verschiebt alles nach einer Pause.
+- Fotos ohne passende Messung warten auf einem Stapel. Man kann sie später auf eine Zeile der
+  Tabelle ziehen oder auf ein Element, dem sie dann als Bild zugeordnet sind.
 
-In der Fotoansicht wird ein über das Foto gezogenes Rechteck zu einer nummerierten Markierung mit
-eigenem Text, und das Foto wird als Dokumentation, Hinweis oder Mangel eingestuft. Es lässt sich
-drehen und zuschneiden; die Originaldatei bleibt als Beleg unberührt. Das Protokoll druckt die
-Markierungen ins Foto, die Texte darunter, einen Mangel in Rot.
+![Die Kamerauhr ging 2½ Minuten vor: einmal ziehen, und alle Fotos sitzen auf ihren Messungen](docs/images/de/photo-timeline.gif)
 
-![Ein Foto eines RCD mit zwei nummerierten Markierungen, als Mangel eingestuft](docs/images/de/photo-marks.png)
+In der Fotoansicht zieht man ein Rechteck über eine Stelle im Foto; daraus wird eine nummerierte
+Markierung mit eigenem Text. Jedes Foto lässt sich als Dokumentation, Hinweis oder Mangel
+einstufen, drehen und zuschneiden. Die Originaldatei bleibt dabei als Beleg unverändert. Im
+Protokoll erscheinen die Markierungen im Foto und die Texte darunter, Mängel in Rot.
 
-**Prüfpläne, Wiederholungsprüfungen und Kampagnenvorlagen.** Ein Prüfplan führt in einem
-Assistenten durch Fragen und Messungen; eine Besichtigung nach DIN VDE 0100-600 und, für eine
-Maschine nach EN 60204-1, deren Besichtigung, Funktionsprüfungen und elektrische Prüfung liegen
-als Entwürfe bei, jede Frage mit dem Abschnitt, auf dem sie beruht; sie werden in einem eigenen
-Editor kopiert, geändert und umbenannt. Jede Kampagne nimmt jederzeit beliebig viele Pläne auf, in
-beliebiger Reihenfolge abgearbeitet; jeder muss vor dem Abschluss der Kampagne abgearbeitet sein,
-und ein mit Begründung übersprungener Messschritt gilt als abgearbeitet. Eine Wiederholungsprüfung
-macht aus der letzten abgeschlossenen Kampagne eine Liste offener Punkte. Eine Kampagnenvorlage
-behält Aufbau und Punkte einer Prüfung und lässt sich an derselben Anlage verwenden oder auf eine
-andere gleicher Bauart kopieren. Als offenes Muster wird sie unterwegs bearbeitet und bietet beim
-Abschluss an, was eine Kampagne anders gemacht hat; für Seriengeräte sind ihre Punkte und
-Messungen fest, ihre Reihenfolge frei, und Abweichungen brauchen eine Begründung.
+![Foto eines RCD mit zwei nummerierten Markierungen, als Mangel eingestuft](docs/images/de/photo-marks.png)
 
-**Protokolle.** Protokolle entstehen aus Vorlagen in einem grafischen Editor mit Live-Vorschau,
-Briefkopf und Logo, auf Deutsch oder Englisch, für jedes Protokoll gewählt. Ein Vorlagenblock kann
-je Element keine, eine oder viele Messungen zeigen. Drei Vorlagen liegen bei: eine nach Elementen
-geordnet, eine kompakte und eine, die zuerst die Prüfpläne nennt und dann jede Messgröße in der
-Reihenfolge der Messung zusammenhält. Eine davon ist die Voreinstellung für neue Kampagnen. Eine
-Kampagne bekommt ihre Vorlage, und ihre Vorschau zeigt das damit gezeichnete Protokoll. Ein
-Protokoll nennt den Messtag und, bei der Unterschrift, den Tag, an dem die Kampagne abgeschlossen
-wurde. Der Abschluss einer Kampagne versiegelt den Datensatz; archivierte PDFs tragen eine
-Prüfsumme und behalten die Vorlage, mit der sie entstanden sind. Protokolle lassen sich als PAdES
-mit einem X.509-Zertifikat aus einer PKCS#12-Datei oder direkt aus einer NSS-Datenbank wie der von
-Firefox oder Thunderbird signieren; pinentry fragt nach dem Passwort des Schlüssels.
+**Prüfpläne, Wiederholungsprüfungen und Vorlagen.** Ein Prüfplan führt wie ein Assistent durch
+Fragen und Messungen. Als Entwürfe liegen bei: eine Besichtigung nach DIN VDE 0100-600 sowie für
+Maschinen nach EN 60204-1 die Besichtigung, die Funktionsprüfungen und die elektrische Prüfung.
+Jede Frage nennt den Normabschnitt, auf dem sie beruht. In einem eigenen Editor lassen sich die
+Pläne kopieren, ändern und umbenennen.
+- Eine Kampagne kann jederzeit beliebig viele Pläne bekommen, die in beliebiger Reihenfolge
+  abgearbeitet werden. Vor dem Abschluss muss jeder Plan erledigt sein; ein mit Begründung
+  übersprungener Messschritt zählt als erledigt.
+- Eine Wiederholungsprüfung macht aus der letzten abgeschlossenen Kampagne eine Liste offener
+  Punkte.
+- Eine Kampagnenvorlage übernimmt Aufbau und Prüfpunkte einer Prüfung. Man nutzt sie an derselben
+  Anlage oder kopiert sie auf eine baugleiche. Als offene Vorlage wird sie unterwegs angepasst und
+  schlägt beim Abschluss vor, was die Kampagne anders gemacht hat. Für Seriengeräte sind Punkte und
+  Messungen festgelegt, nur die Reihenfolge ist frei, und jede Abweichung braucht eine Begründung.
+
+**Protokolle.** Protokolle entstehen aus Vorlagen, die man in einem grafischen Editor mit
+Live-Vorschau, Briefkopf und Logo gestaltet, auf Deutsch oder Englisch, für jedes Protokoll
+einzeln wählbar. Ein Vorlagenblock kann je Element keine, eine oder mehrere Messungen zeigen.
+Drei Vorlagen liegen bei: eine nach Elementen sortiert, eine kompakte und eine, die zuerst die
+Prüfpläne aufführt und dann jede Messgröße in der Reihenfolge der Messung zusammenfasst. Eine
+davon ist Standard für neue Kampagnen. Jede Kampagne hat ihre Vorlage, und die Vorschau zeigt das
+fertige Protokoll. Im Protokoll stehen der Messtag und, bei der Unterschrift, das Datum des
+Abschlusses.
+
+Mit dem Abschluss wird die Kampagne versiegelt. Archivierte PDFs tragen eine Prüfsumme und
+behalten die Vorlage, mit der sie erstellt wurden. Protokolle lassen sich als PAdES signieren,
+mit einem X.509-Zertifikat aus einer PKCS#12-Datei oder direkt aus einer NSS-Datenbank, etwa der
+von Firefox oder Thunderbird; das Passwort fragt pinentry ab.
 
 ![Die erste Seite eines Protokolls](docs/images/de/report.png)
 
-**Aufzeichnungen, die Bestand haben.** Messwerte, Einheiten und Zeitstempel lassen sich nach dem
-Speichern nicht mehr ändern; inhaltliche Änderungen an einer Messung werden protokolliert und im
-Protokoll gekennzeichnet. Abgeschlossene Kampagnen werden in einer Kette versiegelt, so dass ein
-gelöschter oder veränderter Datensatz erkannt wird. Prüfintervalle je Elementart führen zu
-Fälligkeiten und Folgeaufträgen in der Übersicht. Alle Messwerte aller Kampagnen lassen sich
-durchsuchen und nach Kunde, Anlage, Kampagne, Messgröße, Bewertung, Zeitraum und Wertebereich
-filtern.
+**Nachweise, auf die man sich verlassen kann.** Messwerte, Einheiten und Zeitstempel lassen
+sich nach dem Speichern nicht mehr ändern. Inhaltliche Änderungen an einer Messung werden
+protokolliert und im Protokoll gekennzeichnet. Abgeschlossene Kampagnen sind in einer Kette
+versiegelt; wird ein Datensatz gelöscht oder verändert, fällt das auf. Aus den Prüfintervallen
+je Elementart ergeben sich Fälligkeiten und Folgeaufträge in der Übersicht. Alle Messwerte aller
+Kampagnen lassen sich durchsuchen und nach Kunde, Anlage, Kampagne, Messgröße, Bewertung,
+Zeitraum und Wertebereich filtern.
 
-**Datenübernahme.** Ein Prüftag aus einer IZYTRONIQ-Datenbankkopie wird als Kampagne übernommen,
-mit Aufbau, Messungen und Prüfungen.
+**Datenübernahme.** Ein Prüftag aus einer IZYTRONIQ-Datenbankkopie lässt sich als Kampagne
+übernehmen, mit Aufbau, Messungen und Prüfungen.
 
-**Deutsch und Englisch, gemacht für Full HD.** Die Oberfläche spricht Deutsch oder Englisch, mit
-Datum und Zahlen so geschrieben, wie die Sprache sie schreibt. Alles, was das Programm mitbringt,
-folgt der Sprache: Elementarten, ihre Merkmale, Messgrößen und Bewertungen; Namen, die der Prüfer
-eintippt, bleiben, wie sie geschrieben wurden. Die Sprache eines Protokolls wird eigens gewählt,
-unabhängig von der Sprache des Programms: Eine auf Deutsch durchgeführte Prüfung kann als
-englisches Protokoll an den Kunden gehen. Das Layout ist für Full-HD-Bildschirme (1920 × 1080)
-gemacht, die übliche Anzeige eines Laptops im Außeneinsatz.
+**Deutsch und Englisch, ausgelegt auf Full HD.** Die Oberfläche gibt es auf Deutsch und
+Englisch, Datum und Zahlen jeweils in der passenden Schreibweise. Alles, was das Programm
+mitbringt, wechselt die Sprache mit: Elementarten, ihre Merkmale, Messgrößen und Bewertungen.
+Selbst eingegebene Namen bleiben, wie sie sind. Die Sprache des Protokolls wählt man unabhängig
+von der Oberfläche: Eine auf Deutsch durchgeführte Prüfung kann als englisches Protokoll zum
+Kunden gehen. Die Oberfläche ist für Full-HD-Bildschirme (1920 × 1080) ausgelegt, wie sie
+typische Laptops im Außeneinsatz haben.
 
-![Dieselbe Kampagne auf Englisch und auf Deutsch, jeweils mit Namen in ihrer Sprache](docs/images/de/languages.png)
+![Dieselbe Kampagne auf Englisch und auf Deutsch, jeweils mit Namen in der eigenen Sprache](docs/images/de/languages.png)
 
 ## Normen
 
-OkeyDocu entnimmt seine Grenzwerte, Prüfpläne, Prüffragen und Hinweise den unten genannten Normen.
-Es nennt sie dort, wo es sie verwendet, in der Grundlage jeder Messung und in den Fragen eines
-Plans, und fasst sie in eigene Worte: Es wird kein Normtext mitgeliefert. Sie informieren den
-Prüfer; sie ersetzen die Norm nicht, und der Prüfer entscheidet, was für eine Prüfung gilt, und
-prüft die gültige Ausgabe.
+Grenzwerte, Prüfpläne, Prüffragen und Hinweise in OkeyDocu stützen sich auf die unten
+genannten Normen. OkeyDocu nennt sie dort, wo sie gelten, in der Grundlage jeder Messung und bei
+den Fragen eines Prüfplans, und gibt ihren Inhalt in eigenen Worten wieder; Normtexte werden
+nicht mitgeliefert. Die Angaben sind eine Hilfe und ersetzen die Norm nicht. Welche Regeln für
+eine Prüfung gelten und welche Ausgabe aktuell ist, entscheidet der Prüfer.
 
-- **Prüfung von Anlagen:** DIN VDE 0100-600:2017 (IEC 60364-6), mit DIN VDE 0100-410 für die
-  Abschaltung und DIN VDE 0100-520 mit DIN 18015-1 für den Spannungsfall.
+- **Prüfung von Anlagen:** DIN VDE 0100-600:2017 (IEC 60364-6), dazu DIN VDE 0100-410 für die
+  Abschaltung im Fehlerfall und DIN VDE 0100-520 mit DIN 18015-1 für den Spannungsfall.
 - **Elektrische Ausrüstung von Maschinen:** EN 60204-1:2018 (VDE 0113-1), Kapitel 18 in der
-  Fassung von A1:2025: Schutzleitersystem, Isolation, Spannung, Restspannung, Schleifenimpedanz und
-  Funktionsprüfungen, die Kurzschlussfestigkeit der Maschine und die Unterlagen nach Anhang I. Für
-  diese Unterlagen nennt der Plan einer Maschinenprüfung IEC 82079-1, IEC 61082-1, IEC 81346-1 und
-  -2, IEC 62023, IEC 62027, IEC 61666, IEC 62491 und die Sicherheitszeichen nach ISO 7010; für den
-  Schaltschrank EN 61439-1.
-- **Elektrische Geräte nach Instandsetzung und bei Wiederholungsprüfung:** DIN EN 50678 (VDE 0701)
-  und DIN EN 50699 (VDE 0702), für Schutzleiterwiderstand und Berührungsstrom, letzterer gemessen,
-  wie IEC 60990 es beschreibt.
+  Fassung von A1:2025: Schutzleitersystem, Isolation, Spannung, Restspannung, Schleifenimpedanz
+  und Funktionsprüfungen, die Kurzschlussfestigkeit der Maschine und die Unterlagen nach Anhang I.
+  Für diese Unterlagen nennt der Prüfplan einer Maschine IEC 82079-1, IEC 61082-1, IEC 81346-1
+  und -2, IEC 62023, IEC 62027, IEC 61666, IEC 62491 und die Sicherheitszeichen nach ISO 7010,
+  für den Schaltschrank EN 61439-1.
+- **Elektrische Geräte nach Instandsetzung und bei Wiederholungsprüfungen:** DIN EN 50678
+  (VDE 0701) und DIN EN 50699 (VDE 0702) für Schutzleiterwiderstand und Berührungsstrom, diesen
+  gemessen nach IEC 60990.
 - **Messverfahren und Messgeräte:** die Reihe IEC 61557, Teil 2 (Isolation), 3
   (Schleifenimpedanz), 4 (Durchgang), 6 (RCD), 7 (Drehfeld), 8 (Isolationsüberwachung),
-  11 (Differenzstromüberwachung) und 13 (Strommesszangen); VDE 0413 für die Bedingungen, unter
-  denen solche Geräte wie angegeben messen.
+  11 (Differenzstromüberwachung) und 13 (Strommesszangen), dazu VDE 0413 für die Bedingungen,
+  unter denen solche Geräte die angegebene Genauigkeit einhalten.
 - **Schutzeinrichtungen:** EN 60898-1 und IEC 60947-2 für die Auslösekennlinien von
   Leitungsschutzschaltern, IEC 62020-1 für Differenzstromüberwachungen.
 
 ## Stand
 
-OkeyDocu wird aktiv entwickelt und hat noch keine erste Veröffentlichung. Die mitgelieferten
-Prüfpläne und Grenzwerte sind Entwürfe zur fachlichen Prüfung; der Prüfer entscheidet, was für eine
-Prüfung gilt.
+OkeyDocu wird aktiv entwickelt und ist noch nicht offiziell veröffentlicht. Die mitgelieferten
+Prüfpläne und Grenzwerte sind Entwürfe, die noch fachlich geprüft werden. Was für eine Prüfung
+gilt, entscheidet der Prüfer.
 
-## Starten
+## Installation und Start
 
-OkeyDocu braucht Python 3.12 und PySide6 aus der Distribution (Paket `python3-pyside6`), damit der
-Plasma-Stil verwendet wird.
+OkeyDocu braucht Python 3.12 und PySide6 aus der Distribution (Paket `python3-pyside6`), damit
+der Plasma-Stil greift.
 
     tools/setup-venv.sh
     .venv/bin/python -m okeydocu
 
-`tools/install-desktop-entry.sh` trägt das Programm mit seinem Symbol ins Startmenü des Benutzers
-ein (`--remove` nimmt beides wieder heraus). Daten liegen in `~/.local/share/OkeyDocu`;
-`OKEYDOCU_DATA` wählt einen anderen Ordner.
+`tools/install-desktop-entry.sh` trägt das Programm mit Symbol ins Startmenü ein; mit `--remove`
+wird beides wieder entfernt. Die Daten liegen in `~/.local/share/OkeyDocu`, ein anderer Ordner
+lässt sich über `OKEYDOCU_DATA` einstellen.
 
-Um das Programm ohne Messgerät und ohne eigene Daten auszuprobieren:
+Zum Ausprobieren ohne Messgerät und ohne eigene Daten:
 
     .venv/bin/python -m okeydocu --testproject prime
 
-Das startet es mit einem erfundenen Projekt in einem eigenen Ordner, mit einem simulierten
-PROFITEST PRIME: Frontplatte, Drehschalter, Anleitungen und Einstellungslisten, und Zufallswerte.
-Ein Klick auf den gezeichneten Drehschalter dreht ihn, und die letzte Station einer Anleitung hat
-einen Knopf, der misst. Das Projekt bleibt von Start zu Start erhalten; `--fresh` beginnt es neu.
+Damit startet OkeyDocu mit einem erfundenen Beispielprojekt in einem eigenen Ordner und einem
+simulierten PROFITEST PRIME, samt Frontplatte, Drehschalter, Anleitungen, Einstellungslisten und
+Zufallswerten. Ein Klick auf den gezeichneten Drehschalter dreht ihn, und die letzte Station
+einer Anleitung hat einen Knopf zum Messen. Das Projekt bleibt zwischen zwei Starts erhalten;
+mit `--fresh` beginnt es von vorn.
 
 ## Tests
 
@@ -272,18 +288,19 @@ einen Knopf, der misst. Das Projekt bleibt von Start zu Start erhalten; `--fresh
 
 ## Dokumentation
 
-Der Aufbau des Programms ist in [docs/architecture.md](docs/architecture.md) beschrieben, die
-Geräteschicht in [docs/hardware-abstraction.md](docs/hardware-abstraction.md), die Regeln der
-Oberfläche in [docs/gui-design.md](docs/gui-design.md); diese Dokumente sind englisch.
+Wie das Programm aufgebaut ist, beschreibt [docs/architecture.md](docs/architecture.md), die
+Anbindung der Messgeräte [docs/hardware-abstraction.md](docs/hardware-abstraction.md) und die
+Gestaltungsregeln der Oberfläche [docs/gui-design.md](docs/gui-design.md). Diese Dokumente sind
+auf Englisch.
 
-Die Bilder dieser Seite werden von `tools/readme-images.sh` aus erfundenen Daten erzeugt, das sie
-nach `docs/images` (englisch) und `docs/images/de` (deutsch) schreibt.
+Die Bilder auf dieser Seite erzeugt `tools/readme-images.sh` aus erfundenen Daten, auf Englisch
+nach `docs/images` und auf Deutsch nach `docs/images/de`.
 
 ## Lizenz
 
-OkeyDocu wird von Thorsten Schnebeck geschrieben, der alle Rechte daran hält. Der Code wird mit
-Claude von Anthropic programmiert, eingesetzt als Coding-Agent unter seiner Leitung.
+OkeyDocu wird von Thorsten Schnebeck geschrieben, der alle Rechte daran hält. Programmiert wird
+mit Claude von Anthropic, das unter seiner Leitung als Coding-Agent arbeitet.
 
 GPL-3.0-or-later, siehe [LICENSES](LICENSES/GPL-3.0-or-later.txt). Die Bildschirmfotos zeigen
-erfundene Daten. PROFITEST PRIME, IZYTRONIQ und GOSSEN METRAWATT sind Namen ihres Inhabers.
+erfundene Daten. PROFITEST PRIME, IZYTRONIQ und GOSSEN METRAWATT sind Marken ihres Inhabers.
 OkeyDocu steht in keiner Verbindung zu ihm.
