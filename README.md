@@ -1,3 +1,5 @@
+**English** · [Deutsch](README.de.md)
+
 ![OkeyDocu – Field testing and documentation on the go](docs/images/banner.png)
 
 # OkeyDocu
@@ -265,7 +267,7 @@ instrument layer in [docs/hardware-abstraction.md](docs/hardware-abstraction.md)
 surface follows in [docs/gui-design.md](docs/gui-design.md).
 
 The pictures of this page are rendered from invented data by `tools/readme-images.sh`, which
-writes them to `docs/images`.
+writes them to `docs/images` (English) and `docs/images/de` (German).
 
 ## License
 

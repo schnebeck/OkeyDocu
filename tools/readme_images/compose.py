@@ -1,13 +1,15 @@
 # OkeyDocu - tools/readme_images/compose.py
 # Final pictures of the README, composed and reduced, into docs/images.
+# l10n: de
 #
 # Producer: thorsten.schnebeck@gmx.net
 # Generator: Claude Fable 5.2
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Puts the pictures taken into docs/images: both languages on one ground, the banner, the
-animation of the timeline, and every picture reduced to a palette.
+"""Puts the pictures taken into docs/images for the English README and into docs/images/de for
+the German one: both languages on one ground, the banner, the animation of the timeline, and
+every picture reduced to a palette.
 
 Usage: compose.py <folder with the pictures taken> <repository>"""
 import glob
@@ -22,16 +24,22 @@ REPO = sys.argv[2]
 FONTS = "/usr/share/fonts/truetype/noto/NotoSans-"
 NIGHT, DEEP = (12, 22, 38), (24, 44, 70)
 ORANGE, INK = (245, 158, 36), (26, 30, 36)
-# Pictures taken, by the name the README shows them under.
-PLAIN = {"campaign": "campaign-en", "overview": "overview-en", "guide-dial": "guide-dial-en",
-         "guide-leads": "guide-leads-en", "photo-marks": "photo-marks-en",
-         "settings-check": "settings-check-en", "report": "report-en-1",
-         "languages": "languages", "banner": "banner",
-         "instruments-head": "instruments-head-en", "sensor-enrol": "sensor-enrol-en",
-         "sensor-settle": "sensor-settle-en", "bm877": "bm877-en"}
-BULLETS = ("Live readings by Push/Print from the PROFITEST PRIME",
-           "Guided measurements on the instrument's own front panel",
-           "Campaign templates that learn \u00b7 sealed, signed reports")
+# Pictures taken, by the name the README shows them under; {lang} is the language taken in.
+PLAIN = {"campaign": "campaign-{lang}", "overview": "overview-{lang}",
+         "guide-dial": "guide-dial-{lang}", "guide-leads": "guide-leads-{lang}",
+         "photo-marks": "photo-marks-{lang}", "settings-check": "settings-check-{lang}",
+         "report": "report-{lang}-1", "languages": "languages", "banner": "banner-{lang}",
+         "instruments-head": "instruments-head-{lang}", "sensor-enrol": "sensor-enrol-{lang}",
+         "sensor-settle": "sensor-settle-{lang}", "bm877": "bm877-{lang}"}
+BULLETS = {"en": ("Live readings by Push/Print from the PROFITEST PRIME",
+                  "Guided measurements on the instrument's own front panel",
+                  "Campaign templates that learn · sealed, signed reports"),
+           "de": ("Live-Messwerte per Push/Print vom PROFITEST PRIME",
+                  "Geführte Messungen auf der Frontplatte des Geräts",
+                  "Lernende Kampagnenvorlagen · versiegelte, signierte Protokolle")}
+FOLDERS = {"en": "docs/images", "de": "docs/images/de"}
+TAGLINES = {"en": "Field testing and documentation on the go",
+            "de": "Prüfen und Dokumentieren vor Ort"}
 
 
 def font(style: str, size: int):
@@ -99,21 +107,20 @@ def icon(size: int) -> Image.Image:
     return Image.open(OUT + "icon.png").convert("RGBA")
 
 
-def banner() -> None:
+def banner(lang: str) -> None:
     canvas = ground((1800, 640))
-    laid(canvas, scaled("campaign-en", 790), (812, 44))
-    laid(canvas, scaled("guide-leads-en", 640), (915, 262), angle=2.5)
-    laid(canvas, scaled("report-en-1", 330), (1415, 96), angle=-5.0)
+    laid(canvas, scaled(f"campaign-{lang}", 790), (812, 44))
+    laid(canvas, scaled(f"guide-leads-{lang}", 640), (915, 262), angle=2.5)
+    laid(canvas, scaled(f"report-{lang}-1", 330), (1415, 96), angle=-5.0)
     canvas.alpha_composite(icon(106), (83, 115))
     draw = ImageDraw.Draw(canvas)
     draw.text((80, 238), "OkeyDocu", font=font("Bold", 100), fill=(255, 255, 255))
-    draw.text((84, 360), "Field testing and documentation on the go", font=font("Italic", 31),
-              fill=(150, 190, 225))
-    for number, line in enumerate(BULLETS):
+    draw.text((84, 360), TAGLINES[lang], font=font("Italic", 31), fill=(150, 190, 225))
+    for number, line in enumerate(BULLETS[lang]):
         y = 436 + 38 * number
         draw.ellipse((86, y + 12, 98, y + 24), fill=(72, 199, 116))
         draw.text((110, y), line, font=font("Regular", 23), fill=(232, 238, 245))
-    canvas.convert("RGB").save(OUT + "banner.png")
+    canvas.convert("RGB").save(f"{OUT}banner-{lang}.png")
 
 
 def reduced(source: str, target: str, colours="") -> None:
@@ -123,9 +130,9 @@ def reduced(source: str, target: str, colours="") -> None:
                    check=True, timeout=120)
 
 
-def animation(width=908) -> None:
+def animation(lang: str, width=908) -> None:
     """The frames of the timeline as one GIF: all of them in the palette of three."""
-    taken = sorted(glob.glob(OUT + "timeline-en-*.png"))
+    taken = sorted(glob.glob(f"{OUT}timeline-{lang}-*.png"))
     frames = [Image.open(path).convert("RGB") for path in taken]
     frames = [frame.resize((width, round(frame.height * width / frame.width)), Image.LANCZOS)
               for frame in frames]
@@ -138,12 +145,14 @@ def animation(width=908) -> None:
     palette = Image.open(OUT + "sheet-palette.png")
     shown = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
     pauses = [2000] + [70] * (len(shown) - 2) + [3000]  # rest at the start and at the end
-    shown[0].save(os.path.join(REPO, "docs/images/photo-timeline.gif"), save_all=True,
+    shown[0].save(os.path.join(REPO, FOLDERS[lang], "photo-timeline.gif"), save_all=True,
                   append_images=shown[1:], duration=pauses, loop=0, optimize=True, disposal=1)
 
 
 languages()
-banner()
-for name, taken in PLAIN.items():
-    reduced(f"{OUT}{taken}.png", os.path.join(REPO, f"docs/images/{name}.png"))
-animation()
+for lang, folder in FOLDERS.items():
+    os.makedirs(os.path.join(REPO, folder), exist_ok=True)
+    banner(lang)
+    for name, taken in PLAIN.items():
+        reduced(f"{OUT}{taken.format(lang=lang)}.png", os.path.join(REPO, folder, f"{name}.png"))
+    animation(lang)
