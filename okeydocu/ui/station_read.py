@@ -8,8 +8,9 @@
 
 """The figures go out like a reading pushed by an instrument (`sensor_read`), so the campaign
 files them as this meter's, at the element chosen. The form stays open for the next reading at
-the same test point, such as the next pair of conductors; the drawn display shows the figures
-of the last one. A meter read by eye reports no dial either: a click on the drawn dial says
+the same test point: where the guide goes pair by pair of conductors, the next pair still open
+is offered, and once none is, where to measure next. The drawn display shows the figures of
+the last one. A meter read by eye reports no dial either: a click on the drawn dial says
 where the tester has turned it."""
 
 from __future__ import annotations
@@ -20,13 +21,16 @@ from html import escape
 from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..campaign.conductor_limit import conductor_limit
+from ..campaign.line_conductors import LINE_CONDUCTORS, Conductors
 from ..devices import LiveReading
 from ..devices.base import SelectorPosition
 from ..devices.guide import Station
 from ..l10n import tr
+from ..model import conductor_of
 from ..reporting.language import value_text
 from ..vocabulary import result_markup
 from .read_form import ReadForm
+from .station_texts import further_text
 
 
 class ReadStation:
@@ -46,6 +50,7 @@ class ReadStation:
         self.take_read = QPushButton(tr("Store reading"))
         self.take_read.setDefault(False)
         self.take_read.clicked.connect(self._store_read)
+        self.read_paths: set[str] = set()  # the pairs stored in this run
         self.read_done = QLabel()
         self.read_done.setWordWrap(True)
         column.addWidget(self.read_intro)
@@ -61,7 +66,15 @@ class ReadStation:
             "Type in what the display shows, as it shows it; where it shows its range"
             " exceeded, write \">\" before the number.")) + "</p>")
         self.read_done.setText("")
-        self.read_form.show_readouts(self.guide.readout, self._proposed_limits())
+        self.read_form.show_readouts(self.guide.readout, self._proposed_limits(),
+                                     self._paths())
+        self.read_form.tick(self.read_paths)
+
+    def _paths(self) -> tuple[str, ...]:
+        """The pairs of the guide the test point has the conductors for."""
+        stated = self.place.stated(LINE_CONDUCTORS)
+        there = Conductors(int(stated) if stated in ("1", "3") else None, self.place.has_n)
+        return tuple(path for path in self.guide.paths if not there.lacks(path))
 
     def _proposed_limits(self) -> dict[str, str]:
         """Limits the element gives: a protective conductor's by its length and cross-section,
@@ -74,11 +87,22 @@ class ReadStation:
         if taken is None:
             return
         self.sensor_read.emit(LiveReading(taken, datetime.now()))
+        path = conductor_of(taken.parameters)
         shown = "  ".join(f"{result_markup(result.key)} "
                           f"{escape(value_text(result.quantity.raw))}" for result in taken.results)
+        shown += f" ({escape(path)})" if path else ""
         stored = escape(tr("Stored: {values}", values="@@")).replace("@@", shown)
-        self.read_done.setText("<p><b>" + stored + "</b></p><p>" + escape(tr(
-            "Type in the next reading at this test point, or go on.")) + "</p>")
+        if path:
+            self.read_paths.add(path)
+        following = self.read_form.tick(self.read_paths)
+        if following:
+            then = tr("Next: {pair}. Move the probes, measure, read off.", pair=following)
+        elif path:
+            then = tr("All pairs measured.")
+        else:
+            then = tr("Next reading here, or go on.")
+        further = further_text(self.guide.function) if not following else ""
+        self.read_done.setText(f"<p><b>{stored}</b></p><p>{escape(then)}</p>{further}")
         self.read_form.clear()
 
     def _set_by_going_on(self) -> None:

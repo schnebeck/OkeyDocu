@@ -130,6 +130,9 @@ class Guide:
     variants: tuple[Variant, ...] = ()  # guides that take over for what the element states
     follow: Guide | None = None  # guided next in the same run, from where its flow begins
     readout: tuple[Readout, ...] = ()  # what is read off a meter read by eye
+    # The pairs of conductors a meter read by eye is moved between, one reading each, such
+    # as L1-PE; those the test point lacks are left out.
+    paths: tuple[str, ...] = ()
 
     def kinds(self) -> tuple[str, ...]:
         return tuple(station.kind for station in self.flow)

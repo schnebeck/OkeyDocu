@@ -61,6 +61,7 @@ VOLTAGE = Guide(
                          " its frequency in the small ones.")),
            Action((), N_("For further pairs of conductors move the probes and read each.")),),
     screen=screens.VOLTS_AC, results=("u",), drawing_features=("nominal_voltage",),
+    paths=("L1-N", "L2-N", "L3-N", "L1-L2", "L2-L3", "L3-L1", "L1-PE", "L2-PE", "L3-PE", "N-PE"),
     flow=flow(), readout=(Readout("u", "U", ("V",), 0, 1100),
                           Readout("f", "f", ("Hz",), 10, 3000, optional=True)))
 DC_VOLTAGE = Guide(
@@ -136,6 +137,7 @@ INSULATION_GUIDE = Guide(
     screens=tuple((detent, view) for detent, view in screens.INSULATION_VIEWS.items()
                   if detent != INS_500),
     drawing_features=("rated_current",), every_path=True, flow=flow((COMPARE,)),
+    paths=("L1-PE", "L2-PE", "L3-PE", "N-PE"),
     readout=(Readout("riso", "R_ISO", ("M" + OHM, "G" + OHM, "k" + OHM), 0, 30e9, LOWER,
                      "1M" + OHM),
              Readout("u_iso", "U_ISO", ("V",), 0, 1250)))
@@ -153,7 +155,7 @@ POLARIZATION = replace(
            DISCHARGE),
     screen=screens.POLARIZATION,
     screens=tuple((detent, screens.POLARIZATION) for detent in INSULATION if detent != INS_500),
-    every_path=False,
+    every_path=False, paths=(),
     flow=flow((*RATIO_KEYS,)), readout=(Readout("pi", "PI", ("",), 0, 5, LOWER, "2"),))
 ABSORPTION = replace(
     POLARIZATION, function="dar", title=N_("Dielectric absorption ratio (DAR)"),

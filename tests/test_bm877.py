@@ -19,7 +19,7 @@ from okeydocu.devices import find_instruments, is_manual
 from okeydocu.devices.brymen import guides, info, panel
 from okeydocu.devices.brymen.screens import insulation
 from okeydocu.devices.guide import CONNECT, READ, REMOTE
-from okeydocu.model import DeviceIdentity, Verdict
+from okeydocu.model import DeviceIdentity, Verdict, conductor_of
 from okeydocu.ui.instrument_booking import InstrumentBookingOverlay
 from okeydocu.ui.lcd_art import paint_lcd
 from okeydocu.ui.measuring_window import MeasuringWindow
@@ -220,6 +220,28 @@ def test_the_info_card_opens_over_the_main_window_not_the_closing_menu(
     menu._refresh()
     menu.info_action.trigger()
     assert parents == [window]
+
+
+def test_insulation_is_read_off_pair_by_pair_as_far_as_the_test_point_has_conductors(
+        window, app, meter, machine):
+    app.db.set_asset_features(machine, {"line_conductors": "1", "n_conductor": "with N"})
+    guide = MeasuringWindow(app, opened(app, machine), info.KEY, "riso", machine)
+    taken = []
+    guide.sensor_read.connect(taken.append)
+    guide._choose(machine)
+    guide.go_to(READ)
+    form = guide.read_form
+    assert [form.path.itemData(row) for row in range(form.path.count())] == ["L1-PE", "N-PE"]
+    for _ in range(2):
+        form.rows[0][0].setText(">550")
+        form.rows[1][0].setText("523")
+        guide.take_read.click()
+    assert [conductor_of(reading.measurement.parameters) for reading in taken] == \
+        ["L1-PE", "N-PE"]
+    assert form.path.itemText(0).endswith("L1-PE") and form.path.itemText(0) != "L1-PE"
+    assert "Leiterpaare gemessen" in guide.read_done.text()
+    assert "Weiter messen" in guide.read_done.text()  # where to measure next, once all are
+    guide.close()
 
 
 def test_the_display_draws_a_reading_typed_in(qapp):

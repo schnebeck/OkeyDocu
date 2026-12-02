@@ -22,7 +22,9 @@ texts:
   "{name}: the meter cannot show {value}.": "{name}: {value} kann das Messgerät nicht anzeigen."
   Store reading: Messwert speichern
   "Stored: {values}": "Gespeichert: {values}"
-  Type in the next reading at this test point, or go on.: Geben Sie den nächsten Messwert an dieser Prüfstelle ein oder gehen Sie weiter.
+  "Next: {pair}. Move the probes, measure, read off.": "Weiter mit {pair}: Prüfspitzen umsetzen, messen, ablesen."
+  All pairs measured.: Alle Leiterpaare gemessen.
+  "Next reading here, or go on.": "Nächster Messwert hier, oder weiter."
   "Type in what the display shows, as it shows it; where it shows its range exceeded, write \">\" before the number.": "Geben Sie ein, was das Display zeigt, so wie es es zeigt; zeigt es den Messbereich überschritten, schreiben Sie „>“ vor die Zahl."
   "The meter reports nothing: turn its switch, click that position in the drawing or go on.": "Das Messgerät meldet nichts: Drehen Sie den Schalter, klicken Sie diese Stellung in der Zeichnung an oder gehen Sie weiter."
   "Plug the leads into the jacks {plugs}, the black one first.": "Stecken Sie die Messleitungen in die Buchsen {plugs}, die schwarze zuerst."

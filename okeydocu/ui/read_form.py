@@ -10,7 +10,9 @@
 its range exceeded, and the unit the display shows it in. A figure that bounds the measurement
 has a limit beside it, proposed where the guide or the element gives one; the verdict follows
 from figure and limit. A number outside what the meter can show at all is refused, so a slip
-of the finger does not go into the record."""
+of the finger does not go into the record. Where the guide is measured pair by pair of
+conductors, the pair comes first: the next one still open is offered, those stored are ticked,
+and the reading carries its pair."""
 
 from __future__ import annotations
 
@@ -21,7 +23,7 @@ from PySide6.QtWidgets import QComboBox, QGridLayout, QLabel, QLineEdit, QWidget
 
 from ..devices.guide import LOWER, Readout
 from ..l10n import tr
-from ..model import MeterMeasurement, Quantity, ResultValue, Verdict
+from ..model import CONDUCTOR, MeterMeasurement, Parameter, Quantity, ResultValue, Verdict
 from ..vocabulary import result_markup
 
 PREFIXES = {"G": 1e9, "M": 1e6, "k": 1e3, "m": 1e-3, "": 1.0}
@@ -53,18 +55,29 @@ class ReadForm(QWidget):
         self.grid.setContentsMargins(0, 0, 0, 0)
         self.readouts: tuple[Readout, ...] = ()
         self.rows: list[tuple[QLineEdit, QComboBox, QLineEdit | None]] = []
+        self.path = QComboBox()  # the pair of conductors, where measured pair by pair
         self.status = QLabel()
         self.status.setWordWrap(True)
 
-    def show_readouts(self, readouts: tuple[Readout, ...], limits: dict[str, str]) -> None:
+    def show_readouts(self, readouts: tuple[Readout, ...], limits: dict[str, str],
+                      paths: tuple[str, ...] = ()) -> None:
         """`limits` proposes a limit by result key, with its unit, where the element gives
-        one; the guide's own proposal stands otherwise."""
+        one; the guide's own proposal stands otherwise. `paths` are the pairs of conductors
+        to measure one by one."""
         while self.grid.count():
             item = self.grid.takeAt(0)
-            if item.widget() is not None and item.widget() is not self.status:
+            if item.widget() is not None and item.widget() not in (self.status, self.path):
                 item.widget().deleteLater()
         self.readouts, self.rows = readouts, []
-        for row, readout in enumerate(readouts):
+        self.path.clear()
+        for path in paths:
+            self.path.addItem(path, path)
+        self.path.setVisible(bool(paths))
+        first = 1 if paths else 0
+        if paths:
+            self.grid.addWidget(QLabel(tr("Conductors")), 0, 0)
+            self.grid.addWidget(self.path, 0, 1, 1, 2)
+        for row, readout in enumerate(readouts, first):
             label = QLabel(result_markup(readout.key) or tr(readout.label))
             value = QLineEdit()
             value.setPlaceholderText(tr("as shown") if not readout.optional else tr("if shown"))
@@ -82,7 +95,7 @@ class ReadForm(QWidget):
                 self.grid.addWidget(sign, row, 3)
                 self.grid.addWidget(limit, row, 4)
             self.rows.append((value, unit, limit))
-        self.grid.addWidget(self.status, len(readouts), 0, 1, 5)
+        self.grid.addWidget(self.status, first + len(readouts), 0, 1, 5)
         self.status.setText("")
         if self.rows:
             self.rows[0][0].setFocus()
@@ -125,8 +138,22 @@ class ReadForm(QWidget):
         overall = Verdict.FAILED if Verdict.FAILED in verdicts else \
             Verdict.PASSED if verdicts else Verdict.NOT_EVALUATED
         moment = datetime.now().replace(microsecond=0)
+        path = self.path.currentData() if self.path.count() else None
         return MeterMeasurement(str(uuid.uuid4()), function, moment, overall,
-                                results=tuple(results))
+                                results=tuple(results),
+                                parameters=(Parameter(CONDUCTOR, path),) if path else ())
+
+    def tick(self, done: set[str]) -> str | None:
+        """Ticks the pairs stored and offers the next one still open; None when none is."""
+        open_ = None
+        for index in range(self.path.count()):
+            path = self.path.itemData(index)
+            self.path.setItemText(index, f"\u2713 {path}" if path in done else path)
+            if open_ is None and path not in done:
+                open_ = index
+        if open_ is not None:
+            self.path.setCurrentIndex(open_)
+        return self.path.itemData(open_) if open_ is not None else None
 
     def clear(self) -> None:
         """Ready for the next reading at the same test point, such as the next conductor."""
