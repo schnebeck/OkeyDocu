@@ -29,7 +29,7 @@ def test_status_stays_in_sight_in_the_status_bar(window, app, monkeypatch):
 def test_menus_name_the_work(window):
     titles = [action.text().replace("&", "") for action in window.menuBar().actions()]
     assert titles == [
-        "Kampagne", "Bearbeiten", "Ansicht", "Messgerät", "Daten", "Einstellungen", "Hilfe",
+        "Kampagne", "Bearbeiten", "Ansicht", "Messgeräte", "Daten", "Einstellungen", "Hilfe",
     ]
 
 

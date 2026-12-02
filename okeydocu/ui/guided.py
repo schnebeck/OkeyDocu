@@ -113,7 +113,7 @@ class GuidedPage(GuidedSteps, GuidedActions, QWidget):
         for key in SIMULATED_FUNCTIONS:
             self.simulate_function.addItem(function_short(key), key)
         self.simulate_button = QPushButton(tr("Simulate measurement"))
-        self.fetch_button = QPushButton(tr("Fetch from the instrument"))
+        self.fetch_button = QPushButton(tr("Read memory"))
         self.skip_button = QPushButton(tr("Skip step …"))
         self.simulate_button.clicked.connect(self.simulate)
         self.fetch_button.clicked.connect(self.fetch)

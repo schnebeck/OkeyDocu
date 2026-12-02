@@ -9,6 +9,7 @@
 """The simulated sensor's clock is driven by hand, so it settles without waiting."""
 
 import pytest
+from PySide6.QtCore import Qt
 
 from okeydocu.devices.guide import IDENTIFY, MEASURE, SETTLE
 from okeydocu.l10n import speaking
@@ -34,9 +35,10 @@ def page(window, app, monkeypatch, clock):
 
 def book_sensor(page, app):
     overlay = InstrumentBookingOverlay(app, page.campaign_id, page)
-    index = next(index for index in range(overlay.offered.count())
-                 if overlay.offered.itemData(index).key == "climate-simulator")
-    overlay.offered.setCurrentIndex(index)
+    item = next(overlay.offered.item(row) for row in range(overlay.offered.count())
+                if overlay.offered.item(row).data(Qt.ItemDataRole.UserRole).key
+                == "climate-simulator")
+    item.setSelected(True)
     overlay.book()
     assert overlay.changed
     page.show_campaign(page.campaign_id)

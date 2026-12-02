@@ -46,14 +46,13 @@ class GuideStarter(QWidget):
                                     + self.choice.fontMetrics().averageCharWidth() * LEAST)
         self.choice.currentIndexChanged.connect(lambda _: self._label())
         self.sources: list = []  # slot and DriverInfo of each instrument with guides
-        self.chooser = InstrumentChoice()
+        self.chooser = InstrumentChoice()  # placed by the row in front of the starter
         self.chooser.chosen.connect(lambda _: self._fill())
         self.button = QPushButton()
         self.button.clicked.connect(self._request)
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(2 * UNIT)
-        row.addWidget(self.chooser)
         row.addWidget(self.choice)
         row.addWidget(self.button)
         self.hide()

@@ -12,6 +12,7 @@ from datetime import date
 import pytest
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QImage, QPainter
+from PySide6.QtWidgets import QLabel
 
 from okeydocu.campaign.records import MANUAL
 from okeydocu.devices import find_instruments, is_manual
@@ -108,12 +109,20 @@ def test_a_click_on_the_drawn_dial_says_where_the_switch_stands(window, app, met
 def test_a_campaign_by_hand_takes_it_as_its_own_and_lets_it_go_again(window, app, meter,
                                                                    machine):
     created = app.service.create(machine, "Inspection", "Inspector")
-    card = InstrumentBookingOverlay(app, created, window)
-    card.offered.setCurrentIndex(card.offered.findText(meter.label))
+    card = InstrumentBookingOverlay(app, created, window, chooser=window.campaign.free.starter
+                                    .chooser)
+    card.search.setText("bm877")
+    shown = [card.offered.item(row) for row in range(card.offered.count())
+             if not card.offered.item(row).isHidden()]
+    assert [item.text() for item in shown] == [meter.label]
+    shown[0].setSelected(True)
     card.book()
     assert app.service.campaign(created)["driver"] == info.KEY
     card.booked.setCurrentRow(0)
     assert card.release_button.isEnabled()  # nothing hangs on a meter read by eye
+    assert card.choose_button.isEnabled()
+    card.choose()
+    assert card.booked.item(0).font().bold()  # the instrument measured with
     card.release()
     assert app.service.campaign(created)["driver"] == MANUAL
 
@@ -150,6 +159,67 @@ def test_beside_another_instrument_it_is_chosen_by_search_with_the_measurement_w
     search.typed.setText("isolation")
     search._take_first()
     assert starter.chooser.slot == 0 and starter.choice.currentData() == "riso"
+
+
+def test_the_instruments_menu_books_and_chooses_the_instrument_to_measure_with(
+        window, app, meter, machine):
+    created = opened(app, machine)
+    window.campaign.show_campaign(created)
+    starter = window.campaign.free.starter
+    assert starter.chooser.isVisibleTo(window)  # one instrument, shown all the same
+    beside = app.service.book(created, "climate-simulator", None, beside=True)
+    window.campaign.show_campaign(created)
+    menu = window.instrument_menu
+    menu._refresh()
+    listed = [action for action in menu.choose_menu.actions() if action.isCheckable()]
+    assert [action.isChecked() for action in listed] == [True, False]
+    assert menu.book_action.isEnabled() and info.MODEL in menu.name.text()
+    assert menu.detail.text() == SERIAL and menu.info_action.isEnabled()
+    assert not any(proxy.isEnabled() for proxy in menu.own)  # read by eye: nothing to fetch
+    listed[1].trigger()
+    assert starter.chooser.slot == beside and starter.choice.currentData() == "ambient"
+    menu._refresh()
+    assert "Klimasensor" in menu.name.text()
+
+
+def test_the_menu_chooses_the_instrument_while_measuring_is_paused_and_the_choice_holds(
+        window, app, meter, machine):
+    created = opened(app, machine)
+    beside = app.service.book(created, "climate-simulator", None, beside=True)
+    page = window.campaign
+    page.show_campaign(created)
+    page.free.show_idle("paused")
+    menu = window.instrument_menu
+    menu._refresh()
+    listed = [action for action in menu.choose_menu.actions() if action.isCheckable()]
+    assert all(action.isEnabled() for action in listed)
+    listed[1].trigger()
+    menu._refresh()
+    assert "Klimasensor" in menu.name.text()
+    page.show_campaign(created)  # measuring goes on with the instrument chosen
+    assert page.free.starter.chooser.slot == beside
+    assert page.free.starter.choice.currentData() == "ambient"
+
+
+def test_the_info_card_shows_the_calibration_dates(window, app, meter, machine):
+    from okeydocu.ui.instrument_info import InstrumentInfoOverlay
+    card = InstrumentInfoOverlay(app.service.instruments(opened(app, machine))[0], window)
+    shown = [label.text() for label in card.findChildren(QLabel)]
+    assert SERIAL in shown and "15.01.2027" in shown
+    card.reject()
+
+
+def test_the_info_card_opens_over_the_main_window_not_the_closing_menu(
+        window, app, meter, machine, monkeypatch):
+    from okeydocu.ui.instrument_info import InstrumentInfoOverlay
+    window.campaign.show_campaign(opened(app, machine))
+    parents = []
+    monkeypatch.setattr(InstrumentInfoOverlay, "exec",
+                        lambda card: parents.append(card.parentWidget()) or 0)
+    menu = window.instrument_menu
+    menu._refresh()
+    menu.info_action.trigger()
+    assert parents == [window]
 
 
 def test_the_display_draws_a_reading_typed_in(qapp):

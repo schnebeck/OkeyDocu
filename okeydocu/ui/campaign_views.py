@@ -159,6 +159,7 @@ class FreeRunView(Framed):
         row.addWidget(self.guidance, 1)
         row.addWidget(self.simulate_function)
         row.addWidget(self.simulate_button)
+        row.addWidget(self.starter.chooser)  # the starter alone shares the edges of the head
         row.addWidget(self.starter)
         self.box.addLayout(row)
         self.box.addWidget(self.instruction)

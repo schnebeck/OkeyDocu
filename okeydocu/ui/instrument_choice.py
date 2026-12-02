@@ -24,10 +24,12 @@ from PySide6.QtWidgets import (
 
 from ..devices import driver_info
 from ..l10n import tr
+from .board import row_height
+from .common import function_short
 from .instrument_booking import booked_label
 from .instrument_pictures import instrument_icon
 
-FIELD_PICTURE = QSize(16, 22)  # in the field, beside the name
+FIELD_PICTURE = QSize(14, 18)  # in the field, beside the name, within a button's height
 LIST_PICTURE = QSize(72, 56)  # in the list, to be told by sight, wide panel or tall meter
 SLOT = Qt.ItemDataRole.UserRole
 
@@ -114,25 +116,29 @@ class InstrumentChoice(QPushButton):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setIconSize(FIELD_PICTURE)
+        self.setFixedHeight(row_height())  # the row below the head keeps its height
         self.setToolTip(tr("The instrument to measure with: click to search the instruments"
                            " booked into the campaign."))
         self.offered: list[Offered] = []
         self.slot = 0
         self.wanted = ""  # a measurement searched for, to be chosen with the instrument
         self.search = InstrumentSearch(self)
-        self.search.picked.connect(self.choose)
+        self.search.picked.connect(lambda slot: self.choose(slot, self.search.wanted()))
         self.clicked.connect(self._open)
         self.hide()
 
     def show_offered(self, offered: list[Offered], slot: int) -> None:
-        """Shown where there is more than one instrument to choose from."""
+        """Shown wherever an instrument guides, so it is always clear which one measures.
+        While nothing is offered, such as with measuring paused, the choice is kept."""
         self.offered = offered
-        self.setVisible(len(offered) > 1)
-        self._show(slot if any(entry.slot == slot for entry in offered) else
-                   (offered[0].slot if offered else 0))
+        self.setVisible(bool(offered))
+        if not offered:
+            return
+        self._show(slot if any(entry.slot == slot for entry in offered) else offered[0].slot)
 
-    def choose(self, slot: int) -> None:
-        self.wanted = self.search.wanted()
+    def choose(self, slot: int, wanted: str = "") -> None:
+        """`wanted` is a measurement searched for, to be chosen with the instrument."""
+        self.wanted = wanted
         if slot != self.slot or self.wanted:
             self._show(slot)
             self.chosen.emit(slot)
@@ -144,13 +150,33 @@ class InstrumentChoice(QPushButton):
         self.setText(f"{entry.name} \u25be" if entry else "")
 
     def _open(self) -> None:
-        self.search.show_offered(self.offered, self.slot)
+        corner = self.mapToGlobal(self.rect().bottomRight())
+        self.open_search(self.offered, corner.x(), corner.y())
+
+    def open_search(self, offered: list[Offered], right: int, top: int) -> None:
+        """The search below and left of a point, such as the field's corner or a menu's."""
+        self.search.show_offered(offered, self.slot)
         width = max(self.width(), 420)
-        height = min(110 + 64 * len(self.offered), 480)
-        self.search.setFixedSize(width, height)
-        corner = self.mapToGlobal(self.rect().bottomLeft())
-        self.search.move(corner.x() + self.width() - width, corner.y())
+        self.search.setFixedSize(width, min(110 + 64 * len(offered), 480))
+        self.search.move(right - width, top)
         self.search.show()
+
+
+def offered_of(service, campaign_id: int) -> list[Offered]:
+    """Every instrument booked that guides through a measurement, whatever the campaign is
+    doing, as the instruments menu lists them."""
+    named = named_instruments(service, campaign_id)
+    offered = []
+    for booked in service.instruments(campaign_id):
+        info = driver_info(booked.driver)
+        if info is None or not info.guided:
+            continue
+        offered.append(Offered(
+            booked.slot, booked.driver, named[booked.slot][0],
+            tuple(tr(info.guide(function).title) for function in info.guided),
+            tuple(function_short(function) for function in info.guided),
+            named[booked.slot][1]))
+    return offered
 
 
 def named_instruments(service, campaign_id: int) -> dict[int, tuple[str, tuple[str, ...]]]:

@@ -46,7 +46,7 @@ class CampaignTasks:
         # The timeline is a tool for placing photos: shown on asking, gone once they are placed.
         self.timeline_action = QAction(tr("Assign photos"), self, checkable=True, shortcut="F7")
         self.timeline_action.toggled.connect(self._fit_photo_panels)
-        self.fetch_action = self._action(tr("Fetch from the instrument"), self.fetch)
+        self.fetch_action = self._action(tr("Read memory"), self.fetch)
         self.clock_action = self._action(tr("Set clock …"), self.check_clock)
         self.clock_action.setToolTip(tr("Checks the instrument clock and, after asking, sets it"
                                         " to the laptop time. Measurements with the old time"
@@ -69,7 +69,8 @@ class CampaignTasks:
         campaign = self._campaign()
         if campaign is None or campaign["status"] != "open":
             return
-        overlay = InstrumentBookingOverlay(self.app, campaign["id"], self)
+        overlay = InstrumentBookingOverlay(self.app, campaign["id"], self,
+                                           chooser=self.free.starter.chooser)
         overlay.exec()
         if overlay.changed:
             self.show_campaign(campaign["id"])

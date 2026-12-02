@@ -15,6 +15,7 @@ from .. import APP_NAME
 from ..l10n import tr
 from .board import EDGE
 from .company_form import CompanyForm
+from .instrument_menu import InstrumentMenu
 from .language_choice import LanguageOverlay
 from .users import UsersOverlay
 
@@ -38,7 +39,6 @@ class MainMenus:
         menu.addSeparator()
         menu.addAction(campaign.edit_action)
         menu.addAction(campaign.tester_action)
-        menu.addAction(campaign.instruments_action)
         menu.addAction(campaign.assign_action)
         menu.addAction(campaign.draft_action)
         menu.addAction(campaign.finish_action)
@@ -77,15 +77,10 @@ class MainMenus:
         values.edit_requested.connect(lambda: self.side_action.setChecked(True))
         menu.addAction(campaign.timeline_action)
 
-        menu = bar.addMenu(tr("&Instrument"))
+        menu = bar.addMenu(tr("&Instruments"))
         menu.setToolTipsVisible(True)
-        menu.addAction(campaign.fetch_action)
-        menu.addAction(campaign.clock_action)
-        menu.addSeparator()
-        self.instrument_action = menu.addAction(tr("Set up instrument …"))
-        self.instrument_action.triggered.connect(self._open_settings)
-        menu.addSeparator()
-        menu.addAction(campaign.offset_action)  # a fallback, so it stands last
+        self.instrument_menu = InstrumentMenu(menu, campaign, self._open_settings)
+        self.instrument_action = self.instrument_menu.set_up_action
 
         # What is looked up in daily work, apart from what is set up once.
         menu = bar.addMenu(tr("&Data"))

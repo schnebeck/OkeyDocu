@@ -207,7 +207,7 @@ texts:
   "<b>Still open:</b>": "<b>Noch offen:</b>"
   Rotary switch and settings are set as given: Drehschalter und Einstellungen stehen wie angegeben
   Confirm setup: Aufbau bestätigen
-  Fetch from the instrument: Vom Gerät nachholen
+  Read memory: Speicher auslesen
   Skip step …: Messschritt auslassen …
   "← Back": "← Zurück"
   Next →: Weiter →
@@ -307,8 +307,26 @@ texts:
   Unfolds the list; so does the mouse at the left window edge: Klappt die Liste aus; die Maus am linken Fensterrand auch
   Pin campaign list: Kampagnenliste anheften
   Side panel: Seitenleiste
-  "&Instrument": "&Messgerät"
-  Set up instrument …: Messgerät einrichten …
+  "&Instruments": "&Messgeräte"
+  Search instrument …: Messgerät suchen …
+  Measure with: Messen mit
+  No instrument: Kein Messgerät
+  No campaign: Keine Kampagne
+  Info …: Info …
+  Manual: Bedienungsanleitung
+  Calibration certificate: Kalibrierschein
+  Document: Dokument
+  Attach manual …: Bedienungsanleitung anhängen …
+  Attach calibration certificate …: Kalibrierschein anhängen …
+  Attach other document …: Anderes Dokument anhängen …
+  Documents: Dokumente
+  "Documents ({count})": "Dokumente ({count})"
+  No documents yet: Noch keine Dokumente
+  Remove document: Dokument entfernen
+  PDF and images: PDF und Bilder
+  "{name} cannot be kept with the instrument: only PDF files and images.": "{name} lässt sich nicht beim Messgerät ablegen: nur PDF-Dateien und Bilder."
+  "{name} could not be read.": "{name} ließ sich nicht lesen."
+  Set up instruments …: Messgeräte einrichten …
   "&Data": "&Daten"
   Master data …: Stammdaten …
   Report archive …: Protokollarchiv …
@@ -327,7 +345,10 @@ texts:
   Instruments of the campaign: Messgeräte der Kampagne
   Instruments of the campaign …: Messgeräte der Kampagne …
   "Books an instrument in beside the campaign's own, or out while it has not measured": "Bucht ein Messgerät neben dem eigenen der Kampagne ein, oder aus, solange es nicht gemessen hat"
-  Book in: Einbuchen
+  Choose: Auswählen
+  Booked: Gebucht
+  Available: Verfügbar
+  Search …: Suchen …
   Book out: Ausbuchen
   "Booked in: {name}": "Eingebucht: {name}"
   "Booked out: {name}": "Ausgebucht: {name}"

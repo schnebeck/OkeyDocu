@@ -273,7 +273,9 @@ already present are recorded. After that only what is new is fetched, with corre
 
 A campaign is opened with its own instrument, or by hand without one. Further instruments are
 booked in beside it at any time and booked out again while none of the campaign's readings came
-from them (“Campaign → Instruments of the campaign …”, `ui/instrument_booking.py`). The
+from them (“Instruments → Book in or out …”, `ui/instrument_booking.py`). The card lists the
+instruments booked, the one measured with in bold, to choose or book out, and below them the
+instruments known here that can be added, narrowed by a search and several picked at once. The
 campaign's own instrument stays in the campaign row, slot 0; each further one is a row of
 `campaign_instruments` with its driver, identity, clock offset and the moment it was booked,
 its slot the row's id (`campaign/instruments.py`). A reading names its instrument by source
@@ -684,25 +686,36 @@ it is disconnected, so that no reading hits a closed record.
 ## Guided measurement
 
 Measuring without a plan, the campaign offers the measurements the instrument's driver has a
-guide for (`ui/guide_starter.py`). Where more than one instrument is booked, the instrument to
-measure with is chosen first in a search field (`ui/instrument_choice.py`): it lists the
-instruments booked, each with a small picture drawn from its front panel
-(`ui/instrument_pictures.py`), its name and the symbols of its measurements, and finds an
-instrument by name, maker, model, serial number, kind or measurement. The choice of
-measurements then holds that instrument's guides only, so a measurement two instruments can
-take is taken with the one chosen; a measurement searched for is chosen with it. A guide
-opened otherwise, such as for a point of an inspection plan, comes from the instrument chosen
-where it has one, else from the first booked that does. The first measurement of a kind in a campaign opens its own
-window (`ui/measuring_window.py`) that leads through the stations of the guide; no station can be
-skipped, but “Next” never waits for the instrument, the tester confirms by going on. A later
-measurement of the same kind is a repeat (`ui/repeat_run.py`): it runs the same stations and
-passes two of them by, the rotary switch where the instrument already stands right and the
-leads where the probes go where they already are. Where they are is what the run before left:
-the leads of the last guide of the run that booked the campaign's latest reading of this kind
-(`campaign/last_measured.py`), and within a run the leads of the station before. Supply, mode
-and limits and the measurement are shown every time. The button that goes on keeps one width
-and one place for all its texts. The choice of measurements shows for each the marking printed
-at its dial position, cut from the drawing of the front panel (`ui/dial_icons.py`).
+guide for (`ui/guide_starter.py`). The instrument to measure with stands beside it in a search
+field (`ui/instrument_choice.py`), shown with a single instrument too, so it is always clear
+which one measures. The menu Instruments (`ui/instrument_menu.py`) books instruments in or out,
+picks the one to measure with among those booked or opens the same search, and sets the
+instruments up; below, set off by a head with its name and serial number, it offers what
+concerns that one instrument: its info with picture and calibration dates
+(`ui/instrument_info.py`), reading its memory, setting its clock and its clock offset where it
+is the instrument connected, and its documents. A manual is attached to the model and stands
+with every instrument of it, a calibration certificate or another document to the one instrument
+by driver and serial number (`devices/instrument_documents.py`,
+`ui/instrument_documents_menu.py`). The files, PDF or images, are copied into the user's data
+folder under `instrument-documents/`, named by their content, and listed in `instrument-
+documents.json`; each opens in the desktop's viewer. The search lists the instruments booked,
+each with a small picture drawn from its front panel (`ui/instrument_pictures.py`), its name and
+the symbols of its measurements, and finds an instrument by name, maker, model, serial number,
+kind or measurement. The choice of measurements then holds that instrument's guides only, so a
+measurement two instruments can take is taken with the one chosen; a measurement searched for is
+chosen with it. A guide opened otherwise, such as for a point of an inspection plan, comes from
+the instrument chosen where it has one, else from the first booked that does. The first
+measurement of a kind in a campaign opens its own window (`ui/measuring_window.py`) that leads
+through the stations of the guide; no station can be skipped, but “Next” never waits for the
+instrument, the tester confirms by going on. A later measurement of the same kind is a repeat
+(`ui/repeat_run.py`): it runs the same stations and passes two of them by, the rotary switch
+where the instrument already stands right and the leads where the probes go where they already
+are. Where they are is what the run before left: the leads of the last guide of the run that
+booked the campaign's latest reading of this kind (`campaign/last_measured.py`), and within a
+run the leads of the station before. Supply, mode and limits and the measurement are shown every
+time. The button that goes on keeps one width and one place for all its texts. The choice of
+measurements shows for each the marking printed at its dial position, cut from the drawing of
+the front panel (`ui/dial_icons.py`).
 
 The guide belongs to the driver, because every instrument chooses, connects, sets and measures
 in its own way. A guide (`devices/guide.py`) names a flow: stations of the kinds the application
