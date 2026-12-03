@@ -353,7 +353,10 @@ The figures go out like a reading pushed by an instrument and are filed as this 
 its serial number. Voltage and insulation are read off pair by pair of conductors (`Guide.paths`), as far
 as the test point has them: the next pair still open is offered, each reading carries its
 pair, and once all are stored the station says where to measure next. A click on the drawn dial says where the tester has turned the switch, as the
-meter reports nothing.
+meter reports nothing. At a motor or generator the limits proposed follow IEC 60034-27-4
+(`campaign/winding_limits.py`): an insulation resistance of 5 MΩ below 1 000 V rated and
+100 MΩ above, a polarization index of 2.0 only for high-voltage windings, and none for the
+dielectric absorption ratio, for which the standard knows no criterion.
 
 The meter is drawn upright, after measures taken off a photo, in shapes of its own and without
 its maker's logo (`tools/bm877-svg.py` writes `devices/brymen/panel/`). It stands beside the

@@ -22,6 +22,7 @@ from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..campaign.conductor_limit import conductor_limit
 from ..campaign.line_conductors import LINE_CONDUCTORS, Conductors
+from ..campaign.winding_limits import winding_limits
 from ..devices import LiveReading
 from ..devices.base import SelectorPosition
 from ..devices.guide import Station
@@ -78,9 +79,12 @@ class ReadStation:
 
     def _proposed_limits(self) -> dict[str, str]:
         """Limits the element gives: a protective conductor's by its length and cross-section,
-        where that limit binds."""
+        where that limit binds; a machine winding's after IEC 60034-27-4."""
+        limits = winding_limits(self.place.kind, self.place.stated)
         found = conductor_limit(self.place.stated) if self.guide.function == "rlo" else None
-        return {"rlo": f"{found.value:.2f}\u03a9"} if found and found.binding else {}
+        if found and found.binding:
+            limits["rlo"] = f"{found.value:.2f}\u03a9"
+        return limits
 
     def _store_read(self) -> None:
         taken = self.read_form.measurement(self.guide.function)

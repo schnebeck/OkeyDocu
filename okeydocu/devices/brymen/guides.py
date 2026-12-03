@@ -132,7 +132,8 @@ INSULATION_GUIDE = Guide(
                         N_("Only what is connected through is measured."))),
     selector_label="500V",
     selector_note=N_("The test voltage is chosen with the rotary switch: 50, 100, 250, 500 or"
-                     " 1000 V. 500 V is usual; lower where parts would not stand it."),
+                     " 1000 V. 500 V is usual; lower where parts would not stand it. Motor"
+                     " windings below 1 000 V rated are measured with 500 V (IEC 60034-27-4)."),
     steps=(INSULATION_TEST, DISCHARGE), screen=screens.insulation(500),
     screens=tuple((detent, view) for detent, view in screens.INSULATION_VIEWS.items()
                   if detent != INS_500),
@@ -149,23 +150,25 @@ RATIO_KEYS = (Action(("key-pidar",), N_("Press PI/DAR: PI, pressed again DAR. Th
 POLARIZATION = replace(
     INSULATION_GUIDE, function="pi", title=N_("Polarization index (PI)"),
     selector_note=N_("PI is the insulation resistance after 10 minutes over that after"
-                     " 1 minute. Above 4 the insulation is excellent, below 2 questionable,"
-                     " below 1 dangerous."),
+                     " 1 minute. IEC 60034-27-4 asks at least 2.0 of high-voltage windings on"
+                     " synthetic resin; for low-voltage machines it sets no minimum, and above"
+                     " 5 000 M\u03a9 after 1 minute the PI tells nothing."),
     steps=(Action((), N_("Wait for the count-down: 10 minutes; leave the probes in place.")),
            DISCHARGE),
     screen=screens.POLARIZATION,
     screens=tuple((detent, screens.POLARIZATION) for detent in INSULATION if detent != INS_500),
     every_path=False, paths=(),
-    flow=flow((*RATIO_KEYS,)), readout=(Readout("pi", "PI", ("",), 0, 5, LOWER, "2"),))
+    flow=flow((*RATIO_KEYS,)), readout=(Readout("pi", "PI", ("",), 0, 5, LOWER),))
 ABSORPTION = replace(
     POLARIZATION, function="dar", title=N_("Dielectric absorption ratio (DAR)"),
     selector_note=N_("DAR is the insulation resistance after 1 minute over that after 30"
-                     " seconds. Above 1.6 the insulation is good, below 1.3 questionable."),
+                     " seconds. No standard sets a minimum; the meter's maker calls below 1.3"
+                     " questionable and above 1.6 good."),
     steps=(Action((), N_("Wait for the count-down: 1 minute; leave the probes in place.")),
            DISCHARGE),
     screen=screens.ABSORPTION,
     screens=tuple((detent, screens.ABSORPTION) for detent in INSULATION if detent != INS_500),
-    readout=(Readout("dar", "DAR", ("",), 0, 5, LOWER, "1.3"),))
+    readout=(Readout("dar", "DAR", ("",), 0, 5, LOWER),))
 
 GUIDES = {guide.function: guide for guide in (
     VOLTAGE, DC_VOLTAGE, PROTECTIVE_CONDUCTOR, INSULATION_GUIDE, POLARIZATION, ABSORPTION,

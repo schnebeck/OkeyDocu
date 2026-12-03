@@ -244,6 +244,30 @@ def test_insulation_is_read_off_pair_by_pair_as_far_as_the_test_point_has_conduc
     guide.close()
 
 
+def test_winding_limits_follow_iec_60034_27_4_by_machine_and_rated_voltage():
+    from okeydocu.campaign.winding_limits import winding_limits
+    rated = lambda volts: (lambda key: volts if key == "rated_voltage" else "")  # noqa: E731
+    assert winding_limits("electric_engine", rated("400 V")) == {"riso": f"5M{OHM}"}
+    assert winding_limits("generator", rated("6000 V")) == {"riso": f"100M{OHM}", "pi": "2"}
+    assert winding_limits("electric_engine", rated("")) == {"riso": f"5M{OHM}"}
+    assert winding_limits("machine", rated("400 V")) == {}
+
+
+def test_the_polarization_index_gets_a_limit_only_at_a_high_voltage_winding(window, app, meter):
+    owner = app.db.add_customer("Example Works")
+    low = app.db.add_asset(owner, "electric_engine", "Pump motor")
+    app.db.set_asset_features(low, {"rated_voltage": "400"})
+    high = app.db.add_asset(owner, "electric_engine", "Mill motor")
+    app.db.set_asset_features(high, {"rated_voltage": "6000"})
+    for element, proposed in ((low, ""), (high, "2")):
+        guide = MeasuringWindow(app, opened(app, element), info.KEY, "pi", element)
+        guide._choose(element)
+        guide.go_to(READ)
+        limit = guide.read_form.rows[0][2]
+        assert limit.text() == proposed
+        guide.close()
+
+
 def test_the_display_draws_a_reading_typed_in(qapp):
     image = QImage(400, 300, QImage.Format.Format_ARGB32)
     painter = QPainter(image)

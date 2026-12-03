@@ -67,25 +67,27 @@ functions:
       loads disconnected. Where surge protection stays connected, a lower test voltage must
       not fall below the peak of the supply voltage, about 360 V for a machine at 230 V.
   pi:
-    standards: ["IEC 60034-27-4", "IEEE 43", "IEC 61557-2"]
+    standards: ["IEC 60034-27-4: 5, 7.5, 8.3", "IEC 61557-2"]
     why: >-
       PI is the insulation resistance after 10 minutes over that after 1 minute, at the same
       test voltage. Dry, clean insulation keeps absorbing charge and its resistance rises;
-      moist or dirty insulation stays flat. So PI judges windings of motors, generators and
-      transformers largely independent of their size and temperature, where a single reading
-      in MΩ says little. IEEE 43 asks for at least 2 for insulation of class B and above;
-      above about 5 GΩ after 1 minute PI says little.
+      moist or dirty insulation stays flat. IEC 60034-27-4 recommends at least 2.0 for
+      high-voltage windings on synthetic resin and 1.5 on shellac or asphalt; for
+      low-voltage machines with round-wire windings it sets no minimum, and above 5 000 MΩ
+      after 1 minute the PI tells nothing about the insulation.
     further: >-
-      Measure each winding against the housing, the others joined to it; repeat after
-      drying or repair to compare.
+      Measure each winding against the housing, the others joined to it; correct the values
+      to 40 °C where the winding's temperature changes during the 10 minutes.
   dar:
-    standards: ["IEEE 43", "IEC 61557-2"]
+    standards: ["IEC 60034-27-4: E.2", "IEC 61557-2"]
     why: >-
-      DAR is the insulation resistance after 1 minute over that after 30 seconds: the short
-      form of PI, where 10 minutes are too long. No standard sets a limit; the maker of the
-      meter names below 1.3 questionable and above 1.6 good.
+      DAR is the insulation resistance after 1 minute over that after 30 seconds: a short
+      form of PI for windings whose polarization current dies away within a minute. IEC
+      60034-27-4 knows no agreed failure criterion for it; the meter's maker calls below 1.3
+      questionable and above 1.6 good.
     further: >-
-      Where DAR is questionable, measure PI.
+      The test voltage must stand within 1 s for the 30-second value. Where DAR is
+      questionable, measure PI.
   riso_ramp:
     standards: ["IEC 61557-2", "EN 60204-1 (VDE 0113-1): 18.3"]
     why: >-
