@@ -20,7 +20,7 @@ from ..l10n import tr
 from .campaign_items import SEPARATOR
 from .campaign_views import ELSEWHERE, ENDED, PAUSED
 from .dashboard_card import MAKE_REPORT, MENU, OPEN_REPORT, RESUME
-from .instrument_booking import booked_label
+from .campaign_lines import areas_line, instruments_line
 from .report_signing import open_report
 
 
@@ -39,14 +39,6 @@ class CampaignDisplay:
             return None
         return self.app.devices.driver(campaign)
 
-    def _instruments_line(self, campaign) -> str:
-        """The instruments booked, each by its name; in an open campaign a link to book."""
-        names = [booked_label(booked) for booked in self.app.service.instruments(campaign["id"])]
-        text = escape(SEPARATOR.join(names)) or escape(tr("by hand"))
-        if campaign["status"] != "open":
-            return text
-        return f'{text} \u00b7 <a href="instruments">{escape(tr("Book in or out \u2026"))}</a>'
-
     def show_campaign(self, campaign_id: int) -> None:
         """Only shows. Whatever is measuring goes on measuring."""
         campaign = self.app.service.campaign(campaign_id)
@@ -64,7 +56,8 @@ class CampaignDisplay:
         lines = ((tr("Customer"), escape(customer["name"])),
                  (tr("Installation"), escape(asset["name"])),
                  (tr("Job") if campaign["job_number"] else tr("Contact person"), escape(job)),
-                 (tr("Inspector"), tester), (tr("Instruments"), self._instruments_line(campaign)),
+                 (tr("Inspector"), tester), (tr("Inspection areas"), areas_line(self.app, campaign)),
+                 (tr("Instruments"), instruments_line(self.app, campaign)),
                  (tr("Test plan"), escape(plan)))
         self.header.show_details([line for line in lines if line[1]])
         self.values.show_campaign(campaign_id)
@@ -115,7 +108,8 @@ class CampaignDisplay:
         """What the context menu of a campaign offers: only what can be done with it now."""
         groups = [
             [self.resume_action, self.pause_action],
-            [self.edit_action, self.tester_action, self.instruments_action, self.assign_action],
+            [self.edit_action, self.tester_action, self.areas_action, self.instruments_action,
+             self.assign_action],
             [self.draft_action, self.finish_action, self.report_action],
             [self.next_order_action, self.template_action],
             [self.delete_action],
@@ -171,6 +165,7 @@ class CampaignDisplay:
         self.resume_action.setEnabled(instrument and not here)
         self.pause_action.setEnabled(self.session is not None)
         self.instruments_action.setEnabled(is_open)
+        self.areas_action.setEnabled(is_open)
         empty = is_open and self.app.service.is_empty(campaign["id"])
         # What still stands in the way is said at the button, which waits for it.
         blockers = self.app.service.blockers(campaign["id"]) if is_open else []

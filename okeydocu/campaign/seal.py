@@ -94,6 +94,9 @@ def _extras(db, campaign) -> dict:
         "instruments": _rows(
             db, "SELECT * FROM campaign_instruments WHERE campaign_id=? ORDER BY id", campaign["id"]
         ),
+        "areas": _rows(
+            db, "SELECT * FROM campaign_areas WHERE campaign_id=? ORDER BY area", campaign["id"]
+        ),
     }
     for photo in tables["photos"]:
         _photo_notes(db, photo)

@@ -53,7 +53,8 @@ class OpenFollowUp:
 
 
 class DueMixin:
-    """Intervals belong to the element a campaign was made for, or to its kind."""
+    """Intervals belong to the element a campaign was made for, or to its kind. Only a
+    campaign that inspected electrical safety starts its interval anew."""
 
     def due_inspections(self, today: date | None = None) -> list[DueInspection]:
         today = today or date.today()
@@ -63,7 +64,10 @@ class DueMixin:
             " FROM campaigns c JOIN assets a ON a.id = c.asset_id"
             " JOIN customers cu ON cu.id = a.customer_id"
             " LEFT JOIN asset_kinds k ON k.key = a.kind"
-            " WHERE c.status='closed' ORDER BY c.closed_at, c.id"
+            " WHERE c.status='closed' AND (NOT EXISTS (SELECT 1 FROM campaign_areas r"
+            "  WHERE r.campaign_id = c.id) OR EXISTS (SELECT 1 FROM campaign_areas r"
+            "  WHERE r.campaign_id = c.id AND r.area='electrical' AND r.omitted_reason=''))"
+            " ORDER BY c.closed_at, c.id"
         )
         busy = {row["asset_id"] for row in self.db.query(
             "SELECT asset_id FROM campaigns WHERE status='open'")}

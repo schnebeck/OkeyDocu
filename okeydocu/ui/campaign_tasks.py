@@ -14,6 +14,7 @@ from ..campaign.clock import CLOCK_SET_ACCURACY_S
 from ..l10n import signed_seconds, tr
 from .campaign_edit import PLAN, TESTER, CampaignEditOverlay
 from .campaign_views import AssignPlanOverlay, TesterOverlay
+from .area_booking import AreaBookingOverlay
 from .instrument_booking import InstrumentBookingOverlay
 from .setting_warning import campaign_note
 
@@ -32,6 +33,7 @@ class CampaignTasks:
                                                self.book_instruments)
         self.instruments_action.setToolTip(tr("Books an instrument in beside the campaign's"
                                               " own, or out while it has not measured"))
+        self.areas_action = self._action(tr("Inspection areas \u2026"), self.book_areas)
         self.assign_action = self._action(tr("Assign test plan …"), self.assign_plan)
         self.draft_action = self._action(tr("Report preview"), self.show_draft)
         self.finish_action = self._action(tr("End campaign …"), self.finish)
@@ -71,6 +73,16 @@ class CampaignTasks:
             return
         overlay = InstrumentBookingOverlay(self.app, campaign["id"], self,
                                            chooser=self.free.starter.chooser)
+        overlay.exec()
+        if overlay.changed:
+            self.show_campaign(campaign["id"])
+            self.changed.emit()
+
+    def book_areas(self) -> None:
+        campaign = self._campaign()
+        if campaign is None or campaign["status"] != "open":
+            return
+        overlay = AreaBookingOverlay(self.app, campaign["id"], self)
         overlay.exec()
         if overlay.changed:
             self.show_campaign(campaign["id"])

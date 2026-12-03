@@ -33,6 +33,9 @@ class CampaignChecks:
             return
         unplaced = self._count(campaign["id"], "asset_id IS NULL")
         blockers = self.app.service.blockers(campaign["id"])
+        # The other areas say what they lack themselves; the rest is electrical safety's.
+        areas = self.app.service.area_blockers(campaign["id"])
+        electrical = [problem for problem in blockers if problem not in areas]
         parts = []
         if unplaced:
             text = plural(unplaced, "{count} measurement without location",
@@ -60,17 +63,18 @@ class CampaignChecks:
                               "{count} measuring points open")
                 parts.append(f'<a href="{POINTS_LINK}">{text}</a>')
             # What blocks besides open points and open plan steps is a setting without a reason.
-            if len(blockers) > steps + (1 if missing else 0):
+            if len(electrical) > steps + (1 if missing else 0):
                 text = tr("Setting differs")
                 parts.append(f'<span style="color:{ALERT}">{text}</span>')
         if steps:
             parts.append(plural(steps, "Test plan: {count} step open",
                                 "Test plan: {count} steps open"))
-        if blockers and not has_points(campaign["plan_key"]):
+        if electrical and not has_points(campaign["plan_key"]):
             apart = len(self.app.service.unassigned_measurements(campaign["id"]))
             if apart:
                 parts.append(plural(apart, "{count} measurement without a step",
                                     "{count} measurements without a step"))
+        parts += areas
         if self.app.service.is_empty(campaign["id"]):
             parts.append(tr("nothing recorded yet"))
         elif not blockers:

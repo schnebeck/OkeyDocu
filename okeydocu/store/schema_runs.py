@@ -99,3 +99,17 @@ CREATE TABLE instrument_tests (
     checks_json TEXT NOT NULL  -- each check: key, title, state, detail
 );
 """
+
+# The inspection areas booked into a campaign. A campaign without a row covers electrical
+# safety alone, so the seals of such campaigns read as they always did. A reason marks an
+# area booked but omitted this time.
+_CAMPAIGN_AREAS = """
+CREATE TABLE campaign_areas (
+    id INTEGER PRIMARY KEY,
+    campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+    area TEXT NOT NULL,
+    omitted_reason TEXT NOT NULL DEFAULT '',
+    booked_at TEXT NOT NULL,
+    UNIQUE (campaign_id, area)
+);
+""" + "".join(_frozen_with_its_campaign("campaign_areas"))

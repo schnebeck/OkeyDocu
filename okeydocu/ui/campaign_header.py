@@ -37,6 +37,7 @@ class CampaignHeader(Framed):
 
     tester_requested = Signal()
     instruments_requested = Signal()
+    areas_requested = Signal()
     edit_requested = Signal()
     home_requested = Signal()
     check_requested = Signal(str)  # a link in the checks: what to look at
@@ -60,8 +61,8 @@ class CampaignHeader(Framed):
         self.details = WrappingLabel()
         self.details.setTextFormat(Qt.TextFormat.RichText)
         self.details.linkActivated.connect(
-            lambda link: (self.instruments_requested if link == "instruments"
-                          else self.tester_requested).emit())
+            lambda link: {"instruments": self.instruments_requested,
+                          "areas": self.areas_requested}.get(link, self.tester_requested).emit())
         self.resume_button = QPushButton(tr("Resume measuring"))
         self.pause_button = QPushButton(tr("Pause measuring"))
         self.photos_button = QPushButton(tr("Photos …"))

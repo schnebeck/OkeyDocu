@@ -20,7 +20,7 @@ from .device_texts import DeviceTextsMixin
 from .master_data import MasterDataMixin
 from .schema import _SCHEMA
 
-SCHEMA_VERSION = 28
+SCHEMA_VERSION = 29
 
 
 class SchemaMismatch(Exception):

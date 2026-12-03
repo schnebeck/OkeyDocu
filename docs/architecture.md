@@ -289,6 +289,24 @@ in the report: the template block `devices` repeats its blocks for each, as `ste
 each step, and the fields of `device` stand for the instrument of the repetition. Outside a
 repetition `device` is the campaign's own.
 
+### Inspection areas
+
+A campaign holds one or more inspection areas, fields with their own measurements and their
+own condition for closing: electrical safety, noise emission (`campaign/areas.py`). They are
+booked like instruments, in the card “Campaign → Inspection areas …” or by the link in the
+head (`ui/area_booking.py`); the head lists them. Booking out leaves no trace and asks for
+nothing. An area booked but not inspected this time is omitted instead: it stays in the record,
+so “Omit …” first asks why in a line below the list. It is taken up again with a click. An area leaves, or is omitted, only
+while nothing of the campaign was measured in it, and a campaign keeps at least one.
+
+A campaign without a row in `campaign_areas` covers electrical safety alone. The rows appear
+with the first change and go again when the campaign is back to that, so such a campaign is
+sealed exactly as before; the rows of a closed campaign are sealed with it and frozen by
+triggers. Closing asks every area that is booked and not omitted: electrical safety its steps,
+points and assignments as before, every other area for what it lacks; the head names each.
+Only a campaign that inspected electrical safety starts the interval of its element anew, so a
+campaign for noise alone leaves the next electrical inspection where it was.
+
 ### Climate sensor
 
 `devices/climate/` reads a small Bluetooth LE thermometer and hygrometer, such as the Xiaomi

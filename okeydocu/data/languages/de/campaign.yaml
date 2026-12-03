@@ -349,6 +349,23 @@ texts:
   Book out: Ausbuchen
   "Booked in: {name}": "Eingebucht: {name}"
   "Booked out: {name}": "Ausgebucht: {name}"
+  # Inspection areas of a campaign
+  Inspection areas …: Prüfbereiche …
+  Inspection areas of the campaign: Prüfbereiche der Kampagne
+  Inspection areas: Prüfbereiche
+  "{area} (omitted)": "{area} (entfällt)"
+  Electrical safety: Elektrische Sicherheit
+  Noise emission: Geräuschemission
+  Omit …: Entfällt …
+  "Why is {area} omitted?": "Warum entfällt {area}?"
+  Take up: Wieder aufnehmen
+  "{area} – omitted: {reason}": "{area} – entfällt: {reason}"
+  "Omitted: {name}": "Entfällt: {name}"
+  "Taken up: {name}": "Wieder aufgenommen: {name}"
+  Something was measured in it.: Darin wurde schon gemessen.
+  A campaign keeps at least one inspection area.: Eine Kampagne behält mindestens einen Prüfbereich.
+  An omitted area needs a reason.: Ein entfallender Prüfbereich braucht eine Begründung.
+  "{area}: nothing measured yet": "{area}: noch nichts gemessen"
   It has measured in this campaign.: Es hat in dieser Kampagne gemessen.
   The instrument has measured in this campaign.: Das Messgerät hat in dieser Kampagne gemessen.
   # Adding an instrument

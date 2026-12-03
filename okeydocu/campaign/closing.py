@@ -13,6 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ..l10n import N_, plural, tr
+from .areas import ELECTRICAL
 from .records import IMPORTED, _iso
 from .point_plans import has_points
 from .templates import OPEN
@@ -38,7 +39,13 @@ class ClosingMixin:
         return found["n"] == 0
 
     def blockers(self, campaign_id: int) -> list[str]:
-        """What still prevents closing the campaign."""
+        """What still prevents closing the campaign, area by area."""
+        found = self.area_blockers(campaign_id)
+        if self.performs(campaign_id, ELECTRICAL):
+            found += self._electrical_blockers(campaign_id)
+        return found
+
+    def _electrical_blockers(self, campaign_id: int) -> list[str]:
         steps = self.steps(campaign_id)
         if not steps:
             return []
