@@ -70,6 +70,7 @@ def _load_builtin() -> None:
     from .climate.simulated import DRIVER as SIMULATED_CLIMATE
     from .profitest_prime.info import DRIVER as PROFITEST_PRIME
     from .brymen.info import DRIVER as BM877
+    from .pce.info import CALIBRATOR_DRIVER, METER_DRIVER
     from .simulator import DRIVER as SIMULATOR
     from .weathermeter.info import DRIVER as WEATHERMETER
 
@@ -79,3 +80,5 @@ def _load_builtin() -> None:
     register_driver(SIMULATED_CLIMATE)
     register_driver(WEATHERMETER)
     register_driver(BM877)
+    register_driver(METER_DRIVER)
+    register_driver(CALIBRATOR_DRIVER)

@@ -43,8 +43,8 @@ class RegistrationOverlay(Overlay):
         self.name.setMaxLength(30)
         self.calibrated = _date_field(identity.calibrated_on if identity else None)
         self.due = _date_field(identity.recalibration_due if identity else None)
-        intro = QLabel(tr("The meter is read by eye and tells nothing of itself: type in what"
-                          " its type plate and its calibration certificate say."))
+        intro = QLabel(tr("The instrument tells nothing of itself: type in what its type"
+                          " plate and its calibration certificate say."))
         intro.setWordWrap(True)
         self.status = QLabel()
         self.status.setWordWrap(True)

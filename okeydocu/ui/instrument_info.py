@@ -38,7 +38,9 @@ class InstrumentInfoOverlay(Overlay):
         picture.setPixmap(instrument_icon(booked.driver, PICTURE).pixmap(PICTURE))
         picture.setAlignment(Qt.AlignmentFlag.AlignTop)
         form = QFormLayout()
+        info = driver_info(booked.driver)
         for label, value in ((tr("Name"), who.name if who else ""),
+                             (tr("Class"), tr(info.accuracy) if info and info.accuracy else ""),
                              (tr("Serial number"), who.serial_no if who else ""),
                              (tr("Firmware"), who.firmware if who else ""),
                              (tr("Calibrated on"), day(who.calibrated_on) if who else ""),

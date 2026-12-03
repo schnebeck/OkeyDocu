@@ -1,0 +1,21 @@
+# OkeyDocu - vocabulary of noise measurement.
+# Keys are stored with every measurement and never change; symbols and names are English
+# and translated by the language catalogues (data/languages/<code>/vocabulary_*.yaml).
+#
+# A calibration check is no measurement of the machine: the sound level meter reads the level
+# a calibrator gives, before and after each series, and the readings tell whether the series
+# holds (drift up to 0.5 dB, EN ISO 11202, 4.2; EN ISO 3746, 5.2).
+#
+# Producer: thorsten.schnebeck@gmx.net
+# Generator: Claude Opus 5.5
+# SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+quantities:
+  sound_level: {unit: dB, name: Sound pressure level}
+
+results:
+  l_cal: {symbol: L_cal, quantity: sound_level, name: Level read with the calibrator}
+
+functions:
+  spl_check: {symbol: Cal, name: Calibration check}

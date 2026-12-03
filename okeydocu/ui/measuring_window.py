@@ -238,4 +238,5 @@ class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, R
         self.simulate.setVisible(self.simulated and self.kind == MEASURE)
         self._sensor_buttons()
         self._allow_next()
+        self.bench.panel.attach(*station.attached)
         getattr(self, f"_enter_{station.kind}")(station)

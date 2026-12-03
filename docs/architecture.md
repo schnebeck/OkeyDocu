@@ -390,6 +390,31 @@ frequency, DC voltage, resistance, protective conductor resistance with at least
 (IEC 61557-4), insulation resistance at 50 to 1000 V (IEC 61557-2), polarization index and
 dielectric absorption ratio.
 
+### PCE-428 and PCE-SC 43, read by eye
+
+`devices/pce/` describes the sound level meter PCE-428, class 2 to IEC 61672-1, and the sound
+calibrator PCE-SC 43, class 2 to IEC 60942, 94, 104 and 114 dB at 1 kHz. Both are registered
+like the BM877 (`devices/read_by_eye.py` holds what every such model shares). A driver names its
+class (`DriverInfo.accuracy`, `accuracy_class`), which the info card and the report show
+(`device.accuracy`). The calibrator measures nothing (`DriverInfo.calibrator`): it is booked
+beside the meter and never becomes a campaign's own instrument. The meter has a serial interface
+and a USB modem mode, but its manual lists no commands, so it is read by eye.
+
+Its drawings come from `tools/pce428-svg.py`, `tools/sc43-svg.py` and
+`tools/pce-attachments-svg.py`, after measures taken off the maker's front view. A drawing
+need not have a dial: `PanelDrawing.knob` is then empty and the panel takes no click. What is
+put on the instrument for a while, the windscreen or the calibrator on the microphone, is an
+`Attachment` of the drawing, drawn over the front where a station has it on
+(`Station.attached`) and pointed at like any part.
+
+The guided calibration check (`devices/pce/guides.py`) takes the windscreen off, puts the
+calibrator on, waits for the level and reads it off. Beside the meter, where an electrical guide
+shows the test point, it shows the calibrator with 94 dB lit (`ui/test_object_sound.py`). The
+check belongs to the noise emission area (`campaign/areas.py`, `area_of`), whose closing asks
+for a check before and after each series, the two within 0.5 dB, or the series is void
+(`campaign/noise_checks.py`, after EN ISO 11202, 4.2). A calibrator of a class below 1 is named
+as a departure in the head, without blocking.
+
 ### PROFITEST PRIME
 
 USB CDC at 115200 8N1 or Bluetooth over an RFCOMM socket (channel 1). The inspector only chooses the

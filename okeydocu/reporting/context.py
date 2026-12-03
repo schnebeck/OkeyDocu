@@ -116,6 +116,7 @@ def device_fields(identity, last_day, driver: str = "") -> dict:
         "name": identity.name or (tr(info.label) if info else ""),
         "calibration": tr("not calibrated, values for information")
         if info is not None and not info.calibrated else "",
+        "accuracy": tr(info.accuracy) if info is not None and info.accuracy else "",
         "manufacturer": identity.manufacturer,
         "model": identity.model,
         "serial_no": identity.serial_no,

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 240" width="520" height="240">
+<defs>
+<linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0" stop-color="#a7abae"/><stop offset="0.5" stop-color="#93979b"/>
+ <stop offset="1" stop-color="#7b7f83"/></linearGradient>
+<radialGradient id="ring" cx="0.45" cy="0.4" r="0.65">
+ <stop offset="0" stop-color="#b4b8bb"/><stop offset="1" stop-color="#868a8e"/></radialGradient>
+<radialGradient id="bore" cx="0.5" cy="0.45" r="0.6">
+ <stop offset="0" stop-color="#020203"/><stop offset="1" stop-color="#1f2124"/></radialGradient>
+</defs>
+<rect x="3" y="3" width="514" height="234" rx="38" fill="url(#shell)" stroke="#5d6165" stroke-width="3"/>
+<path d="M41,4 H479 Q512,4 515,22 H5 Q8,4 41,4 Z" fill="#f08a24"/>
+<line x1="8" y1="22" x2="512" y2="22" stroke="#b9661a" stroke-width="2"/>
+<g id="opening">
+<circle cx="128" cy="132" r="66" fill="url(#ring)" stroke="#6c7074" stroke-width="2"/>
+<circle cx="128" cy="132" r="46" fill="#2b2d30" stroke="#17181a" stroke-width="2"/>
+<circle cx="128" cy="132" r="26" fill="url(#bore)"/>
+</g>
+<path d="M302,46 H484 Q498,46 498,60 V198 Q498,212 484,212 H302 Q256,212 256,129.0 Q256,46 302,46 Z" fill="#121417"/>
+<text x="390.0" y="79.4" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#f2f4f6" text-anchor="middle" font-weight="normal">SOUND CALIBRATOR</text>
+<text x="390.0" y="98.4" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#f2f4f6" text-anchor="middle" font-weight="normal">PCE-SC 43</text>
+<rect id="led-94" x="285" y="117" width="16" height="10" rx="2" fill="#3cc24a"/>
+<text x="309.0" y="127.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#f2f4f6" text-anchor="start" font-weight="normal">94</text>
+<rect id="led-104" x="285" y="143" width="16" height="10" rx="2" fill="#f2f4f6"/>
+<text x="309.0" y="153.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#f2f4f6" text-anchor="start" font-weight="normal">104</text>
+<rect id="led-114" x="285" y="169" width="16" height="10" rx="2" fill="#f2f4f6"/>
+<text x="309.0" y="179.8" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#f2f4f6" text-anchor="start" font-weight="normal">114</text>
+<text x="296.0" y="201.0" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#f2f4f6" text-anchor="middle" font-weight="bold">dB</text>
+<rect id="key-level" x="370" y="146" width="44" height="44" rx="6" fill="#f2f4f6" stroke="#c9ccd0" stroke-width="2"/>
+<path d="M380,156 L389,165 M389,165 V158 M389,165 H382 M404,180 L395,171 M395,171 V178 M395,171 H402" stroke="#17181a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect id="key-power" x="436" y="146" width="44" height="44" rx="6" fill="#121417" stroke="#f2f4f6" stroke-width="2.5"/>
+<path d="M451,162 A11,11 0 1 0 465,162" fill="none" stroke="#f2f4f6" stroke-width="3" stroke-linecap="round"/>
+<line x1="458" y1="155" x2="458" y2="168" stroke="#f2f4f6" stroke-width="3" stroke-linecap="round"/>
+<rect id="led-battery" x="450" y="124" width="16" height="9" rx="2" fill="#3cc24a"/>
+<rect x="451" y="113" width="14" height="7" rx="1" fill="none" stroke="#f2f4f6" stroke-width="1.5"/>
+</svg>

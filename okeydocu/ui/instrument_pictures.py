@@ -46,12 +46,15 @@ def instrument_picture(driver: str, width: int, height: int) -> QPixmap:
 
 
 def _paint_panel(painter: QPainter, drawing, box: QRectF) -> None:
-    front, knob = QSvgRenderer(str(drawing.front)), QSvgRenderer(str(drawing.knob))
+    front = QSvgRenderer(str(drawing.front))
     view = front.viewBoxF()
     scale = min(box.width() / view.width(), box.height() / view.height())
     left = box.left() + (box.width() - view.width() * scale) / 2
     top = box.top() + (box.height() - view.height() * scale) / 2
     front.render(painter, QRectF(left, top, view.width() * scale, view.height() * scale))
+    if drawing.knob is None:
+        return
+    knob = QSvgRenderer(str(drawing.knob))
     radius = drawing.knob_radius * scale
     painter.translate(left + drawing.dial[0] * scale, top + drawing.dial[1] * scale)
     painter.rotate(drawing.angle_of(drawing.value_at(0)) or 0.0)

@@ -1,0 +1,7 @@
+# OkeyDocu - German words of the acoustic vocabulary (data/vocabulary/acoustic.yaml).
+texts:
+  Sound pressure level: Schalldruckpegel
+  Level read with the calibrator: Pegel mit Kalibrator
+  Calibration check: Kalibrierprüfung
+  # Symbols
+  Cal: Kal

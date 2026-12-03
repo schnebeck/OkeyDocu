@@ -44,7 +44,11 @@ class FrontPanel(PanelPainting, QWidget):
         super().__init__(parent)
         self.drawing = drawing
         self.front = QSvgRenderer(str(drawing.front), self)
-        self.knob = QSvgRenderer(str(drawing.knob), self)
+        self.knob = QSvgRenderer(str(drawing.knob), self) if drawing.knob else None
+        # The parts that can be put on, and those on now, such as a calibrator.
+        self.attachments = {part.name: (QSvgRenderer(str(part.drawing), self), QRectF(*part.box))
+                            for part in drawing.attachments}
+        self.attached: tuple[str, ...] = ()
         self.target: int | None = None
         self.actual: int | None = None
         self.fits: bool | None = None
@@ -167,8 +171,14 @@ class FrontPanel(PanelPainting, QWidget):
         self.screen, self.stated, self.values = screen, stated, values or {}
         self.update()
 
+    def attach(self, *names: str) -> None:
+        """The parts that sit on the instrument now; others are taken off."""
+        self.attached = tuple(name for name in names if name in self.attachments)
+        self.update()
+
     def point_at(self, *ids: str) -> None:
-        self.pointed = tuple(i for i in ids if self.front.elementExists(i))
+        self.pointed = tuple(i for i in ids if self.front.elementExists(i)
+                             or i in self.attached)
         self._pulse_if_wanted()
         self.update()
 
@@ -211,9 +221,14 @@ class FrontPanel(PanelPainting, QWidget):
         box = self.front.viewBoxF()
         self.front.render(painter, QRectF(corner.x(), corner.y(), box.width() * scale,
                                           box.height() * scale))
+        for name in self.attached:
+            renderer, place = self.attachments[name]
+            renderer.render(painter, self._to_widget(place))
         self._paint_screen(painter)
         self._paint_detent(painter)
         self._paint_pointed(painter)
+        if self.knob is None:
+            return
         centre, radius = self._dial_centre(), self.drawing.knob_radius * scale
         painter.translate(centre)
         painter.rotate(self.angle)
@@ -222,6 +237,8 @@ class FrontPanel(PanelPainting, QWidget):
     # Choosing a position ------------------------------------------------------
 
     def mousePressEvent(self, event) -> None:
+        if self.knob is None:
+            return
         scale, _ = self._frame()
         offset = event.position() - self._dial_centre()
         distance = math.hypot(offset.x(), offset.y())

@@ -75,6 +75,8 @@ class CampaignChecks:
                 parts.append(plural(apart, "{count} measurement without a step",
                                     "{count} measurements without a step"))
         parts += areas
+        parts += [f'<span style="color:{NOTE}">{text}</span>'
+                  for text in self.app.service.area_departures(campaign["id"])]
         if self.app.service.is_empty(campaign["id"]):
             parts.append(tr("nothing recorded yet"))
         elif not blockers:

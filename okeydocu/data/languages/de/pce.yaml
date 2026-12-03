@@ -1,0 +1,28 @@
+# OkeyDocu - German texts: the sound level meter PCE-428 and the sound calibrator PCE-SC 43.
+texts:
+  PCE-428 sound level meter: Schallpegelmesser PCE-428
+  PCE-SC 43 sound calibrator: Schallkalibrator PCE-SC 43
+  Class 2 to IEC 61672-1: Klasse 2 nach IEC 61672-1
+  Class 2 to IEC 60942: Klasse 2 nach IEC 60942
+  Class: Klasse
+  # Calibration check
+  Calibration check: Kalibrierprüfung
+  "Sound calibrator, 94 dB at 1 kHz": "Schallkalibrator, 94 dB bei 1 kHz"
+  Windscreen off: Windschirm ab
+  Calibrator on: Kalibrator auf
+  A quiet place: Ruhiger Platz
+  "Check where it is quiet: a noise near the calibrator falsifies the reading.": "Prüfen Sie an einem ruhigen Platz: Ein Geräusch in der Nähe des Kalibrators verfälscht die Anzeige."
+  Settled to the place: Am Ort angekommen
+  "Leave the meter at least 5 minutes where it measures, so it takes on its temperature.": "Lassen Sie das Messgerät mindestens 5 Minuten am Messort liegen, damit es dessen Temperatur annimmt."
+  "Before and after each series: the two readings may differ by 0.5 dB at most (EN ISO 11202, 4.2).": "Vor und nach jeder Messreihe: Die beiden Anzeigen dürfen höchstens 0,5 dB auseinanderliegen (EN ISO 11202, 4.2)."
+  Take the windscreen off the microphone.: Nehmen Sie den Windschirm vom Mikrofon.
+  "Push the calibrator slowly and straight onto the microphone, turning it slightly, as far as it goes; it must sit firmly. Hold the meter upright, the calibrator on top.": "Schieben Sie den Kalibrator langsam, gerade und leicht drehend bis zum Anschlag auf das Mikrofon; er muss fest sitzen. Halten Sie das Messgerät senkrecht, den Kalibrator oben."
+  "Switch the calibrator on and choose 94 dB with its level key: the light beside 94 is lit.": "Schalten Sie den Kalibrator ein und wählen Sie mit der Pegeltaste 94 dB: Die Leuchte neben 94 brennt."
+  Wait 10 to 20 seconds until the level on the display stands still.: Warten Sie 10 bis 20 Sekunden, bis der Pegel im Display steht.
+  "Before the series only: if the level is not that of the calibrator, adjust under MENU, Calibration, By measurement, with the calibrator's level, STOP/START and ENTER, then read again. After the series never adjust: only read.": "Nur vor der Messreihe: Zeigt das Gerät nicht den Pegel des Kalibrators, justieren Sie unter MENU, Kalibrierung, Durch Messung, mit dem Pegel des Kalibrators, STOP/START und ENTER, und lesen dann neu ab. Nach der Messreihe nie justieren, nur ablesen."
+  "Then pull the calibrator off slowly, switch it off and put the windscreen back on: it stays on for every measurement.": "Ziehen Sie den Kalibrator danach langsam ab, schalten Sie ihn aus und setzen Sie den Windschirm wieder auf: Er bleibt bei jeder Messung drauf."
+  # What the noise emission area lacks
+  "Noise emission: calibration check missing": "Geräuschemission: Kalibrierprüfung fehlt"
+  "Noise emission: calibration check after the series missing": "Geräuschemission: Kalibrierprüfung nach der Messreihe fehlt"
+  "Noise emission: calibration drifted by {drift} dB, the series is void": "Geräuschemission: Kalibrierung um {drift} dB verschoben, die Messreihe ist ungültig"
+  "Calibrator of class {found}: the norms ask for class 1": "Kalibrator der Klasse {found}: Die Normen verlangen Klasse 1"

@@ -179,7 +179,8 @@ class InstrumentBookingOverlay(Overlay):
                 self.status.setText(tr(str(error)))
                 continue
             # A meter read by eye may carry a campaign by hand as its own; any other beside.
-            own = info.manual and self.app.service.campaign(self.campaign_id)["driver"] == MANUAL
+            own = info.manual and not info.companion \
+                and self.app.service.campaign(self.campaign_id)["driver"] == MANUAL
             self.app.service.book(self.campaign_id, found.key, identity, beside=not own)
             names.append(found.label)
         if names:

@@ -75,6 +75,9 @@ class DriverInfo:
     # Booked beside the instrument a campaign is opened with, never as its own source.
     companion: bool = False
     calibrated: bool = True  # False: its readings are for information only
+    accuracy: str = ""  # its class to a standard, as the report names it
+    accuracy_class: int = 0  # the number of that class; 0: none stated
+    calibrator: bool = False  # it gives a reference for other instruments, measures nothing
     identity_of: Callable[[str], object] | None = None  # port to identity, without a link
     # Result key to value in, untranslated texts out: what the figures mean for the test.
     advice: Callable[[dict[str, float]], list[str]] | None = None

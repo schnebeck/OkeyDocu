@@ -42,7 +42,9 @@ class PanelPainting:
                       rect.width() * scale, rect.height() * scale)
 
     def _bounds(self, element: str) -> QRectF:
-        """Where a part is in the drawing."""
+        """Where a part is in the drawing; an attachment by the box it is drawn into."""
+        if element in getattr(self, "attachments", {}):
+            return QRectF(self.attachments[element][1])
         return self.front.transformForElement(element).mapRect(
             self.front.boundsOnElement(element))
 

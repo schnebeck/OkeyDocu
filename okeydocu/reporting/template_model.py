@@ -72,6 +72,7 @@ PLACEHOLDERS = [
     (N_("Instrument: clock"), "{{ campaign.clock_summary }}"),
     (N_("Instrument: name"), "{{ device.name }}"),
     (N_("Instrument: calibration note"), "{{ device.calibration }}"),
+    (N_("Instrument: class"), "{{ device.accuracy }}"),
     (N_("Campaign: test conditions"), "{{ campaign.conditions }}"),
     (N_("Campaign: record seal"), "{{ campaign.seal }}"),
     (N_("Step: title"), "{{ step.title }}"),

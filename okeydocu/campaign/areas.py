@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from ..l10n import N_, tr
+from .noise_checks import noise_blockers, noise_departures
 from .records import _iso
 
 ELECTRICAL = "electrical"
@@ -52,9 +53,12 @@ def area_title(key: str) -> str:
     return tr(AREAS[key]) if key in AREAS else key
 
 
+NOISE_FUNCTIONS = ("spl_check",)
+
+
 def area_of(function: str) -> str:
-    """The area a measuring function belongs to; every one there is today is electrical."""
-    return ELECTRICAL
+    """The area a measuring function belongs to; any not named for another is electrical."""
+    return NOISE_EMISSION if function in NOISE_FUNCTIONS else ELECTRICAL
 
 
 def _order(key: str) -> int:
@@ -128,12 +132,20 @@ class AreasMixin:
 
     def area_blockers(self, campaign_id: int) -> list[str]:
         """What the areas besides electrical safety still lack; that one has its own checks."""
-        return [
-            tr("{area}: nothing measured yet", area=area.title)
-            for area in self.areas(campaign_id)
-            if area.key != ELECTRICAL and not area.omitted and not self.holds(campaign_id,
-                                                                                area.key)
-        ]
+        found = []
+        for area in self.areas(campaign_id):
+            if area.key == ELECTRICAL or area.omitted:
+                continue
+            if not self.holds(campaign_id, area.key):
+                found.append(tr("{area}: nothing measured yet", area=area.title))
+            elif area.key == NOISE_EMISSION:
+                found += noise_blockers(self, campaign_id)
+        return found
+
+    def area_departures(self, campaign_id: int) -> list[str]:
+        """Where an area performed departs from what its norms ask, without blocking."""
+        return noise_departures(self, campaign_id) \
+            if self.performs(campaign_id, NOISE_EMISSION) else []
 
     def _spell_out(self, campaign_id: int) -> None:
         """Turns the implicit area of a campaign without rows into a row of its own."""

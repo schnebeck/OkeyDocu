@@ -92,6 +92,7 @@ class Station:
     title: str = ""  # to be translated; empty: the kind's own name
     actions: tuple[Action, ...] = ()
     zoom: tuple[str, ...] = ()
+    attached: tuple[str, ...] = ()  # the attachments on the instrument at this station
 
     def heading(self) -> str:
         return self.title or KIND_TITLES[self.kind]
@@ -174,20 +175,41 @@ class Variant:
     guide: Guide
 
 
+def _no_angle(_value: int) -> float | None:
+    return None
+
+
+def _no_position(_degrees: float) -> int:
+    return 0
+
+
+@dataclass(frozen=True)
+class Attachment:
+    """A part put onto the instrument for a while, such as a windscreen or a calibrator on the
+    microphone: drawn over the front where a station has it on, at `box` (left, top, width,
+    height in the front's units)."""
+
+    name: str
+    drawing: object  # SVG
+    box: tuple[float, float, float, float]
+
+
 @dataclass(frozen=True)
 class PanelDrawing:
-    """An instrument's front panel as drawn, and where its dial is in the drawing."""
+    """An instrument's front panel as drawn, and where its dial is in the drawing. An
+    instrument worked by keys alone has no knob and no dial."""
 
     front: object  # SVG of the panel without the knob
-    knob: object  # SVG of the knob, pointing up, turning about its centre
-    dial: tuple[float, float]
-    knob_radius: float
-    dial_reach: float  # a click this far from the centre still turns the dial
-    angle_of: Callable[[int], float | None]  # reported position to degrees from the top
-    value_at: Callable[[float], int]  # degrees from the top to the nearest position
+    knob: object | None = None  # SVG of the knob, pointing up, turning about its centre
+    dial: tuple[float, float] = (0.0, 0.0)
+    knob_radius: float = 0.0
+    dial_reach: float = 0.0  # a click this far from the centre still turns the dial
+    angle_of: Callable[[int], float | None] = _no_angle  # reported position to degrees
+    value_at: Callable[[float], int] = _no_position  # degrees from the top to a position
     display: str = ""  # the part a view of the display is drawn into
     softkeys: tuple[str, ...] = ()  # the keys beside the display, top to bottom
     # A hand-held meter stands upright beside the test point; its leads plug into single
     # jacks at its foot, named left to right, instead of rows of sockets at its side.
     upright: bool = False
     jacks: tuple[str, ...] = ()
+    attachments: tuple[Attachment, ...] = ()

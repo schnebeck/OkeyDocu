@@ -1,0 +1,58 @@
+# OkeyDocu - okeydocu/campaign/noise_checks.py
+# What the noise emission area of a campaign still lacks, and where it departs from the norms.
+#
+# Producer: thorsten.schnebeck@gmx.net
+# Generator: Claude Opus 5.5
+# SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""Every series of noise measurements is framed by two calibration checks, the sound level
+meter reading the level of a calibrator before and after. The readings of two checks in a row
+may differ by 0.5 dB at most, or the series between them is void (EN ISO 11202, 4.2; EN ISO
+3746, 5.2; EN ISO 3744, 5.2). The norms ask for a calibrator of class 1 to IEC 60942; one of a
+lower class is said as a departure, which the report names, not as a block."""
+
+from __future__ import annotations
+
+from ..devices import driver_info
+from ..l10n import tr, value_text
+
+CHECK = "spl_check"  # the measuring function of a calibration check
+LEVEL = "l_cal"  # the level read with the calibrator on the microphone
+MOST_DRIFT_DB = 0.5
+CALIBRATOR_CLASS = 1  # the class the norms ask of the calibrator
+
+
+def check_levels(service, campaign_id: int) -> list[float]:
+    """The level of each calibration check, in the order they were taken."""
+    levels = []
+    for row in service.measurements(campaign_id):
+        if row["function"] != CHECK:
+            continue
+        found = next((value["base_value"] for value in service.values(row["id"])
+                      if value["key"] == LEVEL and value["base_value"] is not None), None)
+        if found is not None:
+            levels.append(found)
+    return levels
+
+
+def noise_blockers(service, campaign_id: int) -> list[str]:
+    levels = check_levels(service, campaign_id)
+    if len(levels) < 2:
+        return [tr("Noise emission: calibration check after the series missing")
+                if levels else tr("Noise emission: calibration check missing")]
+    return [tr("Noise emission: calibration drifted by {drift} dB, the series is void",
+               drift=value_text(f"{abs(after - before):.1f}"))
+            for before, after in zip(levels, levels[1:])
+            if abs(after - before) > MOST_DRIFT_DB + 1e-9]
+
+
+def noise_departures(service, campaign_id: int) -> list[str]:
+    """What the norms ask otherwise, without blocking the closing."""
+    found = []
+    for booked in service.instruments(campaign_id):
+        info = driver_info(booked.driver)
+        if info is not None and info.calibrator and info.accuracy_class > CALIBRATOR_CLASS:
+            found.append(tr("Calibrator of class {found}: the norms ask for class 1",
+                            found=info.accuracy_class))
+    return found
