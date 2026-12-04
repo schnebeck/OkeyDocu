@@ -28,6 +28,7 @@ from .clock import (
     set_instrument_clock,
 )
 from .areas import AreasMixin
+from .site_choice import SiteChoiceMixin
 from .attachments import AttachmentMixin
 from .element_order import ElementOrderMixin
 from .closing import ClosingMixin
@@ -100,7 +101,7 @@ class CampaignService(
     PlanBlockMixin, ClosingMixin, OverviewMixin, StructureMixin, DueMixin, RunMixin, RepeatMixin,
     RepeatCheckMixin, PhotoMarkMixin, ProxyMixin, CarryOverMixin, InstrumentHistoryMixin,
     TemplateMixin, TemplateUseMixin, TemplateLearningMixin, ElementOrderMixin, PhotoPlaceMixin,
-    ReportChoiceMixin, InstrumentsMixin, AreasMixin,
+    ReportChoiceMixin, InstrumentsMixin, AreasMixin, SiteChoiceMixin,
 ):
     def __init__(self, db: Database, archive_root: Path, key_store: KeyStore | None = None):
         self.db = db

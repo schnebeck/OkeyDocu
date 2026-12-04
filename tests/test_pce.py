@@ -6,18 +6,23 @@
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import statistics
 from datetime import date, datetime
 
 import pytest
 
+from okeydocu.campaign.acoustics import Room, k2, k3
 from okeydocu.campaign.areas import NOISE_EMISSION, area_of
+from okeydocu.campaign.seal import content
 from okeydocu.campaign.noise_checks import operating_states
 from okeydocu.campaign.records import MANUAL
 from okeydocu.devices import LiveReading, driver_info
 from okeydocu.devices.guide import READ
 from okeydocu.devices.pce import info
 from okeydocu.l10n import tr, value_text
-from okeydocu.model import DeviceIdentity, Quantity, ResultValue, Verdict
+from okeydocu.campaign.workplace_eval import workplace_results
+from okeydocu.model import DeviceIdentity, MeterMeasurement, Parameter, Quantity, ResultValue, \
+    Verdict
 from okeydocu.reporting.context import device_fields
 from okeydocu.ui.front_panel import FrontPanel
 from okeydocu.ui.instrument_booking import SLOT, InstrumentBookingOverlay
@@ -42,6 +47,9 @@ def opened(app, machine) -> int:
     app.service.book(created, info.CALIBRATOR_KEY,
                      info.CALIBRATOR.identity_of(CALIBRATOR_SERIAL), beside=True)
     app.service.book_area(created, NOISE_EMISSION)
+    site = app.db.save_site("Bay 2", 6.0, 6.0, 2.5, ("top", "front"))
+    app.db.add_site_check(site, "alpha", Room(6.0, 6.0, 2.5, ("top", "front")).absorption(0.15))
+    app.service.choose_site(created, site)
     return created
 
 
@@ -81,6 +89,9 @@ def test_a_series_needs_a_check_before_and_after_that_agree_within_half_a_decibe
     assert app.service.blockers(created) == [
         tr("{area}: nothing measured yet", area=tr("Noise emission"))]
     check(app, created, "94.0dB", 0)
+    place = workplace(app, machine)
+    reading(app, created, place, "spl_workplace", "58.8", 5)
+    reading(app, created, place, "spl_background", "49.3", 6)
     assert app.service.blockers(created) == [
         tr("Noise emission: calibration check after the series missing")]
     check(app, created, "94.4dB", 30)
@@ -89,6 +100,85 @@ def test_a_series_needs_a_check_before_and_after_that_agree_within_half_a_decibe
     assert app.service.blockers(created) == [
         tr("Noise emission: calibration drifted by {drift} dB, the series is void",
            drift=value_text("0.6"))]
+
+
+def workplace(app, machine, near: str = "1.2", far: str = "2.4") -> int:
+    owner = app.db.asset(machine)["customer_id"]
+    place = app.db.add_asset(owner, "workplace", "Front", parent_id=machine)
+    if near:
+        app.db.set_asset_features(place, {"posture": "standing", "source_near": near,
+                                          "source_far": far})
+    return place
+
+
+def reading(app, campaign: int, place: int, function: str, level: str, minute: int,
+            state: str = "Pump 50 Hz", peak: str = "") -> None:
+    values = [ResultValue("l_aeq", "L_Aeq", Quantity.parse(level + "dB"),
+                          Verdict.NOT_EVALUATED, "", "")]
+    if peak:
+        values.append(ResultValue("l_cpeak", "L_Cpeak", Quantity.parse(peak + "dB"),
+                                  Verdict.NOT_EVALUATED, "", ""))
+    found = MeterMeasurement(f"uid-{function}-{minute}", function,
+                             datetime(2026, 3, 2, 10, minute), Verdict.NOT_EVALUATED,
+                             results=tuple(values),
+                             parameters=(Parameter("operating_state", state),)
+                             if function == "spl_workplace" else ())
+    app.service.receive(campaign, LiveReading(found, datetime(2026, 3, 2, 10, minute)),
+                        asset_id=place)
+
+
+def test_the_workplace_result_follows_en_iso_11202_with_the_figures_of_the_sheet(app, machine):
+    created = opened(app, machine)
+    place = workplace(app, machine)
+    for minute, level in enumerate(("49.3", "50.6", "49.3")):
+        reading(app, created, place, "spl_background", level, minute)
+    for minute, (level, peak) in enumerate((("58.8", "77.6"), ("59.1", "78.1"),
+                                            ("56.6", "91.4")), 10):
+        reading(app, created, place, "spl_workplace", level, minute, peak=peak)
+    found, = workplace_results(app.service, created)
+    assert round(found.background_level, 1) == 49.8 and round(found.level, 1) == 58.3
+    assert round(found.difference, 1) == 8.5 and round(found.k1, 2) == 0.66
+    assert round(found.k3, 1) == 3.6 and found.peak == pytest.approx(91.4)
+    assert round(found.result, 1) == 54.0
+    assert found.grade == 3  # a meter of class 2
+    assert found.uncertainty == pytest.approx(1.6 * (9 + statistics.stdev(
+        [58.8, 59.1, 56.6]) ** 2) ** 0.5)
+
+
+def test_a_workplace_without_background_or_distances_holds_back_the_closing(app, machine):
+    created = opened(app, machine)
+    place = workplace(app, machine, near="")
+    reading(app, created, place, "spl_workplace", "58.8", 5)
+    blockers = app.service.blockers(created)
+    assert tr("Noise emission: background noise missing at {place}", place="Front") in blockers
+    assert tr("Noise emission: distances to the main source missing at {place}",
+              place="Front") in blockers
+
+
+def test_a_bay_open_above_and_in_front_gives_the_absorption_and_corrections_of_the_sheet():
+    room = Room(6.0, 6.0, 2.5, ("top", "front"))
+    area = room.absorption(0.15)
+    assert area == pytest.approx(63.15) and room.proportioned()  # the sheet: 63.2
+    assert round(k2(94.9, area), 2) == 8.46  # the box 1 m round a machine of 3.8 x 2.4 x 2.4
+    assert round(k3(1.2, 2.4, area), 1) == 3.6
+    assert k3(0.1, 0.2, 0.5) == 7.0  # never above 7 dB
+    assert not Room(9.0, 4.0, 2.5).proportioned()
+
+
+def test_noise_emission_asks_for_a_qualified_site_and_seals_a_copy_of_it(app, machine):
+    created = opened(app, machine)
+    site = app.service.campaign_site(created)
+    assert site["name"] == "Bay 2"
+    assert site["check"]["absorption_m2"] == pytest.approx(63.15)
+    check(app, created, "94.0dB", 0)
+    app.service.drop_site(created)
+    assert tr("Noise emission: measuring site missing") in app.service.blockers(created)
+    bare = app.db.save_site("Hall", 20.0, 12.0, 8.0)
+    app.service.choose_site(created, bare)
+    assert tr("Noise emission: measuring site not qualified") in app.service.blockers(created)
+    assert b"Hall" in content(app.db, created, "2026-03-02T10:00:00")
+    app.db.save_site("Hall renamed", 20.0, 12.0, 8.0, site_id=bare)
+    assert app.service.campaign_site(created)["name"] == "Hall"
 
 
 def test_a_calibrator_of_class_2_is_named_as_a_departure_without_blocking(app, machine):

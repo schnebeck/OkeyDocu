@@ -113,3 +113,37 @@ CREATE TABLE campaign_areas (
     UNIQUE (campaign_id, area)
 );
 """ + "".join(_frozen_with_its_campaign("campaign_areas"))
+
+# Measuring sites of noise measurement: a hall or a bay, measured once and used again. Each
+# qualification records how the site's equivalent absorption area A was found; the last one
+# counts. Sites belong to no customer: they are where the tester measures.
+_SITES = """
+CREATE TABLE sites (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    length_m REAL NOT NULL,
+    width_m REAL NOT NULL,
+    height_m REAL NOT NULL,
+    open_faces TEXT NOT NULL DEFAULT '',  -- among top, front, back, left, right
+    note TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE site_checks (
+    id INTEGER PRIMARY KEY,
+    site_id INTEGER NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
+    made_at TEXT NOT NULL,
+    tester TEXT NOT NULL DEFAULT '',
+    method TEXT NOT NULL,  -- alpha, reference_source
+    state TEXT NOT NULL DEFAULT '',  -- such as empty, gates shut
+    absorption_m2 REAL NOT NULL,
+    details_json TEXT NOT NULL DEFAULT '{}'
+);
+"""
+
+# The site a campaign measures noise at, as it stood when chosen: a copy, so a later change
+# of the site leaves a sealed record as it was.
+_CAMPAIGN_SITE = """
+CREATE TABLE campaign_site (
+    campaign_id INTEGER PRIMARY KEY REFERENCES campaigns(id) ON DELETE CASCADE,
+    site_json TEXT NOT NULL
+);
+""" + "".join(_frozen_with_its_campaign("campaign_site"))

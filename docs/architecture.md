@@ -426,6 +426,24 @@ at the height of the head, the operator only outlined. A guide that `asks_state`
 machine's operating state with the figures, stored as the parameter `operating_state`; the read
 form offers the states typed so far in the campaign, so repetitions keep one wording.
 
+A noise measurement needs the site it is taken in, with its equivalent absorption area A
+(`campaign/acoustics.py`). Sites are kept under Settings → Measuring sites (`ui/sites_page.py`,
+tables `sites` and `site_checks`): size, open faces and every qualification with method, date,
+state and A, the newest counting. The approximate method of EN ISO 3744, A.3.5, takes alpha from
+its table A.1 and counts open faces fully; it holds only where length and width are below three
+times the height. A campaign that measures noise chooses a site from its head and keeps a copy of
+it as it stood (`campaign/site_choice.py`, table `campaign_site`), sealed with the campaign, so a
+later change of the site leaves the record as it was.
+
+The result at the workplaces follows EN ISO 11202 (`campaign/workplace_eval.py`): by workplace and
+operating state the readings are averaged energetically, the background noise gives dL and K1,
+the distances of the workplace and A give K3 after annex A.1, and LpA = L'pA - K1 - K3 with the
+highest LpCpeak. Grade 2 needs a meter of class 1, dL of 6 dB and K3 at the farthest distance of
+4 dB at most, otherwise grade 3; U = 1.6 sigma_tot from sigma_R0 of the grade and the spread of
+the repetitions. The card behind "Result …" in the head (`ui/noise_result.py`) lists every step
+and what the Machinery Regulation asks to be declared. Closing waits for a site with A, a level at
+a workplace, its background noise and its distances.
+
 ### PROFITEST PRIME
 
 USB CDC at 115200 8N1 or Bluetooth over an RFCOMM socket (channel 1). The inspector only chooses the

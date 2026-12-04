@@ -113,6 +113,8 @@ class MainMenus:
         self.kinds_action.triggered.connect(lambda: self.open_page(self.kinds))
         self.choice_lists_action = menu.addAction(tr("Choice lists …"))
         self.choice_lists_action.triggered.connect(lambda: self.open_page(self.choice_lists))
+        self.sites_action = menu.addAction(tr("Measuring sites \u2026"))
+        self.sites_action.triggered.connect(lambda: self.open_page(self.sites))
         menu.addSeparator()
         self.language_action = menu.addAction(tr("Language …"))
         self.language_action.triggered.connect(lambda: LanguageOverlay(self).exec())

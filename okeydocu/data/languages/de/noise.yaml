@@ -1,0 +1,52 @@
+# OkeyDocu - German texts: measuring sites (Messumgebungen) of noise measurement and their absorption area.
+texts:
+  Measuring sites: Messumgebungen
+  Measuring sites …: Messumgebungen …
+  Measuring site: Messumgebung
+  Measuring site of the campaign: Messumgebung der Kampagne
+  New site: Neue Messumgebung
+  Length: Länge
+  Open faces: Offene Seiten
+  Note: Notiz
+  Qualifications: Einmessungen
+  Qualify …: Einmessen …
+  Qualify the site: Messumgebung einmessen
+  ceiling: Decke
+  front: vorn
+  back: hinten
+  left: links
+  right: rechts
+  approximate method: Näherungsverfahren
+  reference source: Vergleichsschallquelle
+  Kind of room: Art des Raums
+  State: Zustand
+  such as empty, gates shut: etwa leer, Tore zu
+  Keep: Übernehmen
+  "A = {area} m²": "A = {area} m²"
+  not qualified: nicht eingemessen
+  none chosen: keiner gewählt
+  "Approximate method (EN ISO 3744, A.3.5): A = α · area of walls, ceiling and floor; open faces count fully.": "Näherungsverfahren (EN ISO 3744, A.3.5): A = α · Fläche von Wänden, Decke und Boden; offene Seiten zählen voll."
+  "Length or width is three times the height or more: the approximate method does not hold here; measure the site.": "Länge oder Breite erreichen das Dreifache der Höhe: Das Näherungsverfahren gilt hier nicht; messen Sie die Umgebung ein."
+  "Sites are kept under Settings → Measuring sites.": "Messumgebungen pflegen Sie unter Einstellungen → Messumgebungen."
+  "Noise emission: measuring site missing": "Geräuschemission: Messumgebung fehlt"
+  "Noise emission: measuring site not qualified": "Geräuschemission: Messumgebung nicht eingemessen"
+  # EN ISO 3744, table A.1
+  "Nearly empty room, smooth hard walls of concrete, brick, plaster or tiles": "Fast leerer Raum, glatte harte Wände aus Beton, Ziegel, Putz oder Fliesen"
+  "Partly empty room; room with smooth walls": "Teilweise leerer Raum; Raum mit glatten Wänden"
+  "Furnished box-shaped room; box-shaped machine or workshop room": "Möblierter quaderförmiger Raum; quaderförmige Maschinen- oder Werkhalle"
+  "Irregularly shaped furnished room or machine room": "Unregelmäßig geformter möblierter Raum oder Maschinenraum"
+  "Machine room with absorbing material on parts of walls or ceiling": "Maschinenraum mit schallschluckendem Material an Teilen von Wänden oder Decke"
+  "Absorbing ceiling, no absorbing material on the walls": "Schallschluckende Decke, Wände ohne"
+  "Absorbing material on ceiling and walls": "Schallschluckendes Material an Decke und Wänden"
+  "Much absorbing material on ceiling and walls": "Viel schallschluckendes Material an Decke und Wänden"
+  "Noise emission: no level measured at a workplace": "Geräuschemission: kein Pegel am Arbeitsplatz gemessen"
+  "Noise emission: background noise missing at {place}": "Geräuschemission: Fremdgeräusch fehlt bei {place}"
+  "Noise emission: distances to the main source missing at {place}": "Geräuschemission: Abstände zur Hauptquelle fehlen bei {place}"
+  Result …: Auswertung …
+  Noise emission at the workplaces: Geräuschemission an den Arbeitsplätzen
+  Grade: Klasse
+  "{where}: LpA = {level} dB(A)": "{where}: LpA = {level} dB(A)"
+  "{where}: LpA does not exceed 70 dB(A)": "{where}: LpA überschreitet 70 dB(A) nicht"
+  "{where}: LpCpeak = {level} dB(C)": "{where}: LpCpeak = {level} dB(C)"
+  "{where}: background noise too close, the result is an upper bound": "{where}: Fremdgeräusch zu nah am Pegel, das Ergebnis ist eine Obergrenze"
+  "{where}: one reading only, σomc taken as 0.5 dB": "{where}: nur eine Messung, σomc mit 0,5 dB angesetzt"

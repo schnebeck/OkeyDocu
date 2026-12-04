@@ -19,8 +19,9 @@ from .kinds import KindsMixin
 from .device_texts import DeviceTextsMixin
 from .master_data import MasterDataMixin
 from .schema import _SCHEMA
+from .sites import SitesMixin
 
-SCHEMA_VERSION = 29
+SCHEMA_VERSION = 30
 
 
 class SchemaMismatch(Exception):
@@ -39,7 +40,7 @@ class DuplicateMeasurement(Exception):
     """A measurement from an instrument is already in the database."""
 
 
-class Database(ChoiceListsMixin, KindsMixin, MasterDataMixin, DeviceTextsMixin):
+class Database(ChoiceListsMixin, KindsMixin, MasterDataMixin, DeviceTextsMixin, SitesMixin):
     def __init__(self, path: Path | str):
         self.path = path
         self.connection = sqlite3.connect(str(path))

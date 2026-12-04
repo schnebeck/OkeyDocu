@@ -20,7 +20,7 @@ from ..l10n import tr
 from .campaign_items import SEPARATOR
 from .campaign_views import ELSEWHERE, ENDED, PAUSED
 from .dashboard_card import MAKE_REPORT, MENU, OPEN_REPORT, RESUME
-from .campaign_lines import areas_line, instruments_line
+from .campaign_lines import areas_line, instruments_line, site_line
 from .report_signing import open_report
 
 
@@ -57,6 +57,7 @@ class CampaignDisplay:
                  (tr("Installation"), escape(asset["name"])),
                  (tr("Job") if campaign["job_number"] else tr("Contact person"), escape(job)),
                  (tr("Inspector"), tester), (tr("Inspection areas"), areas_line(self.app, campaign)),
+                 (tr("Measuring site"), site_line(self.app, campaign)),
                  (tr("Instruments"), instruments_line(self.app, campaign)),
                  (tr("Test plan"), escape(plan)))
         self.header.show_details([line for line in lines if line[1]])

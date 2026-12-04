@@ -10,9 +10,11 @@ from __future__ import annotations
 
 from html import escape
 
+from ..campaign.areas import NOISE_EMISSION
 from ..l10n import tr
 from .campaign_items import SEPARATOR
 from .instrument_booking import booked_label
+from .site_overlays import area_text
 
 
 def _with_link(campaign, text: str, link: str) -> str:
@@ -34,3 +36,21 @@ def areas_line(app, campaign) -> str:
     names = [tr("{area} (omitted)", area=area.title) if area.omitted else area.title
              for area in app.service.areas(campaign["id"])]
     return _with_link(campaign, escape(SEPARATOR.join(names)), "areas")
+
+
+def site_line(app, campaign) -> str:
+    """Where noise is measured, with its absorption area; empty while the campaign measures
+    no noise."""
+    if not app.service.performs(campaign["id"], NOISE_EMISSION):
+        return ""
+    site = app.service.campaign_site(campaign["id"])
+    if site is None:
+        text = escape(tr("none chosen"))
+    else:
+        check = site["check"]
+        text = escape(site["name"]) + " \u00b7 " + escape(
+            area_text(check["absorption_m2"]) if check else tr("not qualified"))
+    result = f' \u00b7 <a href="noise_result">{escape(tr("Result \u2026"))}</a>'
+    if campaign["status"] != "open":
+        return text + result
+    return f'{text} \u00b7 <a href="site">{escape(tr("Choose \u2026"))}</a>' + result

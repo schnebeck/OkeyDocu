@@ -19,6 +19,7 @@ import json
 from ..devices import driver_info
 from ..l10n import tr, value_text
 from ..model import OPERATING_STATE
+from .workplace_eval import workplace_results
 
 CHECK = "spl_check"  # the measuring function of a calibration check
 LEVEL = "l_cal"  # the level read with the calibrator on the microphone
@@ -50,6 +51,30 @@ def operating_states(service, campaign_id: int) -> list[str]:
 
 
 def noise_blockers(service, campaign_id: int) -> list[str]:
+    site = service.campaign_site(campaign_id)
+    found = [] if site and site["check"] else [
+        tr("Noise emission: measuring site missing") if not site
+        else tr("Noise emission: measuring site not qualified")]
+    return found + _workplace_blockers(service, campaign_id) + \
+        _check_blockers(service, campaign_id)
+
+
+def _workplace_blockers(service, campaign_id: int) -> list[str]:
+    results = workplace_results(service, campaign_id)
+    if not results:
+        return [tr("Noise emission: no level measured at a workplace")]
+    found = []
+    for result in results:
+        name = service.db.asset(result.place)["name"]
+        if not result.background:
+            found.append(tr("Noise emission: background noise missing at {place}", place=name))
+        if result.distances is None:
+            found.append(tr("Noise emission: distances to the main source missing at {place}",
+                            place=name))
+    return list(dict.fromkeys(found))
+
+
+def _check_blockers(service, campaign_id: int) -> list[str]:
     levels = check_levels(service, campaign_id)
     if len(levels) < 2:
         return [tr("Noise emission: calibration check after the series missing")

@@ -16,6 +16,8 @@ from .campaign_edit import PLAN, TESTER, CampaignEditOverlay
 from .campaign_views import AssignPlanOverlay, TesterOverlay
 from .area_booking import AreaBookingOverlay
 from .instrument_booking import InstrumentBookingOverlay
+from .noise_result import NoiseResultOverlay
+from .site_overlays import SiteChoiceOverlay
 from .setting_warning import campaign_note
 
 
@@ -87,6 +89,22 @@ class CampaignTasks:
         if overlay.changed:
             self.show_campaign(campaign["id"])
             self.changed.emit()
+
+    def choose_site(self) -> None:
+        campaign = self._campaign()
+        if campaign is None or campaign["status"] != "open":
+            return
+        now = self.app.service.campaign_site(campaign["id"])
+        card = SiteChoiceOverlay(self.app.db, now["id"] if now else None, self)
+        if card.exec() and card.site_id is not None:
+            self.app.service.choose_site(campaign["id"], card.site_id)
+            self.show_campaign(campaign["id"])
+            self.changed.emit()
+
+    def show_noise_result(self) -> None:
+        campaign = self._campaign()
+        if campaign is not None:
+            NoiseResultOverlay(self.app, campaign["id"], self).exec()
 
     def assign_plan(self) -> None:
         campaign = self._campaign()

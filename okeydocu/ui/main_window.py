@@ -27,6 +27,7 @@ from .master_data import MasterDataPage
 from .measurement_overlays import ImportOverlay
 from .choice_lists_page import ChoiceListsPage
 from .kinds_page import KindsPage
+from .sites_page import SitesPage
 from .measurement_search import MeasurementsPage
 from .page_window import PageWindow
 from .photo_shared import shared_thumbs
@@ -56,6 +57,7 @@ class MainWindow(MainMenus, QMainWindow):
         self.plan_editor = PlanEditorPage(app)
         self.kinds = KindsPage(app)
         self.choice_lists = ChoiceListsPage(app)
+        self.sites = SitesPage(app)
         self.setCentralWidget(self.campaign)
         # Windows of their own, so they can stand beside a running campaign. No parent:
         # the window manager would otherwise keep them on top of the main window.
@@ -67,6 +69,7 @@ class MainWindow(MainMenus, QMainWindow):
             self.plan_editor: self._page_window(self.plan_editor, tr("Test plans"), 1200, 720),
             self.kinds: self._page_window(self.kinds, tr("Structure kinds"), 900, 640),
             self.choice_lists: self._page_window(self.choice_lists, tr("Choice lists"), 1100, 720),
+            self.sites: self._page_window(self.sites, tr("Measuring sites"), 900, 560),
         }
         self._build_menus()
         self._build_status_bar()
