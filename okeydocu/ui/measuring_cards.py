@@ -24,7 +24,7 @@ from ..vocabulary.basis import basis_of, bases
 
 STANDARDS, PURPOSE, LIMIT = N_("Standards"), N_("Purpose"), N_("Limit")
 PAIRS, BEFOREHAND, CAUTION = N_("Pairs"), N_("Beforehand"), N_("Caution")
-NEXT = N_("Next")
+NEXT, PROCEDURE = N_("Next"), N_("Procedure")
 EVERY_PAIR = N_("every pair, measured by AUTO")
 
 
@@ -88,7 +88,11 @@ def card(function: str) -> Card:
     for info, guide in guides:
         rows.append((tr(info.label), tr("Rotary switch {position}",
                                         position=tr(guide.selector_label))
-                     if guide.selector_label else tr(guide.title)))
+                     if guide.selector_label else
+                     tr(guide.selector_note) if guide.selector_note else tr(guide.title)))
+        if any(station.title for station in guide.flow):
+            rows.append((tr(PROCEDURE), " \u2192 ".join(tr(station.heading())
+                                                         for station in guide.flow)))
     cautions = _unique(tr(guide.caution) for _info, guide in guides)
     rows += [
         (tr(BEFOREHAND), " \u00b7 ".join(_unique(tr(heading) for _info, guide in guides

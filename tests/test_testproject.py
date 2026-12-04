@@ -66,6 +66,20 @@ def test_the_project_is_laid_out_once_and_measures_with_the_simulated_instrument
     assert [found.key for found in find_instruments() if found.key == KEY] == [KEY]
 
 
+def test_the_noise_project_lays_out_a_campaign_with_meter_calibrator_site_and_readings(app):
+    with speaking("de"):
+        testprojects.prepare(app, "pce")
+        testprojects.prepare(app, "pce")
+        campaign, = app.service.campaigns()
+        blockers = app.service.blockers(campaign["id"])
+    assert campaign["driver"] == "pce-428"
+    assert [booked.driver for booked in app.service.instruments(campaign["id"])] == \
+        ["pce-428", "pce-sc43"]
+    assert app.service.campaign_site(campaign["id"])["check"] is not None
+    assert len(app.service.measurements(campaign["id"])) == 7
+    assert len(blockers) == 1  # the calibration check after the series is left to be taken
+
+
 def test_the_simulated_instrument_has_the_dial_and_the_functions_of_the_real_one():
     meter = SimulatedPrime(seed=1)
     with pytest.raises(Exception):

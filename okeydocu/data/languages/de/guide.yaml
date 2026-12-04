@@ -280,9 +280,9 @@ texts:
   "Circuit: the pair of conductors the probes are on, without N two line conductors, and the rated current and characteristic of the fuse in front; cross-section, cable and cores are for the record.": "Stromkreis: das Leiterpaar, an dem die Prüfspitzen liegen, ohne N zwei Außenleiter, dazu Nennstrom und Charakteristik der vorgeschalteten Sicherung; Querschnitt, Kabeltyp und Adern dienen nur dem Protokoll."
   "Limits: the voltage drop allowed in percent.": "Grenzwerte: der zulässige Spannungsfall in Prozent."
   "OFFSET: only to leave out the drop up to the handover point. Switch it on, place the probes at the meter, press IΔN and confirm the prompt with IΔN again.": "OFFSET: nur, um den Spannungsfall bis zum Übergabepunkt abzuziehen. Einschalten, die Prüfspitzen am Zähler aufsetzen, IΔN drücken und die Rückfrage erneut mit IΔN bestätigen."
-  Measuring cards: Messkarten
-  Measuring cards …: Messkarten …
-  measuring-cards: messkarten
+  Measuring cards: Messmethodik
+  Measuring cards …: Messmethodik …
+  measuring-cards: messmethodik
   PDF …: PDF …
   Standards: Normen
   Pairs: Leiterpaare
@@ -291,5 +291,5 @@ texts:
   every pair, measured by AUTO: jedes Paar, gemessen mit AUTO
   "Rotary switch {position}": "Drehschalter {position}"
   Help here: Hilfe zu dieser Ansicht
-  Measuring card: Messkarte
+  Measuring card: Messmethodik
   "Manual: {name}": "Handbuch: {name}"

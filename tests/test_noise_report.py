@@ -143,7 +143,7 @@ def test_a_workplace_above_80_db_asks_for_the_sound_power(app, noisy):
 
 def test_the_declaration_rounds_to_whole_decibels_and_says_only_what_applies(app, noisy):
     rows = declared_rows(app.service, noisy)
-    assert rows[0][:3] == ["LpA", "Front", "Full load"] and rows[0][5] == "≤ 70 dB(A)"
+    assert rows[0][:3] == ["LpA", "Front", "Full load"] and rows[0][5] == "\u2264 70 dB(A)"
     sentences = manual_sentences(app.service, noisy)
     assert tr("The A-weighted emission sound pressure level at the workplace does not exceed"
               " 70 dB(A).") in sentences

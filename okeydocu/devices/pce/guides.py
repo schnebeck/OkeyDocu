@@ -40,13 +40,17 @@ TAKE_OFF = Action(("windscreen",), N_(
     "Then pull the calibrator off slowly, switch it off and put the windscreen back on: it"
     " stays on for every measurement."))
 
+QUIET = (N_("A quiet place"), N_("Check where it is quiet: a noise near the"
+                                    " calibrator falsifies the reading."))
+SETTLED = (N_("Settled to the place"), N_("Leave the meter at least 5 minutes where it"
+                                          " measures, so it takes on its temperature."))
+CHECKED = (N_("Checked with the calibrator"), N_("The calibration check before the series is"
+                                                 " taken; the one after it follows the last"
+                                                 " reading."))
 CHECK = Guide(
     "spl_check", N_("Calibration check"), None, "sound_calibrator",
     N_("Sound calibrator, 94 dB at 1 kHz"), (), live=None,
-    preparation=((N_("A quiet place"), N_("Check where it is quiet: a noise near the"
-                                          " calibrator falsifies the reading.")),
-                 (N_("Settled to the place"), N_("Leave the meter at least 5 minutes where it"
-                                                 " measures, so it takes on its temperature."))),
+    preparation=(QUIET, SETTLED),
     selector_note=N_("Before and after each series: the two readings may differ by 0.5 dB at"
                      " most (EN ISO 11202, 4.2)."),
     steps=(SETTLE, ADJUST, TAKE_OFF),
@@ -87,6 +91,7 @@ BACKGROUND = Guide(
     (), live=None, drawing_features=("posture",),
     selector_note=N_("At least 6 dB below the level with the machine running for class 2, 3 dB"
                      " for class 3 (EN ISO 11202, 6.4)."),
+    preparation=(SETTLED, CHECKED),
     steps=(RUN, THREE),
     flow=(Station(PLACE, attached=("windscreen",)),
           Station(CONFIGURE, N_("Profiles"), (PROFILES,), attached=("windscreen",)),
@@ -102,6 +107,7 @@ WORKPLACE = Guide(
     N_("Workplace at the machine"), (), live=None, drawing_features=("posture",),
     selector_note=N_("Each repetition: machine off and on again, microphone set anew, the same"
                      " time (EN ISO 11202, 11.2.2)."),
+    preparation=(SETTLED, CHECKED),
     steps=(RUN, THREE),
     flow=(Station(PLACE, attached=("windscreen",)),
           Station(CONFIGURE, N_("Profiles"), (PROFILES,), attached=("windscreen",)),
@@ -128,6 +134,7 @@ POWER_BACKGROUND = Guide(
     drawing_features=SURFACE_FEATURES, positions=True,
     selector_note=N_("At least 3 dB below the level with the machine running, better 10 dB"
                      " (EN ISO 3746, 4.2)."),
+    preparation=(SETTLED, CHECKED),
     steps=(RUN, THREE),
     flow=(Station(PLACE, attached=("windscreen",)),
           Station(PREPARE, N_("Machine off"), (MACHINE_OFF, AT_POSITION, STEP_ASIDE),
@@ -142,6 +149,7 @@ POWER = Guide(
     drawing_features=SURFACE_FEATURES, positions=True, asks_state=True,
     selector_note=N_("Sound power LWA from the level on the surface, EN ISO 3746: needed in the"
                      " declaration where LpA at a workplace exceeds 80 dB(A)."),
+    preparation=(SETTLED, CHECKED),
     steps=(RUN, THREE),
     flow=(Station(PLACE, attached=("windscreen",)),
           Station(PREPARE, N_("Machine on"), (MACHINE_ON, AT_POSITION, STEP_ASIDE),

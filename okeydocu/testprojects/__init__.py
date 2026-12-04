@@ -12,7 +12,10 @@ never touches the real records. The project is laid out on the first start and k
 on; `--fresh` begins it anew.
 
     prime   a machine and its parts, two campaigns under way, and a PROFITEST PRIME without
-            hardware: panel, dial, guides and setting lists, with random readings"""
+            hardware: panel, dial, guides and setting lists, with random readings
+    pce     the press given a reference box and a workplace, a measuring site, and a campaign
+            of noise emission under way with the sound level meter PCE-428 and its
+            calibrator, both read by eye"""
 
 from __future__ import annotations
 
@@ -22,7 +25,7 @@ from pathlib import Path
 
 from ..paths import data_dir
 
-PROJECTS = ("prime",)
+PROJECTS = ("prime", "pce")
 
 
 def folder(name: str) -> Path:
@@ -45,6 +48,6 @@ def enter(name: str, fresh: bool = False) -> Path:
 def prepare(context, name: str) -> None:
     """Brings what the project needs beside its data, and lays the data out where there are
     none yet."""
-    from . import prime
+    from . import pce, prime
 
-    {"prime": prime.prepare}[name](context)
+    {"prime": prime.prepare, "pce": pce.prepare}[name](context)

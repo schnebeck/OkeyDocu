@@ -233,3 +233,54 @@ functions:
     further: >-
       With a symmetric three-phase load Z L-N overstates the drop; where the lines are short
       and thick the difference lies within the measuring error, and calculating is better.
+  spl_check:
+    standards: ["EN ISO 11202: 4.2", "EN ISO 3746: 5.2", "IEC 60942", "IEC 61672-1"]
+    why: >-
+      The sound level meter is checked with a calibrator of class 1 on its microphone before
+      and after every series of measurements. If the two readings differ by more than 0.5
+      dB, every reading of the series between them is void, as the meter drifted while
+      measuring.
+    further: >-
+      Take the check again after the last reading of the series, without adjusting the
+      meter; a new series starts with a new check.
+  spl_background:
+    standards: ["EN ISO 11202: 6.4", "EN ISO 11200: 6"]
+    why: >-
+      Every other sound at the workplace adds to the machine's: the background is taken with
+      the machine off and everything else running as it does while measuring. A difference
+      of at least 6 dB allows grade 2, of 3 dB grade 3; below that the result is only an
+      upper bound.
+    further: >-
+      Take the background at each workplace, best before and after the readings with the
+      machine running, at the same microphone position and for the same time.
+  spl_workplace:
+    standards: ["EN ISO 11202: 8, 10, 11, A", "EN ISO 4871: 5", "(EU) 2023/1230: III 1.7.4.2"]
+    why: >-
+      The emission sound pressure level at the workplace is what the operator of the machine
+      hears from it, measured without the operator, corrected for the background noise (K1)
+      and for the reflections of the room (K3). The instructions for use declare it where it
+      exceeds 70 dB(A), else that it does not, and the peak where it exceeds 130 dB(C).
+    further: >-
+      Repeat each operating state at least three times, the machine off and on again and the
+      microphone set anew each time; take every workplace and every operating state that is
+      to be declared.
+  spl_power_background:
+    standards: ["EN ISO 3746: 4.2, 8.3"]
+    why: >-
+      The background on the measurement surface is taken with the machine off at the same
+      positions. Above 10 dB of difference it needs no correction, between 3 and 10 dB K1
+      corrects it; below 3 dB the sound power is only an upper bound.
+    further: >-
+      Take the background at every position the read form offers, before or after the
+      readings with the machine running.
+  spl_power:
+    standards: ["EN ISO 3746: 7.2.4, 8, A, C", "EN ISO 3744: A.3", "(EU) 2023/1230: III 1.7.4.2"]
+    why: >-
+      The sound power is what the machine sends out in all, independent of the room and of
+      the distance: the level on a box at the distance d round it, corrected for the
+      background (K1) and the room (K2), plus the area of the box. The instructions for use
+      declare it where LpA at a workplace exceeds 80 dB(A). The room must keep K2 within 7
+      dB.
+    further: >-
+      Measure every position the read form offers; if the levels spread over more decibels
+      than twice the number of positions, more positions are needed.

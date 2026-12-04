@@ -51,3 +51,5 @@ texts:
   "Set the microphone at the position the read form offers, as the drawing numbers them: on the side faces at the height of the mark, on the top above the machine, pointing at the machine. Stand aside of it.": "Setzen Sie das Mikrofon an die Position, die das Ablesefeld anbietet, nummeriert wie im Bild: an den Seiten in der Höhe der Marke, oben über der Maschine, auf die Maschine gerichtet. Treten Sie zur Seite."
   "At least 3 dB below the level with the machine running, better 10 dB (EN ISO 3746, 4.2).": "Mindestens 3 dB unter dem Pegel bei laufender Maschine, besser 10 dB (EN ISO 3746, 4.2)."
   "Sound power LWA from the level on the surface, EN ISO 3746: needed in the declaration where LpA at a workplace exceeds 80 dB(A).": "Schallleistung LWA aus dem Pegel auf der Messfläche, EN ISO 3746: anzugeben, wo LpA an einem Arbeitsplatz 80 dB(A) übersteigt."
+  Checked with the calibrator: Mit dem Kalibrator geprüft
+  "The calibration check before the series is taken; the one after it follows the last reading.": "Die Kalibrierprüfung vor der Messreihe ist gemacht; die danach folgt nach der letzten Messung."
