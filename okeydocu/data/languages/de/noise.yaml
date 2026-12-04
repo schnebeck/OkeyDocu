@@ -78,3 +78,15 @@ texts:
   "Noise emission: positions missing at {place}": "Geräuschemission: Positionen fehlen bei {place}"
   "Next: position {pair}. Move the microphone, measure, read off.": "Weiter: Position {pair}. Mikrofon umsetzen, messen, ablesen."
   All positions measured.: Alle Positionen gemessen.
+  Declared noise emission values: Angegebene Geräuschemissionswerte
+  Text for the instructions for use: Text für die Betriebsanleitung
+  Quantity: Größe
+  Declared: Angabe
+  "The A-weighted emission sound pressure level at the workplace is LpA = {level} dB(A), uncertainty K = {spread} dB.": "Der A-bewertete Emissions-Schalldruckpegel am Arbeitsplatz beträgt LpA = {level} dB(A), Unsicherheit K = {spread} dB."
+  "The A-weighted emission sound pressure level at the workplace does not exceed 70 dB(A).": "Der A-bewertete Emissions-Schalldruckpegel am Arbeitsplatz überschreitet 70 dB(A) nicht."
+  "The peak C-weighted instantaneous sound pressure is LpCpeak = {level} dB(C).": "Der Höchstwert des momentanen C-bewerteten Schalldrucks beträgt LpCpeak = {level} dB(C)."
+  "The peak C-weighted instantaneous sound pressure does not exceed 63 Pa (130 dB(C)).": "Der Höchstwert des momentanen C-bewerteten Schalldrucks überschreitet 63 Pa (130 dB(C)) nicht."
+  "The A-weighted sound power level is LWA = {level} dB(A), uncertainty K = {spread} dB.": "Der A-bewertete Schallleistungspegel beträgt LWA = {level} dB(A), Unsicherheit K = {spread} dB."
+  "The sound power level need not be declared: LpA at the workplace does not exceed 80 dB(A).": "Die Angabe des Schallleistungspegels entfällt: LpA am Arbeitsplatz überschreitet 80 dB(A) nicht."
+  "Operating conditions during the measurement: {states}.": "Betriebsbedingungen während der Messung: {states}."
+  "Declared dual-number noise emission values in accordance with ISO 4871, measured to {norms}.": "Angegebene Zweizahl-Geräuschemissionswerte nach ISO 4871, gemessen nach {norms}."

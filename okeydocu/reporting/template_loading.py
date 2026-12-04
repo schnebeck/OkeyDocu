@@ -22,7 +22,8 @@ class TemplateError(Exception):
 
 STANDARD = "standard.yaml"  # the default template of a fresh installation
 SHIPPED = {STANDARD: N_("Standard report"), "compact.yaml": N_("Standard report, compact"),
-           "by_function.yaml": N_("Report by measured quantity")}
+           "by_function.yaml": N_("Report by measured quantity"),
+           "noise_declaration.yaml": N_("Noise emission declaration")}
 
 
 def shipped_template_text(file: str) -> str:
@@ -48,7 +49,7 @@ REPEATS = ("steps", "devices")  # blocks that repeat the blocks inside them
 _KNOWN_BLOCKS = {
     "heading", "text", "notice", "fields", "steps", "devices", "measurements", "photos",
     "signature", "logo",
-    "attachments", "letterhead", "structure", "summary", "noise",
+    "attachments", "letterhead", "structure", "summary", "noise", "declaration",
 }
 
 

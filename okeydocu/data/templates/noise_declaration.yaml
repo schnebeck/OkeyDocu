@@ -1,0 +1,37 @@
+# OkeyDocu - template of the noise emission declaration of a machine.
+#
+# One page for the technical documentation: the machine, the declared dual-number values after
+# EN ISO 4871 with their operating conditions and standards, and the sentences the
+# instructions for use carry, as the Machinery Regulation asks them (annex III, 1.7.4.2).
+# Texts are English and appear in the language of the report.
+name: Noise emission declaration
+blocks:
+  - type: letterhead
+    title: "Noise emission declaration"
+    lines:
+      - "{{ asset.kind_text }}: {{ asset.name }}"
+      - "Tested on {{ campaign.date }}"
+    client:
+      - "{{ customer.name }}"
+    contractor:
+      - "{{ company.name }}"
+      - "Job number: {{ campaign.job_number }}"
+      - "Inspector: {{ campaign.tester }}"
+    qr: true
+    logo: true
+  - type: fields
+    rows:
+      - ["{{ asset.kind_text }}", "{{ asset.name }}"]
+      - [Identifier, "{{ asset.identifier }}"]
+      - [Manufacturer, "{{ asset.manufacturer }}"]
+      - [Type, "{{ asset.type }}"]
+      - [Serial number, "{{ asset.serial_no }}"]
+  - type: declaration
+  - type: text
+    when: campaign.seal
+    text: "Record seal: {{ campaign.seal }}"
+  - type: signature
+    result: ""
+    labels: ["Place, date", "Signature of inspector"]
+    fills: ["{% if company.city %}{{ company.city }}, {% endif %}{{ report.date }}",
+            "{{ campaign.tester }}"]

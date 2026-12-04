@@ -468,6 +468,14 @@ the surface each position stands for; K1 vanishes above 10 dB, K2 comes from the
 must not exceed 7 dB; LWA = Lp - K1 - K2 + 10 lg S. Where a workplace exceeds 80 dB(A), closing
 waits for LWA, as the Machinery Regulation asks it declared.
 
+The noise emission declaration is a shipped report template of its own
+(`data/templates/noise_declaration.yaml`), chosen for a campaign like any other: the machine, the
+block `declaration` (`campaign/noise_declaration.py`) with the declared dual-number values after
+EN ISO 4871, L and K each rounded half up to whole decibels, K the expanded uncertainty of the
+measurement, and the sentences for the instructions for use, only those that apply: LpA or that
+it does not exceed 70 dB(A), LpCpeak or that it does not exceed 130 dB(C), LWA or that it need
+not be declared, the operating conditions and the standards measured to.
+
 ### PROFITEST PRIME
 
 USB CDC at 115200 8N1 or Bluetooth over an RFCOMM socket (channel 1). The inspector only chooses the

@@ -246,7 +246,8 @@ def test_save_as_creates_a_second_template_and_delete_removes_it(page, monkeypat
     monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.StandardButton.Yes)
     page.save_as("Kurzprotokoll")
     assert page.choice.currentText() == "Kurzprotokoll"
-    shipped = ["Protokoll nach Messgröße", "Standardprotokoll", "Standardprotokoll, kompakt"]
+    shipped = ["Geräuschemissionsangabe", "Protokoll nach Messgröße", "Standardprotokoll",
+               "Standardprotokoll, kompakt"]
     assert len(page.app.db.templates()) == len(shipped) + 1
     page._delete()
     assert [t["name"] for t in page.app.db.templates()] == shipped

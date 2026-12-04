@@ -9,16 +9,16 @@
 """Card and report say the same: the site with its absorption area, the calibration checks, a
 row per workplace and operating state, and what the Machinery Regulation asks to be declared
 (annex III, 1.7.4.2): the level at the workplace where it exceeds 70 dB(A), else that it does
-not; the peak where it exceeds 130 dB(C). Declared levels are rounded up to whole decibels
+not; the peak where it exceeds 130 dB(C). Declared levels are rounded to whole decibels
 (EN ISO 4871, 5)."""
 
 from __future__ import annotations
 
-import math
 from datetime import datetime
 
 from ..l10n import N_, tr, value_text
 from .noise_checks import CHECK, LEVEL as CHECK_LEVEL
+from .noise_declaration import whole
 from .power_eval import power_results
 from .workplace_eval import workplace_results
 
@@ -59,7 +59,7 @@ def declarations(service, campaign_id: int) -> list[str]:
         where = f"{place}, {found.state}" if found.state else place
         if found.result is not None:
             lines.append(tr("{where}: LpA = {level} dB(A)", where=where,
-                            level=math.ceil(found.result))
+                            level=whole(found.result))
                          if found.result > DECLARE_LEVEL else
                          tr("{where}: LpA does not exceed 70 dB(A)", where=where))
         if found.peak is not None and found.peak > DECLARE_PEAK:
@@ -131,7 +131,7 @@ def power_lines(service, campaign_id: int) -> list[str]:
         where = f"{name}, {found.state}" if found.state else name
         if found.valid and found.power is not None:
             lines.append(tr("{where}: LWA = {level} dB(A)", where=where,
-                            level=math.ceil(found.power)))
+                            level=whole(found.power)))
         if found.k2 is not None and found.k2 > 7:
             lines.append(tr("{where}: K2A = {k2} dB above 7 dB, not allowed by EN ISO 3746",
                             where=where, k2=decibels(found.k2)))

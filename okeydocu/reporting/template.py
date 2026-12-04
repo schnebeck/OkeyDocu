@@ -41,7 +41,7 @@ from .template_loading import (  # noqa: F401
     parse_template,
     shipped_template_text,
 )
-from .noise_nodes import noise_nodes
+from .noise_nodes import declaration_nodes, noise_nodes
 from .nodes import (  # noqa: F401
     Fields,
     Heading,
@@ -133,6 +133,8 @@ def _resolve_blocks(blocks: list[dict], values: dict, nodes: list[Node]) -> None
             nodes.extend(structure_nodes(block, values))
         elif kind == "noise":
             nodes.extend(noise_nodes(values))
+        elif kind == "declaration":
+            nodes.extend(declaration_nodes(values))
         elif kind == "summary":
             nodes.append(SummaryPlace(block))
         elif kind == "photos":

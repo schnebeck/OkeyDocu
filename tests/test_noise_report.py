@@ -15,7 +15,9 @@ from PySide6.QtGui import QImage, QPainter
 
 from okeydocu.campaign.acoustics import Room, reference_absorption
 from okeydocu.campaign.areas import ELECTRICAL, NOISE_EMISSION
+from okeydocu.campaign.noise_declaration import declared_rows, manual_sentences, whole
 from okeydocu.campaign.noise_summary import power_lines
+from okeydocu.reporting.template import parse_template, shipped_template_text
 from okeydocu.campaign.power_eval import power_results
 from okeydocu.campaign.power_surface import CORNER, WALL, Surface
 from okeydocu.devices import LiveReading
@@ -23,7 +25,7 @@ from okeydocu.l10n import tr
 from okeydocu.model import MeterMeasurement, Parameter, Quantity, ResultValue, Verdict
 from okeydocu.reporting.context import build_context
 from okeydocu.reporting.nodes import Table
-from okeydocu.reporting.noise_nodes import noise_nodes
+from okeydocu.reporting.noise_nodes import declaration_nodes, noise_nodes
 from okeydocu.ui.site_overlays import REFERENCE, SiteCheckOverlay
 from okeydocu.ui.test_object_workplace import workplace
 
@@ -137,6 +139,24 @@ def test_a_workplace_above_80_db_asks_for_the_sound_power(app, noisy):
     app.service.receive(noisy, LiveReading(loud, datetime(2026, 3, 2, 10, 30)), asset_id=place)
     assert tr("Noise emission: LpA above 80 dB(A), the sound power LWA is missing") in \
         app.service.blockers(noisy)
+
+
+def test_the_declaration_rounds_to_whole_decibels_and_says_only_what_applies(app, noisy):
+    rows = declared_rows(app.service, noisy)
+    assert rows[0][:3] == ["LpA", "Front", "Full load"] and rows[0][5] == "≤ 70 dB(A)"
+    sentences = manual_sentences(app.service, noisy)
+    assert tr("The A-weighted emission sound pressure level at the workplace does not exceed"
+              " 70 dB(A).") in sentences
+    assert tr("The sound power level need not be declared: LpA at the workplace does not"
+              " exceed 80 dB(A).") in sentences
+    assert whole(54.5) == 55 and whole(54.49) == 54
+    nodes = declaration_nodes(build_context(app.service, noisy))
+    assert any(isinstance(node, Table) for node in nodes)
+
+
+def test_the_declaration_template_is_shipped_and_valid():
+    template = parse_template(shipped_template_text("noise_declaration.yaml"))
+    assert any(block["type"] == "declaration" for block in template["blocks"])
 
 
 def test_a_seated_workplace_is_drawn_with_its_seat(qapp):

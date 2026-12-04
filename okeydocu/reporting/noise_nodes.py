@@ -16,6 +16,7 @@ from __future__ import annotations
 from html import escape
 
 from ..campaign.areas import ELECTRICAL, NOISE_EMISSION
+from ..campaign.noise_declaration import declared_rows, manual_sentences
 from ..campaign.noise_summary import check_rows, declarations, headers, power_headers, \
     power_lines, power_rows, result_rows, site_rows
 from ..l10n import tr
@@ -29,6 +30,8 @@ def noise_values(service, campaign_id: int) -> dict | None:
             "checks": check_rows(service, campaign_id),
             "headers": headers(), "rows": result_rows(service, campaign_id),
             "power_headers": power_headers(), "power": power_rows(service, campaign_id),
+            "declared": declared_rows(service, campaign_id),
+            "sentences": manual_sentences(service, campaign_id),
             "notes": declarations(service, campaign_id) + power_lines(service, campaign_id)
             + service.area_departures(campaign_id)}
 
@@ -62,4 +65,19 @@ def noise_nodes(values: dict) -> list[Node]:
         nodes += [Heading(Markup(escape(tr("Sound power, EN ISO 3746"))), 3),
                   Table(noise["power_headers"], noise["power"], stretch=1)]
     nodes += [Paragraph(line) for line in noise["notes"]]
+    return nodes
+
+
+def declaration_nodes(values: dict) -> list[Node]:
+    """The block `declaration`: the declared values after EN ISO 4871 and the sentences for
+    the instructions for use, for the noise emission declaration of a machine."""
+    noise = values.get("noise")
+    if not noise:
+        return []
+    nodes: list[Node] = [Heading(Markup(escape(tr("Declared noise emission values"))), 2)]
+    if noise["declared"]:
+        nodes.append(Table([tr("Quantity"), tr("Where"), tr("Operating state"), "L", "K",
+                            tr("Declared")], noise["declared"], stretch=2))
+    nodes += [Heading(Markup(escape(tr("Text for the instructions for use"))), 2)]
+    nodes += [Paragraph(sentence) for sentence in noise["sentences"]]
     return nodes
