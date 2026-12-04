@@ -20,6 +20,7 @@ from .test_object_dc import dc_supply
 from .test_object_current import supply_cores, touchable_part
 from .test_object_monitor import imd, rcm
 from .test_object_sound import sound_calibrator
+from .test_object_surface import power_surface
 from .test_object_workplace import workplace
 from .test_object_parts import (
     BODY,
@@ -101,4 +102,5 @@ DRAWINGS = {"rcd": rcd, "main_switch": main_switch, "cee_plug": cee_plug, "imd":
             "rcm": rcm, "touchable_part": touchable_part, "supply_cores": supply_cores,
             "schuko_plug": schuko_plug, "main_switch_on": main_switch_on, "supply_pe": supply_pe,
             "climate_sensor": climate_sensor, "dc_supply": dc_supply,
-            "sound_calibrator": sound_calibrator, "workplace": workplace}
+            "sound_calibrator": sound_calibrator, "workplace": workplace,
+            "power_surface": power_surface}

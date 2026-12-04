@@ -19,6 +19,7 @@ from datetime import datetime
 
 from ..l10n import N_, tr, value_text
 from .noise_checks import CHECK, LEVEL as CHECK_LEVEL
+from .power_eval import power_results
 from .workplace_eval import workplace_results
 
 DECLARE_LEVEL, DECLARE_PEAK = 70.0, 130.0
@@ -101,3 +102,47 @@ def check_rows(service, campaign_id: int) -> list[list[str]]:
         moment = datetime.fromisoformat(row["local_time"]).strftime("%d.%m.%Y %H:%M")
         rows.append([moment, row["device_serial"] or "", decibels(level) + " dB"])
     return rows
+
+
+POWER_HEADERS = (N_("Machine"), WORDS[1], "n", "L'p", "\u0394L", "K1", "K2", "S", "LWA", "U")
+
+
+def power_headers() -> list[str]:
+    return [tr(name) if name in (N_("Machine"), WORDS[1]) else name for name in POWER_HEADERS]
+
+
+def power_rows(service, campaign_id: int) -> list[list[str]]:
+    rows = []
+    for found in power_results(service, campaign_id):
+        rows.append([service.db.asset(found.machine)["name"], found.state,
+                     f"{len(found.levels)}/{len(found.shares)}", decibels(found.level),
+                     decibels(found.difference), decibels(found.k1), decibels(found.k2),
+                     value_text(f"{found.surface.area:.1f}") + " m\u00b2",
+                     decibels(found.power) if found.valid else "\u2013",
+                     decibels(found.uncertainty)])
+    return rows
+
+
+def power_lines(service, campaign_id: int) -> list[str]:
+    """The sound power to be declared, and why a result is not one."""
+    lines = []
+    for found in power_results(service, campaign_id):
+        name = service.db.asset(found.machine)["name"]
+        where = f"{name}, {found.state}" if found.state else name
+        if found.valid and found.power is not None:
+            lines.append(tr("{where}: LWA = {level} dB(A)", where=where,
+                            level=math.ceil(found.power)))
+        if found.k2 is not None and found.k2 > 7:
+            lines.append(tr("{where}: K2A = {k2} dB above 7 dB, not allowed by EN ISO 3746",
+                            where=where, k2=decibels(found.k2)))
+        if found.missing:
+            lines.append(tr("{where}: positions missing: {numbers}", where=where,
+                            numbers=", ".join(map(str, found.missing))))
+        if found.spread_too_wide:
+            lines.append(tr("{where}: the levels spread too wide, more positions needed"
+                            " (EN ISO 3746, 8.2.2)", where=where))
+        if found.difference is not None and found.difference < 3:
+            lines.append(tr("{where}: background noise too close, the result is an upper"
+                            " bound", where=where))
+    return lines
+

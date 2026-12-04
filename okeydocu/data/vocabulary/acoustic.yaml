@@ -27,5 +27,11 @@ functions:
   spl_workplace: {symbol: L'pA, name: Sound pressure level at the workplace,
                   conditions: [t_meas]}
 
+  spl_power: {symbol: L'p, name: Sound pressure level on the measurement surface,
+              conditions: [t_meas]}
+  spl_power_background: {symbol: L''p, name: Background noise on the measurement surface,
+                         conditions: [t_meas]}
+
 settings:
   operating_state: {name: Operating state}
+  position: {name: Microphone position}

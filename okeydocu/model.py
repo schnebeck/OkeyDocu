@@ -83,6 +83,7 @@ class Parameter:
 
 CONDUCTOR = "conductor"
 OPERATING_STATE = "operating_state"  # the machine's state a noise reading was taken in
+POSITION = "position"  # the numbered microphone position on a measurement surface
 
 
 def is_conductor(parameter: "Parameter") -> bool:

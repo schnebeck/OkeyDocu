@@ -115,7 +115,44 @@ WORKPLACE = Guide(
              Readout("t_meas", "T", ("s",), 1, 86400)),
     asks_state=True)
 
-GUIDES = {guide.function: guide for guide in (CHECK, BACKGROUND, WORKPLACE)}
+# Sound power on the measurement surface round the machine (EN ISO 3746): the same readings,
+# position by position, the microphone on its tripod at each numbered position.
+SURFACE_FEATURES = ("box_l1", "box_l2", "box_l3", "noise_distance", "placement")
+AT_POSITION = Action(("microphone",), N_(
+    "Set the microphone at the position the read form offers, as the drawing numbers them:"
+    " on the side faces at the height of the mark, on the top above the machine, pointing at"
+    " the machine. Stand aside of it."))
+POWER_BACKGROUND = Guide(
+    "spl_power_background", N_("Background noise on the measurement surface"), None,
+    "power_surface", N_("Measurement surface round the machine"), (), live=None,
+    drawing_features=SURFACE_FEATURES, positions=True,
+    selector_note=N_("At least 3 dB below the level with the machine running, better 10 dB"
+                     " (EN ISO 3746, 4.2)."),
+    steps=(RUN, THREE),
+    flow=(Station(PLACE, attached=("windscreen",)),
+          Station(PREPARE, N_("Machine off"), (MACHINE_OFF, AT_POSITION, STEP_ASIDE),
+                  attached=("windscreen",)),
+          Station(MEASURE, attached=("windscreen",)),
+          Station(READ, attached=("windscreen",))),
+    readout=(Readout("l_aeq", "L_Aeq", ("dB",), 0, 199.9),
+             Readout("t_meas", "T", ("s",), 1, 86400)))
+POWER = Guide(
+    "spl_power", N_("Sound pressure level on the measurement surface"), None, "power_surface",
+    N_("Measurement surface round the machine"), (), live=None,
+    drawing_features=SURFACE_FEATURES, positions=True, asks_state=True,
+    selector_note=N_("Sound power LWA from the level on the surface, EN ISO 3746: needed in the"
+                     " declaration where LpA at a workplace exceeds 80 dB(A)."),
+    steps=(RUN, THREE),
+    flow=(Station(PLACE, attached=("windscreen",)),
+          Station(PREPARE, N_("Machine on"), (MACHINE_ON, AT_POSITION, STEP_ASIDE),
+                  attached=("windscreen",)),
+          Station(MEASURE, attached=("windscreen",)),
+          Station(READ, attached=("windscreen",))),
+    readout=(Readout("l_aeq", "L_Aeq", ("dB",), 0, 199.9),
+             Readout("t_meas", "T", ("s",), 1, 86400)))
+
+GUIDES = {guide.function: guide for guide in (CHECK, BACKGROUND, WORKPLACE, POWER_BACKGROUND,
+                                              POWER)}
 
 
 def guide_for(function: str) -> Guide | None:

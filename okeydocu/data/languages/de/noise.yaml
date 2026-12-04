@@ -42,7 +42,6 @@ texts:
   "Noise emission: background noise missing at {place}": "Geräuschemission: Fremdgeräusch fehlt bei {place}"
   "Noise emission: distances to the main source missing at {place}": "Geräuschemission: Abstände zur Hauptquelle fehlen bei {place}"
   Result …: Auswertung …
-  Noise emission at the workplaces: Geräuschemission an den Arbeitsplätzen
   Grade: Klasse
   "{where}: LpA = {level} dB(A)": "{where}: LpA = {level} dB(A)"
   "{where}: LpA does not exceed 70 dB(A)": "{where}: LpA überschreitet 70 dB(A) nicht"
@@ -67,3 +66,15 @@ texts:
   "The same steady source, the same setting, the same hemisphere: once outdoors over hard ground, once at the site. Ten positions after EN ISO 3744, table B.2. A = 4S / (10^(0.1 (Lp site − Lp outdoors)) − 1), S = 2πr².": "Dieselbe gleichmäßige Quelle, dieselbe Einstellung, dieselbe Halbkugel: einmal im Freien über hartem Boden, einmal in der Messumgebung. Zehn Positionen nach EN ISO 3744, Tabelle B.2. A = 4S / (10^(0,1 (Lp Umgebung − Lp Freien)) − 1), S = 2πr²."
   The site must read louder than the open air.: In der Messumgebung muss der Pegel höher sein als im Freien.
   Noise emission determined: Geräuschemission ermittelt
+  Sound power: Schallleistung
+  "Sound power, EN ISO 3746": "Schallleistung, EN ISO 3746"
+  "{where}: LWA = {level} dB(A)": "{where}: LWA = {level} dB(A)"
+  "{where}: K2A = {k2} dB above 7 dB, not allowed by EN ISO 3746": "{where}: K2A = {k2} dB über 7 dB, nach EN ISO 3746 nicht zulässig"
+  "{where}: positions missing: {numbers}": "{where}: Positionen fehlen: {numbers}"
+  "{where}: the levels spread too wide, more positions needed (EN ISO 3746, 8.2.2)": "{where}: Die Pegel streuen zu weit, weitere Positionen nötig (EN ISO 3746, 8.2.2)"
+  "Noise emission: LpA above 80 dB(A), the sound power LWA is missing": "Geräuschemission: LpA über 80 dB(A), die Schallleistung LWA fehlt"
+  "Noise emission: reference box missing at {place}": "Geräuschemission: Bezugsquader fehlt bei {place}"
+  "Noise emission: background noise on the surface missing at {place}": "Geräuschemission: Fremdgeräusch auf der Messfläche fehlt bei {place}"
+  "Noise emission: positions missing at {place}": "Geräuschemission: Positionen fehlen bei {place}"
+  "Next: position {pair}. Move the microphone, measure, read off.": "Weiter: Position {pair}. Mikrofon umsetzen, messen, ablesen."
+  All positions measured.: Alle Positionen gemessen.

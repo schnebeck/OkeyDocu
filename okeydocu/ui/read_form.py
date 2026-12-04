@@ -23,8 +23,8 @@ from PySide6.QtWidgets import QComboBox, QGridLayout, QLabel, QLineEdit, QWidget
 
 from ..devices.guide import LOWER, Readout
 from ..l10n import tr
-from ..model import CONDUCTOR, OPERATING_STATE, MeterMeasurement, Parameter, Quantity, \
-    ResultValue, Verdict
+from ..model import CONDUCTOR, OPERATING_STATE, POSITION, MeterMeasurement, Parameter, \
+    Quantity, ResultValue, Verdict
 from ..vocabulary import result_markup
 
 PREFIXES = {"G": 1e9, "M": 1e6, "k": 1e3, "m": 1e-3, "": 1.0}
@@ -57,6 +57,7 @@ class ReadForm(QWidget):
         self.readouts: tuple[Readout, ...] = ()
         self.rows: list[tuple[QLineEdit, QComboBox, QLineEdit | None]] = []
         self.path = QComboBox()  # the pair of conductors, where measured pair by pair
+        self.path_key = CONDUCTOR  # or POSITION, read position by position
         self.state = QComboBox()  # the machine's operating state, where the guide asks it
         self.state.setEditable(True)
         self.state.lineEdit().setPlaceholderText(tr("such as full load, 50 Hz"))
@@ -64,7 +65,8 @@ class ReadForm(QWidget):
         self.status.setWordWrap(True)
 
     def show_readouts(self, readouts: tuple[Readout, ...], limits: dict[str, str],
-                      paths: tuple[str, ...] = (), states: list[str] | None = None) -> None:
+                      paths: tuple[str, ...] = (), states: list[str] | None = None,
+                      path_key: str = CONDUCTOR) -> None:
         """`limits` proposes a limit by result key, with its unit, where the element gives
         one; the guide's own proposal stands otherwise. `paths` are the pairs of conductors
         to measure one by one. `states`, where given, are the operating states typed in so
@@ -74,7 +76,7 @@ class ReadForm(QWidget):
             if item.widget() is not None and item.widget() not in (self.status, self.path,
                                                                    self.state):
                 item.widget().deleteLater()
-        self.readouts, self.rows = readouts, []
+        self.readouts, self.rows, self.path_key = readouts, [], path_key
         self.path.clear()
         for path in paths:
             self.path.addItem(path, path)
@@ -84,7 +86,8 @@ class ReadForm(QWidget):
         self.state.setVisible(states is not None)
         first = 0
         if paths:
-            self.grid.addWidget(QLabel(tr("Conductors")), first, 0)
+            self.grid.addWidget(QLabel(tr("Conductors") if path_key == CONDUCTOR
+                                       else tr("Microphone position")), first, 0)
             self.grid.addWidget(self.path, first, 1, 1, 2)
             first += 1
         if states is not None:
@@ -157,7 +160,7 @@ class ReadForm(QWidget):
             Verdict.PASSED if verdicts else Verdict.NOT_EVALUATED
         moment = datetime.now().replace(microsecond=0)
         path = self.path.currentData() if self.path.count() else None
-        parameters = ((Parameter(CONDUCTOR, path),) if path else ()) + \
+        parameters = ((Parameter(self.path_key, path),) if path else ()) + \
             ((Parameter(OPERATING_STATE, state),) if state else ())
         return MeterMeasurement(str(uuid.uuid4()), function, moment, overall,
                                 results=tuple(results), parameters=parameters)

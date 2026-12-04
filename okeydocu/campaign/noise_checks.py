@@ -19,12 +19,14 @@ import json
 from ..devices import driver_info
 from ..l10n import tr, value_text
 from ..model import OPERATING_STATE
+from .power_eval import power_results
 from .workplace_eval import workplace_results
 
 CHECK = "spl_check"  # the measuring function of a calibration check
 LEVEL = "l_cal"  # the level read with the calibrator on the microphone
 MOST_DRIFT_DB = 0.5
 CALIBRATOR_CLASS = 1  # the class the norms ask of the calibrator
+POWER_DECLARED_ABOVE = 80.0  # dB(A) at a workplace, from which LWA is declared
 
 
 def check_levels(service, campaign_id: int) -> list[float]:
@@ -56,7 +58,31 @@ def noise_blockers(service, campaign_id: int) -> list[str]:
         tr("Noise emission: measuring site missing") if not site
         else tr("Noise emission: measuring site not qualified")]
     return found + _workplace_blockers(service, campaign_id) + \
-        _check_blockers(service, campaign_id)
+        _power_blockers(service, campaign_id) + _check_blockers(service, campaign_id)
+
+
+def power_wanted(service, campaign_id: int) -> bool:
+    """Whether the declaration needs LWA: a workplace above 80 dB(A) (annex III, 1.7.4.2)."""
+    return any(found.result is not None and found.result > POWER_DECLARED_ABOVE
+               for found in workplace_results(service, campaign_id))
+
+
+def _power_blockers(service, campaign_id: int) -> list[str]:
+    found = []
+    results = power_results(service, campaign_id)
+    if not results and power_wanted(service, campaign_id):
+        found.append(tr("Noise emission: LpA above 80 dB(A), the sound power LWA is missing"))
+    for result in results:
+        name = service.db.asset(result.machine)["name"]
+        stated = service.db.asset_features(result.machine)
+        if not all(stated.get(key) for key in ("box_l1", "box_l2", "box_l3")):
+            found.append(tr("Noise emission: reference box missing at {place}", place=name))
+        if not result.background:
+            found.append(tr("Noise emission: background noise on the surface missing at"
+                            " {place}", place=name))
+        if result.missing:
+            found.append(tr("Noise emission: positions missing at {place}", place=name))
+    return list(dict.fromkeys(found))
 
 
 def _workplace_blockers(service, campaign_id: int) -> list[str]:

@@ -455,6 +455,19 @@ figures, not passes: they stay out of the overall verdict, and a campaign of noi
 that its emission was determined. The drawing of the workplace takes the posture the workplace
 states: seated, a seat and the microphone 0.80 m above it.
 
+The sound power follows EN ISO 3746 (`campaign/power_surface.py`, `campaign/power_eval.py`).
+A machine states its reference box (width, depth, height), its placement, free-standing, at a
+wall or in a corner, and the measuring distance d, 1 m where none is given. The faces of the
+measurement surface that do not stand on a wall sum up to the standard's S; each is divided into
+the fewest equal rectangles with sides of at most 3 d, a microphone in the middle of each,
+numbered front, right, back, left, top. The guides "Sound pressure level on the measurement
+surface" and its background noise read position by position, the read form offering the next
+position still open (`Guide.positions`, parameter `position`), beside a plan of the surface with
+the positions numbered (`ui/test_object_surface.py`). The levels are averaged by the share of
+the surface each position stands for; K1 vanishes above 10 dB, K2 comes from the site's A and
+must not exceed 7 dB; LWA = Lp - K1 - K2 + 10 lg S. Where a workplace exceeds 80 dB(A), closing
+waits for LWA, as the Machinery Regulation asks it declared.
+
 ### PROFITEST PRIME
 
 USB CDC at 115200 8N1 or Bluetooth over an RFCOMM socket (channel 1). The inspector only chooses the

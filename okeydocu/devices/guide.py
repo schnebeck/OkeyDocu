@@ -135,6 +135,9 @@ class Guide:
     # as L1-PE; those the test point lacks are left out.
     paths: tuple[str, ...] = ()
     asks_state: bool = False  # the machine's operating state is typed in with the figures
+    # Read position by position of the measurement surface round the machine, as numbered
+    # there, instead of pair by pair of conductors.
+    positions: bool = False
 
     def kinds(self) -> tuple[str, ...]:
         return tuple(station.kind for station in self.flow)

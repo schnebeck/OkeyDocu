@@ -53,7 +53,8 @@ def area_title(key: str) -> str:
     return tr(AREAS[key]) if key in AREAS else key
 
 
-NOISE_FUNCTIONS = ("spl_check", "spl_background", "spl_workplace")
+NOISE_FUNCTIONS = ("spl_check", "spl_background", "spl_workplace", "spl_power",
+                   "spl_power_background")
 
 
 def area_of(function: str) -> str:

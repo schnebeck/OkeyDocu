@@ -22,13 +22,14 @@ from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..campaign.conductor_limit import conductor_limit
 from ..campaign.noise_checks import operating_states
+from ..campaign.power_surface import surface_of
 from ..campaign.line_conductors import LINE_CONDUCTORS, Conductors
 from ..campaign.winding_limits import winding_limits
 from ..devices import LiveReading
 from ..devices.base import SelectorPosition
 from ..devices.guide import Station
 from ..l10n import tr
-from ..model import conductor_of
+from ..model import CONDUCTOR, POSITION
 from ..reporting.language import value_text
 from ..vocabulary import result_markup
 from .read_form import ReadForm
@@ -69,7 +70,8 @@ class ReadStation:
             " exceeded, write \">\" before the number.")) + "</p>")
         self.read_done.setText("")
         self.read_form.show_readouts(self.guide.readout, self._proposed_limits(),
-                                     self._paths(), self._states())
+                                     self._paths(), self._states(),
+                                     POSITION if self.guide.positions else CONDUCTOR)
         self.read_form.tick(self.read_paths)
 
     def _states(self) -> list[str] | None:
@@ -79,7 +81,11 @@ class ReadStation:
         return operating_states(self.app.service, self.campaign_id)
 
     def _paths(self) -> tuple[str, ...]:
-        """The pairs of the guide the test point has the conductors for."""
+        """The pairs of the guide the test point has the conductors for; the numbers of the
+        microphone positions where the guide goes round a measurement surface."""
+        if self.guide.positions:
+            return tuple(str(found.number)
+                         for found in surface_of(self.place.stated).positions())
         stated = self.place.stated(LINE_CONDUCTORS)
         there = Conductors(int(stated) if stated in ("1", "3") else None, self.place.has_n)
         return tuple(path for path in self.guide.paths if not there.lacks(path))
@@ -98,7 +104,8 @@ class ReadStation:
         if taken is None:
             return
         self.sensor_read.emit(LiveReading(taken, datetime.now()))
-        path = conductor_of(taken.parameters)
+        path = next((parameter.value for parameter in taken.parameters
+                     if parameter.key == self.read_form.path_key), "")
         shown = "  ".join(f"{result_markup(result.key)} "
                           f"{escape(value_text(result.quantity.raw))}" for result in taken.results)
         shown += f" ({escape(path)})" if path else ""
@@ -107,9 +114,12 @@ class ReadStation:
             self.read_paths.add(path)
         following = self.read_form.tick(self.read_paths)
         if following:
-            then = tr("Next: {pair}. Move the probes, measure, read off.", pair=following)
+            then = tr("Next: position {pair}. Move the microphone, measure, read off.",
+                      pair=following) if self.guide.positions else \
+                tr("Next: {pair}. Move the probes, measure, read off.", pair=following)
         elif path:
-            then = tr("All pairs measured.")
+            then = tr("All positions measured.") if self.guide.positions else \
+                tr("All pairs measured.")
         else:
             then = tr("Next reading here, or go on.")
         further = further_text(self.guide.function) if not following else ""

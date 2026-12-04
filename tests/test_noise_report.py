@@ -6,6 +6,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import math
 from datetime import datetime
 
 import pytest
@@ -14,6 +15,9 @@ from PySide6.QtGui import QImage, QPainter
 
 from okeydocu.campaign.acoustics import Room, reference_absorption
 from okeydocu.campaign.areas import ELECTRICAL, NOISE_EMISSION
+from okeydocu.campaign.noise_summary import power_lines
+from okeydocu.campaign.power_eval import power_results
+from okeydocu.campaign.power_surface import CORNER, WALL, Surface
 from okeydocu.devices import LiveReading
 from okeydocu.l10n import tr
 from okeydocu.model import MeterMeasurement, Parameter, Quantity, ResultValue, Verdict
@@ -79,6 +83,60 @@ def test_the_direct_method_gives_the_absorption_area_from_two_readings_of_one_so
     card.in_situ.setText("80; 80 80")
     assert card.absorption == pytest.approx(46.49, abs=0.01)
     assert card.details["radius_m"] == 2.0 and card.ok_button.isEnabled()
+
+
+def test_the_measurement_surface_follows_the_formulas_of_en_iso_3746():
+    free = Surface(3.8, 2.4, 2.4)
+    a, b, c = 2.9, 2.2, 3.4
+    assert free.area == pytest.approx(4 * (a * b + b * c + c * a)) and len(free.positions()) == 20
+    wall = Surface(3.8, 2.4, 2.4, 1.0, WALL)  # 2.4 deep from the wall
+    a, b = 0.5 * 2.4 + 0.5, 0.5 * 3.8 + 1.0
+    assert wall.area == pytest.approx(2 * (2 * a * b + b * c + 2 * c * a))
+    corner = Surface(3.8, 2.4, 2.4, 1.0, CORNER)
+    a, b = 0.5 * 3.8 + 0.5, 0.5 * 2.4 + 0.5
+    assert corner.area == pytest.approx(2 * (2 * a * b + b * c + c * a))
+    assert {found.face for found in corner.positions()} == {"front", "right", "top"}
+
+
+def power(app, campaign, machine, function, level, state="Full load"):
+    for number in range(1, 21):
+        value = ResultValue("l_aeq", "L_Aeq", Quantity.parse(f"{level}dB"),
+                            Verdict.NOT_EVALUATED, "", "")
+        parameters = (Parameter("position", str(number)),) + (
+            (Parameter("operating_state", state),) if function == "spl_power" else ())
+        found = MeterMeasurement(f"{function}{number}", function,
+                                 datetime(2026, 3, 2, 11, number), Verdict.NOT_EVALUATED,
+                                 results=(value,), parameters=parameters)
+        app.service.receive(campaign, LiveReading(found, datetime(2026, 3, 2, 11, number)),
+                            asset_id=machine)
+
+
+def test_the_sound_power_needs_k2_up_to_7_db_and_follows_en_iso_3746(app, noisy):
+    machine = app.service.campaign(noisy)["asset_id"]
+    app.db.set_asset_features(machine, {"box_l1": "3.8", "box_l2": "2.4", "box_l3": "2.4"})
+    power(app, noisy, machine, "spl_power_background", 70)
+    power(app, noisy, machine, "spl_power", 80)
+    found, = power_results(app.service, noisy)
+    assert found.level == pytest.approx(80.0) and found.k1 == pytest.approx(0.458, abs=0.001)
+    assert found.k2 == pytest.approx(8.46, abs=0.01) and not found.valid  # the bay of the sheet
+    assert any("3746" in line for line in power_lines(app.service, noisy))
+    hall = app.db.save_site("Hall", 20.0, 12.0, 8.0)
+    app.db.add_site_check(hall, "alpha", 200.0)
+    app.service.choose_site(noisy, hall)
+    found, = power_results(app.service, noisy)
+    assert found.valid and found.power == pytest.approx(
+        80 - found.k1 - 10 * math.log10(1 + 4 * 94.88 / 200) + 10 * math.log10(94.88), abs=0.01)
+
+
+def test_a_workplace_above_80_db_asks_for_the_sound_power(app, noisy):
+    place = app.db.query("SELECT id FROM assets WHERE kind='workplace'")[0]["id"]
+    value = ResultValue("l_aeq", "L_Aeq", Quantity.parse("95dB"), Verdict.NOT_EVALUATED, "", "")
+    loud = MeterMeasurement("loud", "spl_workplace", datetime(2026, 3, 2, 10, 30),
+                            Verdict.NOT_EVALUATED, results=(value,),
+                            parameters=(Parameter("operating_state", "Full load"),))
+    app.service.receive(noisy, LiveReading(loud, datetime(2026, 3, 2, 10, 30)), asset_id=place)
+    assert tr("Noise emission: LpA above 80 dB(A), the sound power LWA is missing") in \
+        app.service.blockers(noisy)
 
 
 def test_a_seated_workplace_is_drawn_with_its_seat(qapp):

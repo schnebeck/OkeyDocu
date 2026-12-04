@@ -446,6 +446,13 @@ lists:
     label: N terminal
     help: Where the RCD has its N terminals, seen from the front.
     values: [right, left]
+  placement:
+    label: Placement
+    help: >-
+      Where the machine stands for its sound power (EN ISO 3746, 7.2.4): free on the floor, with
+      its back against a wall, or in a corner with back and left side against walls. A face on
+      a wall is not measured.
+    values: [free-standing, at a wall, in a corner]
   posture:
     label: Posture
     help: >-

@@ -16,7 +16,8 @@ from __future__ import annotations
 from html import escape
 
 from ..campaign.areas import ELECTRICAL, NOISE_EMISSION
-from ..campaign.noise_summary import check_rows, declarations, headers, result_rows, site_rows
+from ..campaign.noise_summary import check_rows, declarations, headers, power_headers, \
+    power_lines, power_rows, result_rows, site_rows
 from ..l10n import tr
 from .nodes import Fields, Heading, Markup, Node, Paragraph, Table
 
@@ -27,7 +28,8 @@ def noise_values(service, campaign_id: int) -> dict | None:
     return {"site": site_rows(service.campaign_site(campaign_id)),
             "checks": check_rows(service, campaign_id),
             "headers": headers(), "rows": result_rows(service, campaign_id),
-            "notes": declarations(service, campaign_id)
+            "power_headers": power_headers(), "power": power_rows(service, campaign_id),
+            "notes": declarations(service, campaign_id) + power_lines(service, campaign_id)
             + service.area_departures(campaign_id)}
 
 
@@ -56,5 +58,8 @@ def noise_nodes(values: dict) -> list[Node]:
     if noise["rows"]:
         nodes += [Heading(Markup(escape(tr("Result at the workplaces"))), 3),
                   Table(noise["headers"], noise["rows"], stretch=1)]
+    if noise["power"]:
+        nodes += [Heading(Markup(escape(tr("Sound power, EN ISO 3746"))), 3),
+                  Table(noise["power_headers"], noise["power"], stretch=1)]
     nodes += [Paragraph(line) for line in noise["notes"]]
     return nodes

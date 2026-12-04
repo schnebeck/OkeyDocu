@@ -41,7 +41,12 @@ kinds:
                  list: rated_residual_current},
                 {key: upstream_rated_current, label: Upstream RCD IN, unit: A,
                  list: rated_current},
-                {key: short_circuit_rating, label: Short-circuit current rating, unit: kA}]}
+                {key: short_circuit_rating, label: Short-circuit current rating, unit: kA},
+                {key: box_l1, label: Reference box width, unit: m},
+                {key: box_l2, label: Reference box depth, unit: m},
+                {key: box_l3, label: Reference box height, unit: m},
+                {key: placement, label: Placement, list: placement},
+                {key: noise_distance, label: Measuring distance, unit: m}]}
   - {key: device, label: Device, icon: device, interval: 12,
      features: [Line conductors, N conductor, Supply connection,
                 Protection class, "Nominal voltage|V", "Rated current|A", "Rated power|kW",
