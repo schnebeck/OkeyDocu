@@ -12,7 +12,13 @@ length and width are each below three times the height. An open face lets all so
 counts with alpha 1, which the standard does not say but follows from what A means. From A
 follow the environmental corrections: K2 = 10 lg(1 + 4 S/A) for a measurement surface S
 (EN ISO 3744, A.3.1), and K3 at a workplace after EN ISO 11202, A.1, with S = 2 pi d^2, d the
-mean of the nearest and farthest distance to the main source, at least 0.5 m, K3 at most 7 dB."""
+mean of the nearest and farthest distance to the main source, at least 0.5 m, K3 at most 7 dB.
+
+Measured instead, by the direct method of EN ISO 3744, A.3.4: a steady source is read on a
+hemisphere of radius r (2 m preferred, 10 positions of table B.2) once outdoors over a
+reflecting plane, Lp(ref), and once at the site, Lp(in situ); then A = 4 S / (10^(0.1
+(Lp(in situ) - Lp(ref))) - 1) with S = 2 pi r^2 (equation A.6). It needs no known sound power
+of the source, only the same source, setting and positions both times."""
 
 from __future__ import annotations
 
@@ -68,3 +74,17 @@ def k2(surface_m2: float, absorption_m2: float) -> float:
 def k3(nearest_m: float, farthest_m: float, absorption_m2: float) -> float:
     distance = max(LEAST_DISTANCE_M, (nearest_m + farthest_m) / 2)
     return min(MOST_K3_DB, k2(2 * math.pi * distance ** 2, absorption_m2))
+
+
+def energetic_mean(levels: list[float]) -> float:
+    return 10 * math.log10(sum(10 ** (0.1 * level) for level in levels) / len(levels))
+
+
+def reference_absorption(in_situ: list[float], reference: list[float],
+                         radius_m: float = 2.0) -> float | None:
+    """A from the same source read at the site and outdoors; None where the site does not
+    read louder than the open air, so no absorption area follows."""
+    rise = energetic_mean(in_situ) - energetic_mean(reference)
+    if rise <= 0:
+        return None
+    return 4 * 2 * math.pi * radius_m ** 2 / (10 ** (0.1 * rise) - 1)

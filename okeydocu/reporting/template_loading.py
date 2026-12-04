@@ -48,7 +48,7 @@ REPEATS = ("steps", "devices")  # blocks that repeat the blocks inside them
 _KNOWN_BLOCKS = {
     "heading", "text", "notice", "fields", "steps", "devices", "measurements", "photos",
     "signature", "logo",
-    "attachments", "letterhead", "structure", "summary",
+    "attachments", "letterhead", "structure", "summary", "noise",
 }
 
 

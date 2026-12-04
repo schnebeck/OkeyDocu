@@ -42,6 +42,7 @@ blocks:
     rows:
       - [Test plan, "{{ campaign.plan }}"]
       - [Test conditions, "{{ campaign.conditions }}"]
+      - [Inspection areas, "{{ campaign.areas }}"]
   - type: heading
     when: devices
     level: 2
@@ -56,6 +57,7 @@ blocks:
           - [Calibrated on, "{{ device.calibrated_on }}"]
           - [Recalibration due, "{{ device.recalibration_due }}"]
           - [Calibration, "{{ device.calibration }}"]
+          - [Class, "{{ device.accuracy }}"]
   - type: heading
     level: 2
     text: Summary
@@ -64,6 +66,7 @@ blocks:
     order: place
     many:
       summary: true
+  - type: noise
   - type: heading
     when: places
     level: 2

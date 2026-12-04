@@ -38,6 +38,8 @@ from .context_texts import (
 from .language import day
 from .levels import asset_features, structure_levels
 from .measurement_words import said_settings
+from .noise_nodes import areas_text, noise_values
+from .verdict import overall_verdict
 from .nodes import Markup
 
 VERDICT_TEXT = {
@@ -75,20 +77,6 @@ class ReportStep:
     def left_out(self) -> bool:
         """Skipped with its reason: listed with it, and not held against the result."""
         return self.status == "skipped" and bool(self.note)
-
-
-def overall_verdict(steps: list[ReportStep]) -> str:
-    """Summarise honestly: a step still open or left empty is not a pass. A step skipped
-    with its reason leaves the result as it is; without anything judged there is no pass."""
-    verdicts = [m.data.verdict for step in steps for m in step.measurements]
-    if Verdict.FAILED in verdicts:
-        return tr("Failed")
-    complete = bool(verdicts) and all(
-        s.left_out or (s.status == "done" and s.measurements) for s in steps
-    )
-    if complete and all(v is Verdict.PASSED for v in verdicts):
-        return tr("Passed")
-    return tr("Not completely tested")
 
 
 def _add_answers(steps: list[ReportStep], title: str, measured: list) -> None:
@@ -228,7 +216,9 @@ def build_context(service: CampaignService, campaign_id: int) -> dict:
             "simulated": any(is_simulated(booked.driver)
                              for booked in service.instruments(campaign_id)),
             "draft": campaign["status"] == "open",
+            "areas": areas_text(service, campaign_id),
         },
+        "noise": noise_values(service, campaign_id),
         "device": device_fields(identity, last_day),
         "devices": [device_fields(booked.identity, last_day, booked.driver)
                     for booked in service.instruments(campaign_id) if booked.identity],

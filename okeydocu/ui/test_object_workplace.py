@@ -9,7 +9,8 @@
 """Drawn after no maker's picture: the machine on the left with its main source sending out
 sound, on the right the microphone on its tripod where the operator's head would be, the
 operator only outlined, as the reading is taken without them (EN ISO 11202, 10). A measure
-gives the height of the microphone above the floor, an arrow the distance d to the source.
+gives the height of the microphone above the floor, 1.55 m, or above the seat, 0.80 m, where
+the workplace states a seated posture; an arrow the distance d to the source.
 No probe goes anywhere, so it names no terminal."""
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ from .test_object_parts import INK, bold_font
 MACHINE, SOUND, GHOST, TRIPOD = QColor("#cfd4da"), QColor("#e07b39"), QColor("#9aa3ad"), \
     QColor("#3d4248")
 STANDING_HEIGHT_M = 1.55
+SEAT_M, SEATED_M = 0.45, 0.80  # height of the seat above the floor, microphone above the seat
+SEATED = "seated"
 
 
 def _arrow_head(painter: QPainter, tip: QPointF, back: QPointF) -> None:
@@ -61,20 +64,36 @@ def _machine(painter: QPainter, floor: float, box: QRectF) -> QPointF:
     return source
 
 
-def _operator(painter: QPainter, x: float, floor: float, head_y: float) -> None:
-    """The operator outlined only: the reading is taken without them."""
+def _operator(painter: QPainter, x: float, floor: float, head_y: float,
+              seat_y: float | None = None) -> None:
+    """The operator outlined only: the reading is taken without them. Seated, the body ends
+    on the seat and the legs reach forward."""
     painter.setPen(QPen(GHOST, 1.6, Qt.PenStyle.DashLine))
     painter.setBrush(Qt.BrushStyle.NoBrush)
-    size = (floor - head_y) / 7.5
+    size = (floor - head_y) / 7.5 if seat_y is None else (floor - head_y) / 6
     painter.drawEllipse(QPointF(x, head_y), size, size * 1.15)
+    hips = seat_y if seat_y is not None else floor - (floor - head_y) * 0.45
     body = QPainterPath(QPointF(x - size * 1.6, head_y + size * 1.6))
     body.lineTo(QPointF(x + size * 1.6, head_y + size * 1.6))
-    body.lineTo(QPointF(x + size * 1.1, floor - (floor - head_y) * 0.45))
-    body.lineTo(QPointF(x + size * 0.9, floor))
-    body.moveTo(QPointF(x - size * 0.9, floor))
-    body.lineTo(QPointF(x - size * 1.1, floor - (floor - head_y) * 0.45))
+    body.lineTo(QPointF(x + size * 1.1, hips))
+    if seat_y is None:
+        body.lineTo(QPointF(x + size * 0.9, floor))
+        body.moveTo(QPointF(x - size * 0.9, floor))
+    else:  # thighs forward to the machine, shins down to the floor
+        body.lineTo(QPointF(x - size * 4.5, hips))
+        body.lineTo(QPointF(x - size * 4.5, floor))
+        body.moveTo(QPointF(x - size * 3.0, floor))
+        body.lineTo(QPointF(x - size * 3.0, hips + size * 1.2))
+    body.lineTo(QPointF(x - size * 1.1, hips))
     body.lineTo(QPointF(x - size * 1.6, head_y + size * 1.6))
     painter.drawPath(body)
+
+
+def _seat(painter: QPainter, x: float, floor: float, seat_y: float) -> None:
+    painter.setPen(QPen(TRIPOD, 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.drawLine(QPointF(x - 24, seat_y), QPointF(x + 24, seat_y))
+    for spread in (-18, 18):
+        painter.drawLine(QPointF(x + spread * 0.6, seat_y), QPointF(x + spread, floor))
 
 
 def _tripod(painter: QPainter, x: float, floor: float, mic_y: float) -> QPointF:
@@ -94,14 +113,20 @@ def _tripod(painter: QPainter, x: float, floor: float, mic_y: float) -> QPointF:
 
 def workplace(painter: QPainter, box: QRectF, lines: list[str], poles: int = 2,
               n_left: bool = False, live: bool | None = None) -> dict:
+    """`lines` carry the posture of the workplace; seated, the measure starts at the seat."""
     painter.save()
     floor = box.bottom() - 16
+    metre = box.height() * 0.62 / STANDING_HEIGHT_M
+    seated = SEATED in lines
     painter.setPen(QPen(INK, 2))
     painter.drawLine(QPointF(box.left() + 4, floor), QPointF(box.right() - 4, floor))
     source = _machine(painter, floor, box)
-    mic_y = floor - box.height() * 0.62
     x = box.left() + box.width() * 0.74
-    _operator(painter, x + 10, floor, mic_y)
+    seat_y = floor - SEAT_M * metre if seated else None
+    mic_y = floor - (SEAT_M + SEATED_M if seated else STANDING_HEIGHT_M) * metre
+    if seat_y is not None:
+        _seat(painter, x + 18, floor, seat_y)
+    _operator(painter, x + 10, floor, mic_y, seat_y)
     microphone = _tripod(painter, x, floor, mic_y)
     painter.setPen(QPen(SOUND, 1.6, Qt.PenStyle.DashLine))
     painter.drawLine(source + QPointF(12, 0), microphone - QPointF(10, 0))
@@ -111,17 +136,25 @@ def workplace(painter: QPainter, box: QRectF, lines: list[str], poles: int = 2,
     middle = (source + microphone) / 2
     painter.drawText(QRectF(middle.x() - 20, middle.y() - 26, 40, 20),
                      Qt.AlignmentFlag.AlignCenter, "d")
-    measure_x = box.right() - 18
-    painter.setPen(QPen(INK, 1.2))
-    painter.drawLine(QPointF(measure_x, floor), QPointF(measure_x, mic_y))
-    _arrow_head(painter, QPointF(measure_x, mic_y), QPointF(measure_x, floor))
-    _arrow_head(painter, QPointF(measure_x, floor), QPointF(measure_x, mic_y))
-    painter.drawLine(QPointF(microphone.x() + 24, mic_y), QPointF(measure_x + 6, mic_y))
-    height = f"{value_text(f'{STANDING_HEIGHT_M:.2f}')} m"
-    painter.save()
-    painter.translate(measure_x - 6, (floor + mic_y) / 2)
-    painter.rotate(-90)
-    painter.drawText(QRectF(-50, -18, 100, 16), Qt.AlignmentFlag.AlignCenter, height)
-    painter.restore()
+    base = seat_y if seat_y is not None else floor
+    _measure(painter, box.right() - 18, base, mic_y, microphone.x() + 24,
+             SEATED_M if seated else STANDING_HEIGHT_M)
     painter.restore()
     return {}
+
+
+def _measure(painter: QPainter, x: float, base: float, top: float, from_x: float,
+             metres: float) -> None:
+    """A dimension line from the floor, or the seat, up to the microphone."""
+    painter.setPen(QPen(INK, 1.2))
+    painter.drawLine(QPointF(x, base), QPointF(x, top))
+    _arrow_head(painter, QPointF(x, top), QPointF(x, base))
+    _arrow_head(painter, QPointF(x, base), QPointF(x, top))
+    painter.drawLine(QPointF(from_x, top), QPointF(x + 6, top))
+    painter.drawLine(QPointF(x - 30, base), QPointF(x + 6, base))
+    painter.save()
+    painter.translate(x - 6, (base + top) / 2)
+    painter.rotate(-90)
+    painter.drawText(QRectF(-50, -18, 100, 16), Qt.AlignmentFlag.AlignCenter,
+                     f"{value_text(f'{metres:.2f}')} m")
+    painter.restore()

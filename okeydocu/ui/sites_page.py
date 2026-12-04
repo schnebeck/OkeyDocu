@@ -22,11 +22,11 @@ from ..l10n import N_, tr
 from .board import GutterSplitter
 from .campaign_items import heading
 from .common import ROW_ID, AppContext
-from .site_overlays import APPROXIMATE, SiteCheckOverlay, area_text
+from .site_overlays import APPROXIMATE, REFERENCE, SiteCheckOverlay, area_text
 
 FACE_NAMES = {"top": N_("ceiling"), "front": N_("front"), "back": N_("back"),
               "left": N_("left"), "right": N_("right")}
-METHODS = {APPROXIMATE: N_("approximate method"), "reference_source": N_("reference source")}
+METHODS = {APPROXIMATE: N_("approximate method"), REFERENCE: N_("reference source")}
 
 
 def _metres() -> QDoubleSpinBox:
@@ -170,7 +170,6 @@ class SitesPage(QWidget):
             return
         card = SiteCheckOverlay(self.room(), self.window())
         if card.exec():
-            self.app.db.add_site_check(self.site_id, APPROXIMATE, card.absorption,
-                                       card.state.text().strip(),
-                                       details={"alpha": card.alpha})
+            self.app.db.add_site_check(self.site_id, card.method, card.absorption,
+                                       card.state.text().strip(), details=card.details)
             self._show(self.list.currentItem())

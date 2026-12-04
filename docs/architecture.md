@@ -433,7 +433,10 @@ state and A, the newest counting. The approximate method of EN ISO 3744, A.3.5, 
 its table A.1 and counts open faces fully; it holds only where length and width are below three
 times the height. A campaign that measures noise chooses a site from its head and keeps a copy of
 it as it stood (`campaign/site_choice.py`, table `campaign_site`), sealed with the campaign, so a
-later change of the site leaves the record as it was.
+later change of the site leaves the record as it was. A site may also be measured by the direct
+method of EN ISO 3744, A.3.4: one steady source, a loudspeaker will do, read on a hemisphere of
+radius r once outdoors over hard ground and once at the site; equation A.6 gives A from the rise
+of the energetic means, without a known sound power of the source.
 
 The result at the workplaces follows EN ISO 11202 (`campaign/workplace_eval.py`): by workplace and
 operating state the readings are averaged energetically, the background noise gives dL and K1,
@@ -443,6 +446,14 @@ highest LpCpeak. Grade 2 needs a meter of class 1, dL of 6 dB and K3 at the fart
 the repetitions. The card behind "Result …" in the head (`ui/noise_result.py`) lists every step
 and what the Machinery Regulation asks to be declared. Closing waits for a site with A, a level at
 a workplace, its background noise and its distances.
+
+The report carries the same through the template block `noise` (`reporting/noise_nodes.py`): site
+with its absorption area, calibration checks, the result table and what is to be declared, the
+departures from the norms below. `{{ campaign.areas }}` names the inspection areas, an omitted one
+with its reason, and stays empty for a campaign of electrical safety alone. Noise readings are
+figures, not passes: they stay out of the overall verdict, and a campaign of noise alone says
+that its emission was determined. The drawing of the workplace takes the posture the workplace
+states: seated, a seat and the microphone 0.80 m above it.
 
 ### PROFITEST PRIME
 

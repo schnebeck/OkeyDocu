@@ -84,7 +84,7 @@ MACHINE_ON = Action((), N_(
 
 BACKGROUND = Guide(
     "spl_background", N_("Background noise"), None, "workplace", N_("Workplace at the machine"),
-    (), live=None,
+    (), live=None, drawing_features=("posture",),
     selector_note=N_("At least 6 dB below the level with the machine running for class 2, 3 dB"
                      " for class 3 (EN ISO 11202, 6.4)."),
     steps=(RUN, THREE),
@@ -99,7 +99,7 @@ BACKGROUND = Guide(
              Readout("t_meas", "T", ("s",), 1, 86400)))
 WORKPLACE = Guide(
     "spl_workplace", N_("Sound pressure level at the workplace"), None, "workplace",
-    N_("Workplace at the machine"), (), live=None,
+    N_("Workplace at the machine"), (), live=None, drawing_features=("posture",),
     selector_note=N_("Each repetition: machine off and on again, microphone set anew, the same"
                      " time (EN ISO 11202, 11.2.2)."),
     steps=(RUN, THREE),

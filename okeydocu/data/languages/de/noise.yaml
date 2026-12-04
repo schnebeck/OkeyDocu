@@ -25,7 +25,6 @@ texts:
   "A = {area} m²": "A = {area} m²"
   not qualified: nicht eingemessen
   none chosen: keiner gewählt
-  "Approximate method (EN ISO 3744, A.3.5): A = α · area of walls, ceiling and floor; open faces count fully.": "Näherungsverfahren (EN ISO 3744, A.3.5): A = α · Fläche von Wänden, Decke und Boden; offene Seiten zählen voll."
   "Length or width is three times the height or more: the approximate method does not hold here; measure the site.": "Länge oder Breite erreichen das Dreifache der Höhe: Das Näherungsverfahren gilt hier nicht; messen Sie die Umgebung ein."
   "Sites are kept under Settings → Measuring sites.": "Messumgebungen pflegen Sie unter Einstellungen → Messumgebungen."
   "Noise emission: measuring site missing": "Geräuschemission: Messumgebung fehlt"
@@ -50,3 +49,21 @@ texts:
   "{where}: LpCpeak = {level} dB(C)": "{where}: LpCpeak = {level} dB(C)"
   "{where}: background noise too close, the result is an upper bound": "{where}: Fremdgeräusch zu nah am Pegel, das Ergebnis ist eine Obergrenze"
   "{where}: one reading only, σomc taken as 0.5 dB": "{where}: nur eine Messung, σomc mit 0,5 dB angesetzt"
+  "{area} (omitted: {reason})": "{area} (entfällt: {reason})"
+  Method: Verfahren
+  "EN ISO 11202, emission sound pressure level at the workplace": "EN ISO 11202, Emissions-Schalldruckpegel am Arbeitsplatz"
+  Calibration checks: Kalibrierprüfungen
+  Result at the workplaces: Ergebnis an den Arbeitsplätzen
+  Size: Abmessungen
+  Absorption area: Absorptionsfläche
+  "Campaign: inspection areas": "Kampagne: Prüfbereiche"
+  "Approximate method (EN ISO 3744, A.3.5)": "Näherungsverfahren (EN ISO 3744, A.3.5)"
+  "Reference source (EN ISO 3744, A.3.4)": "Vergleichsschallquelle (EN ISO 3744, A.3.4)"
+  "levels in dB, such as 78.2 77.9 78.4": "Pegel in dB, etwa 78,2 77,9 78,4"
+  Outdoors: Im Freien
+  At the site: In der Messumgebung
+  Radius: Radius
+  "A = α · area of walls, ceiling and floor; open faces count fully.": "A = α · Fläche von Wänden, Decke und Boden; offene Seiten zählen voll."
+  "The same steady source, the same setting, the same hemisphere: once outdoors over hard ground, once at the site. Ten positions after EN ISO 3744, table B.2. A = 4S / (10^(0.1 (Lp site − Lp outdoors)) − 1), S = 2πr².": "Dieselbe gleichmäßige Quelle, dieselbe Einstellung, dieselbe Halbkugel: einmal im Freien über hartem Boden, einmal in der Messumgebung. Zehn Positionen nach EN ISO 3744, Tabelle B.2. A = 4S / (10^(0,1 (Lp Umgebung − Lp Freien)) − 1), S = 2πr²."
+  The site must read louder than the open air.: In der Messumgebung muss der Pegel höher sein als im Freien.
+  Noise emission determined: Geräuschemission ermittelt

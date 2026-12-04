@@ -28,17 +28,13 @@ from dataclasses import dataclass, field
 
 from ..devices import driver_info
 from ..model import OPERATING_STATE
-from .acoustics import k2, k3
+from .acoustics import energetic_mean, k2, k3
 
 BACKGROUND, WORKPLACE = "spl_background", "spl_workplace"
 LEVEL, PEAK = "l_aeq", "l_cpeak"
 SIGMA_R0 = {2: 1.5, 3: 3.0}
 STEADY_SIGMA_OMC = 0.5
 COVERAGE = 1.6  # one-sided, for comparing with a limit
-
-
-def energetic_mean(levels: list[float]) -> float:
-    return 10 * math.log10(sum(10 ** (0.1 * level) for level in levels) / len(levels))
 
 
 def k1(difference: float) -> float:

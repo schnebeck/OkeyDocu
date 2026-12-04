@@ -149,3 +149,5 @@ texts:
   "symbols of quantities after ISO 80000, the index names what was measured": "Formelzeichen nach ISO 80000, der Index nennt die Messgröße"
   "Test report{% if asset.basis %} to {{ asset.basis }}{% endif %}": "Prüfprotokoll{% if asset.basis %} nach {{ asset.basis }}{% endif %}"
   "Test basis": "Prüfgrundlage"
+  "Inspection areas": "Prüfbereiche"
+  "Class": "Klasse"
