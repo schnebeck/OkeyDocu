@@ -9,7 +9,7 @@
 """Run from the checkout: `python3 tools/pce428-svg.py`. Writes `front.svg` next to the
 driver. Drawn after measures taken off the maker's front view, the case outline row by row and
 the keys by their edges, in shapes and colours of its own: no part of a maker's picture and no
-logo. One unit is one pixel of the front panel as the manual shows it, 411 by 1049. Every part
+logo; keys, lights and the microphone after photos of the meter itself. One unit is one pixel of the front panel as the manual shows it, 411 by 1049. Every part
 a guide points at carries an id: `lcd`, `key-menu`, `key-start`, `microphone` and so on. The
 display is left blank; the program draws what it shows."""
 
@@ -21,10 +21,12 @@ sys.path.insert(0, str(ROOT))
 from okeydocu.devices.pce.panel import HEIGHT, KEYS, LCD, OFFSET, WIDTH  # noqa: E402
 
 OUT = ROOT / "okeydocu/devices/pce/panel"
-WHITE, ORANGE, FACE = "#f2f4f6", "#f5a623", "#0d0f12"
+WHITE, ORANGE, FACE = "#f2f4f6", "#f39c12", "#0d0f12"
+KEY, KEY_EDGE, INK = "#eceff1", "#9aa0a6", "#15171a"
 SANS = "font-family=\"DejaVu Sans, Arial, sans-serif\""
 DX, DY = OFFSET
 CENTRE = 205.5 + DX
+CASE_TOP = -233  # where the microphone's nut sits on the case, in panel units
 
 # The case, half its width by height, measured off the front view (panel units).
 CASE = ((-233, 66), (-185, 81), (-148, 92), (-112, 109), (-75, 125), (-39, 142), (0, 166),
@@ -82,30 +84,36 @@ def defs() -> str:
 
 
 def microphone() -> list[str]:
-    """The rod with the capsule on top and the preamplifier's collar at the case."""
-    rod, collar = 37.5, 49.5
-    top, collar_top, collar_foot = -835 + DY, -306 + DY, -228 + DY
-    return [
-        '<g id="microphone">',
-        f'<rect x="{CENTRE - rod:.1f}" y="{top + 18:.1f}" width="{2 * rod:.1f}"'
-        f' height="{collar_top - top - 18:.1f}" fill="url(#metal)" stroke="#5b6066"'
-        ' stroke-width="2"/>',
-        f'<rect x="{CENTRE - rod:.1f}" y="{top:.1f}" width="{2 * rod:.1f}" height="40"'
-        ' rx="10" fill="url(#grille)" stroke="#3d4146" stroke-width="2"/>',
-        f'<line x1="{CENTRE - rod + 6:.1f}" y1="{top + 58:.1f}" x2="{CENTRE + rod - 6:.1f}"'
-        f' y2="{top + 58:.1f}" stroke="#80868c" stroke-width="2"/>',
-        f'<rect id="preamp" x="{CENTRE - collar:.1f}" y="{collar_top:.1f}"'
-        f' width="{2 * collar:.1f}" height="{collar_foot - collar_top:.1f}" rx="6"'
-        ' fill="url(#metal)" stroke="#5b6066" stroke-width="2"/>',
-        '</g>',
-    ]
+    """From the case up, as on the photo: a black ring, the knurled nut, a neck, the sleeve of
+    the preamplifier and the rod to the capsule, 0.26 of the case's length all told."""
+    parts = ['<g id="microphone">']
+    top = CASE_TOP
+    for name, height, half, fill in (("ring", 14, 46, "#1b1d20"), ("nut", 54, 49, "url(#metal)"),
+                                      ("neck", 32, 39, "url(#metal)"),
+                                      ("sleeve", 57, 45, "url(#metal)"),
+                                      ("rod", 197, 38.5, "url(#metal)")):
+        top -= height
+        ident = ' id="preamp"' if name == "sleeve" else ""
+        parts.append(f'<rect{ident} x="{CENTRE - half:.1f}" y="{top + DY:.1f}"'
+                     f' width="{2 * half:.1f}" height="{height}" rx="3" fill="{fill}"'
+                     ' stroke="#5b6066" stroke-width="2"/>')
+        if name == "nut":  # the knurl
+            parts += [f'<line x1="{CENTRE + offset:.1f}" y1="{top + 6 + DY:.1f}"'
+                      f' x2="{CENTRE + offset:.1f}" y2="{top + height - 6 + DY:.1f}"'
+                      ' stroke="#7d838a" stroke-width="2"/>' for offset in range(-40, 44, 8)]
+    parts.append(f'<rect x="{CENTRE - 38.5:.1f}" y="{top + DY:.1f}" width="77" height="14"'
+                 ' rx="6" fill="url(#grille)" stroke="#3d4146" stroke-width="2"/>')
+    parts.append('</g>')
+    return parts
 
 
 def case() -> list[str]:
     bottom = (f"Q{CENTRE + 200:.1f},{1126 + DY:.1f} {CENTRE + 150:.1f},{1128 + DY:.1f}"
               f" L{CENTRE - 150:.1f},{1128 + DY:.1f} Q{CENTRE - 200:.1f},{1126 + DY:.1f}"
               f" {CENTRE - 205:.1f},{1110 + DY:.1f}")
-    parts = [f'<path id="case" d="{outline(CASE, bottom)}" fill="url(#case)"'
+    parts = [f'<rect x="{CENTRE - 150:.1f}" y="{1104 + DY:.1f}" width="300" height="40"'
+             ' rx="10" fill="#1b1d20"/>',
+             f'<path id="case" d="{outline(CASE, bottom)}" fill="url(#case)"'
              ' stroke="#0f2552" stroke-width="3"/>']
     top, foot = BUMPER
     for side in (-1, 1):
@@ -136,21 +144,21 @@ def face() -> list[str]:
             f" L{CENTRE - 100:.1f},{1048 + DY:.1f} Q{CENTRE - 160:.1f},{1046 + DY:.1f}"
             f" {CENTRE - 178:.1f},{1000 + DY:.1f}")
     return [f'<path id="face" d="{top} {right} {foot} {left} Z" fill="{FACE}"/>',
-            f'<circle id="led" cx="{CENTRE:.1f}" cy="{64 + DY:.1f}" r="7" fill="#5a1a14"'
-            ' stroke="#2a0c09" stroke-width="2"/>',
-            f'<path d="M{48 + DX},{192 + DY} Q{110 + DX},{140 + DY} {232 + DX},{136 + DY}"'
-            f' fill="none" stroke="{ORANGE}" stroke-width="6" stroke-linecap="round"/>']
+            f'<circle cx="{CENTRE:.1f}" cy="{72 + DY:.1f}" r="16" fill="#2ee86a"'
+            ' fill-opacity="0.25"/>',
+            f'<circle id="led" cx="{CENTRE:.1f}" cy="{72 + DY:.1f}" r="8" fill="#5df58f"/>']
 
 
 def key(element: str, box, label: str = "", size: int = 15) -> list[str]:
     x0, y0, x1, y1 = box
+    fill, edge = (ORANGE, "#c27606") if element == "key-power" else (KEY, KEY_EDGE)
     parts = [f'<rect id="{element}" x="{x0 + DX}" y="{y0 + DY}" width="{x1 - x0}"'
-             f' height="{y1 - y0}" rx="11" fill="#14171b" stroke="{WHITE}"'
+             f' height="{y1 - y0}" rx="12" fill="{fill}" stroke="{edge}"'
              ' stroke-width="2.5"/>']
     lines = label.split("|") if label else []
     for number, line in enumerate(lines):
         offset = (number - (len(lines) - 1) / 2) * (size + 3)
-        parts.append(text((x0 + x1) / 2, (y0 + y1) / 2 + offset, line, size))
+        parts.append(text((x0 + x1) / 2, (y0 + y1) / 2 + offset, line, size, INK))
     return parts
 
 
@@ -162,32 +170,39 @@ def arrow(box, direction: str) -> str:
               "left": ((cx - r, cy), (cx + r * 0.8, cy - r), (cx + r * 0.8, cy + r)),
               "right": ((cx + r, cy), (cx - r * 0.8, cy - r), (cx - r * 0.8, cy + r))}
     path = " ".join(f"{x:.1f},{y:.1f}" for x, y in points[direction])
-    return f'<polygon points="{path}" fill="{ORANGE}"/>'
+    return f'<polygon points="{path}" fill="{INK}"/>'
 
 
 def symbols() -> list[str]:
-    """Power and backlight are drawn as symbols, the rest as words or arrows."""
-    x0, y0, x1, y1 = KEYS["key-power"]
-    cx, cy = (x0 + x1) / 2 + DX, (y0 + y1) / 2 + DY
+    """Power, backlight, enter and start are drawn as symbols, the rest as words or arrows."""
+    def centre(element, down=0.0):
+        x0, y0, x1, y1 = KEYS[element]
+        return (x0 + x1) / 2 + DX, (y0 + y1) / 2 + DY + down
+
+    cx, cy = centre("key-power", 2)
     parts = [f'<path d="M{cx - 9:.1f},{cy - 9:.1f} A13,13 0 1 0 {cx + 9:.1f},{cy - 9:.1f}"'
              f' fill="none" stroke="{WHITE}" stroke-width="3.5" stroke-linecap="round"/>',
              f'<line x1="{cx:.1f}" y1="{cy - 17:.1f}" x2="{cx:.1f}" y2="{cy - 2:.1f}"'
              f' stroke="{WHITE}" stroke-width="3.5" stroke-linecap="round"/>']
-    x0, y0, x1, y1 = KEYS["key-light"]
-    cx, cy = (x0 + x1) / 2 + DX, (y0 + y1) / 2 + DY
-    parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="6" fill="none" stroke="{WHITE}"'
-                 ' stroke-width="2.5"/>')
-    for step in range(8):
-        dx, dy = [(0, -1), (0.71, -0.71), (1, 0), (0.71, 0.71), (0, 1), (-0.71, 0.71),
-                  (-1, 0), (-0.71, -0.71)][step]
-        parts.append(f'<line x1="{cx + dx * 10:.1f}" y1="{cy + dy * 10:.1f}"'
-                     f' x2="{cx + dx * 15:.1f}" y2="{cy + dy * 15:.1f}" stroke="{WHITE}"'
-                     ' stroke-width="2.5" stroke-linecap="round"/>')
-    x0, y0, x1, y1 = KEYS["key-enter"]
-    cx, cy = (x0 + x1) / 2 + DX, (y0 + y1) / 2 + DY + 12
+    cx, cy = centre("key-light", 3)  # a light bulb with rays
+    parts += [f'<path d="M{cx - 6:.1f},{cy + 4:.1f} Q{cx - 11:.1f},{cy - 4:.1f}'
+              f' {cx:.1f},{cy - 11:.1f} Q{cx + 11:.1f},{cy - 4:.1f} {cx + 6:.1f},{cy + 4:.1f} Z"'
+              f' fill="none" stroke="{INK}" stroke-width="2.2"/>',
+              f'<line x1="{cx - 5:.1f}" y1="{cy + 8:.1f}" x2="{cx + 5:.1f}" y2="{cy + 8:.1f}"'
+              f' stroke="{INK}" stroke-width="2.2"/>']
+    for dx, dy in ((0, -1), (0.8, -0.6), (-0.8, -0.6), (1, 0), (-1, 0)):
+        parts.append(f'<line x1="{cx + dx * 15:.1f}" y1="{cy - 4 + dy * 15:.1f}"'
+                     f' x2="{cx + dx * 20:.1f}" y2="{cy - 4 + dy * 20:.1f}" stroke="{INK}"'
+                     ' stroke-width="2" stroke-linecap="round"/>')
+    cx, cy = centre("key-enter")
     parts.append(f'<path d="M{cx + 16:.1f},{cy - 8:.1f} V{cy:.1f} H{cx - 14:.1f}'
                  f' M{cx - 7:.1f},{cy - 6:.1f} L{cx - 15:.1f},{cy:.1f} L{cx - 7:.1f},{cy + 6:.1f}"'
-                 f' fill="none" stroke="{WHITE}" stroke-width="2.5" stroke-linejoin="round"/>')
+                 f' fill="none" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>')
+    cx, cy = centre("key-start")  # a bar and a triangle: start and stop
+    parts += [f'<rect x="{cx - 13:.1f}" y="{cy - 11:.1f}" width="4" height="22" fill="{INK}"/>',
+              f'<polygon points="{cx - 5:.1f},{cy - 11:.1f} {cx + 13:.1f},{cy:.1f}'
+              f' {cx - 5:.1f},{cy + 11:.1f}" fill="none" stroke="{INK}" stroke-width="2.5"'
+              ' stroke-linejoin="round"/>']
     return parts
 
 
@@ -201,18 +216,17 @@ def front() -> str:
                  ' stroke-width="3"/>')
     parts += [text(205.5, 296, "SOUND LEVEL METER", 24, weight="normal"),
               text(205.5, 330, "PCE-428", 24, weight="normal"),
-              text(101, 733, "CLASS II", 22, ORANGE, "normal")]
+              text(101, 733, "CLASS II", 22, WHITE, "normal")]
     parts += key("key-power", KEYS["key-power"])
     parts += key("key-esc", KEYS["key-esc"], "ESC")
-    parts += key("key-enter", KEYS["key-enter"], "ENTER", 13)[:1]
-    parts.append(text(317, 790, "ENTER", 13))
+    parts += key("key-enter", KEYS["key-enter"])
     for element, direction in (("key-up", "up"), ("key-down", "down"), ("key-left", "left"),
                                ("key-right", "right")):
         parts += key(element, KEYS[element])
         parts.append(arrow(KEYS[element], direction))
     parts += key("key-light", KEYS["key-light"])
     parts += key("key-menu", KEYS["key-menu"], "MENU")
-    parts += key("key-start", KEYS["key-start"], "STOP|START", 13)
+    parts += key("key-start", KEYS["key-start"])
     parts += symbols()
     parts.append("</svg>")
     return "\n".join(parts) + "\n"

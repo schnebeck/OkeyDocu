@@ -26,3 +26,23 @@ texts:
   "Noise emission: calibration check after the series missing": "Geräuschemission: Kalibrierprüfung nach der Messreihe fehlt"
   "Noise emission: calibration drifted by {drift} dB, the series is void": "Geräuschemission: Kalibrierung um {drift} dB verschoben, die Messreihe ist ungültig"
   "Calibrator of class {found}: the norms ask for class 1": "Kalibrator der Klasse {found}: Die Normen verlangen Klasse 1"
+  # At the workplace
+  Background noise: Fremdgeräusch
+  Sound pressure level at the workplace: Schalldruckpegel am Arbeitsplatz
+  Workplace at the machine: Arbeitsplatz an der Maschine
+  Profiles: Profile
+  Machine off: Maschine aus
+  Machine on: Maschine an
+  Machine: Maschine
+  Main source: Hauptquelle
+  "At least 6 dB below the level with the machine running for class 2, 3 dB for class 3 (EN ISO 11202, 6.4).": "Mindestens 6 dB unter dem Pegel bei laufender Maschine für Klasse 2, 3 dB für Klasse 3 (EN ISO 11202, 6.4)."
+  "Each repetition: machine off and on again, microphone set anew, the same time (EN ISO 11202, 11.2.2).": "Jede Wiederholung: Maschine aus und wieder an, Mikrofon neu setzen, gleiche Messzeit (EN ISO 11202, 11.2.2)."
+  "Once per campaign: MENU, Measurement, Profile 1 A, Fast, LEQ; Profile 2 C, Fast, PEAK; Profile 3 A, Fast, MAX. Integration time 30 s, or whole working cycles.": "Einmal je Kampagne: MENU, Messung, Profil 1 A, Schnell, LEQ; Profil 2 C, Schnell, PEAK; Profil 3 A, Schnell, MAX. Integrationszeit 30 s oder ganze Arbeitszyklen."
+  "Set the microphone on its tripod at the workplace, the operator away: standing 1.55 m above the floor, seated 0.80 m above the middle of the seat, pointing at the main source (EN ISO 11202, 10). With the operator there: 0.20 m beside the middle of the head, on the louder side.": "Setzen Sie das Mikrofon auf dem Stativ an den Arbeitsplatz, ohne Bediener: stehend 1,55 m über dem Boden, sitzend 0,80 m über der Sitzmitte, auf die Hauptquelle gerichtet (EN ISO 11202, 10). Mit Bediener: 0,20 m neben der Kopfmitte, auf der lauteren Seite."
+  "Stand at least 0.5 m aside and behind the tripod, never between machine and microphone.": "Treten Sie mindestens 0,5 m zur Seite hinter das Stativ, nie zwischen Maschine und Mikrofon."
+  "Press STOP/START once: the levels start from zero and the measurement stops by itself after the integration time. Note anything that disturbs it, such as a forklift or a door.": "Drücken Sie einmal STOP/START: Die Pegel beginnen bei null, die Messung endet nach der Integrationszeit von selbst. Notieren Sie Störungen wie einen Stapler oder eine Tür."
+  "Switch to the screen of the three profiles with the arrow keys and read L_Aeq, L_Cpeak and L_AFmax.": "Schalten Sie mit den Pfeiltasten auf den Bildschirm der drei Profile und lesen Sie L_Aeq, L_Cpeak und L_AFmax ab."
+  "Switch the machine off; everything else around runs as it does while measuring.": "Schalten Sie die Maschine aus; alles andere ringsum läuft wie beim Messen."
+  "Run the machine in the operating state to be declared, warmed up and steady; do not measure its start.": "Lassen Sie die Maschine im anzugebenden Betriebszustand laufen, warm und gleichmäßig; den Anlauf nicht mitmessen."
+  Operating state: Betriebszustand
+  such as full load, 50 Hz: etwa Volllast, 50 Hz

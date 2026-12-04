@@ -446,6 +446,14 @@ lists:
     label: N terminal
     help: Where the RCD has its N terminals, seen from the front.
     values: [right, left]
+  posture:
+    label: Posture
+    help: >-
+      How the operator works at the workplace, which sets where the microphone goes (EN ISO
+      11202, 10): standing 1.55 m above the floor, seated 0.80 m above the middle of the
+      seat, along a path at points at most 2 m apart, without a fixed workplace at four
+      points 1 m round the machine.
+    values: [standing, seated, path, no fixed workplace]
   conductor_material:
     label: Conductor material
     values: [Cu, Al]

@@ -77,7 +77,7 @@ class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, R
                  repeat: bool = False, simulated: bool = False, sensor=None):
         super().__init__(parent)
         info = driver_info(driver)
-        self.app = app
+        self.app, self.campaign_id = app, campaign_id
         self.base_guide = self.guide = info.guide(function)
         self.repeat = repeat
         self.root = app.service.campaign(campaign_id)["asset_id"]

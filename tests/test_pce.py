@@ -11,8 +11,9 @@ from datetime import date, datetime
 import pytest
 
 from okeydocu.campaign.areas import NOISE_EMISSION, area_of
+from okeydocu.campaign.noise_checks import operating_states
 from okeydocu.campaign.records import MANUAL
-from okeydocu.devices import driver_info
+from okeydocu.devices import LiveReading, driver_info
 from okeydocu.devices.guide import READ
 from okeydocu.devices.pce import info
 from okeydocu.l10n import tr, value_text
@@ -110,6 +111,27 @@ def test_the_guide_reads_the_level_and_files_it_as_the_meters(window, app, machi
     guide.take_read.click()
     row, = app.service.measurements(created)
     assert (row["function"], row["device_serial"]) == ("spl_check", METER_SERIAL)
+
+
+def test_a_reading_at_the_workplace_carries_its_operating_state_and_offers_it_again(
+        window, app, machine):
+    created = opened(app, machine)
+    owner = app.db.asset(machine)["customer_id"]
+    place = app.db.add_asset(owner, "workplace", "Front", parent_id=machine)
+    guide = MeasuringWindow(app, created, info.METER_KEY, "spl_workplace", place)
+    guide.go_to(READ)
+    form = guide.read_form
+    for row, text in zip(form.rows, ("58.8", "77.6", "", "30")):
+        row[0].setText(text)
+    assert form.measurement("spl_workplace") is None  # the state is asked first
+    form.state.setEditText("Full load")
+    taken = form.measurement("spl_workplace")
+    assert [(p.key, p.value) for p in taken.parameters] == [("operating_state", "Full load")]
+    app.service.receive(created, LiveReading(taken, datetime(2026, 3, 2, 9, 5)))
+    guide.go_to(READ)
+    assert operating_states(app.service, created) == ["Full load"]
+    assert form.state.itemText(0) == "Full load"
+    guide.close()
 
 
 def test_the_stations_put_windscreen_and_calibrator_on_the_microphone(window, app, machine):

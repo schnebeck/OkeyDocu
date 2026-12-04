@@ -21,6 +21,7 @@ from html import escape
 from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..campaign.conductor_limit import conductor_limit
+from ..campaign.noise_checks import operating_states
 from ..campaign.line_conductors import LINE_CONDUCTORS, Conductors
 from ..campaign.winding_limits import winding_limits
 from ..devices import LiveReading
@@ -68,8 +69,14 @@ class ReadStation:
             " exceeded, write \">\" before the number.")) + "</p>")
         self.read_done.setText("")
         self.read_form.show_readouts(self.guide.readout, self._proposed_limits(),
-                                     self._paths())
+                                     self._paths(), self._states())
         self.read_form.tick(self.read_paths)
+
+    def _states(self) -> list[str] | None:
+        """The operating states typed in so far in this campaign, where the guide asks one."""
+        if not self.guide.asks_state:
+            return None
+        return operating_states(self.app.service, self.campaign_id)
 
     def _paths(self) -> tuple[str, ...]:
         """The pairs of the guide the test point has the conductors for."""

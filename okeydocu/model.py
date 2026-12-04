@@ -82,6 +82,7 @@ class Parameter:
 
 
 CONDUCTOR = "conductor"
+OPERATING_STATE = "operating_state"  # the machine's state a noise reading was taken in
 
 
 def is_conductor(parameter: "Parameter") -> bool:

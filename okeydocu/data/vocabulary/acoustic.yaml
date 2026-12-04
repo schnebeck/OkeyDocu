@@ -16,6 +16,16 @@ quantities:
 
 results:
   l_cal: {symbol: L_cal, quantity: sound_level, name: Level read with the calibrator}
+  l_aeq: {symbol: L_Aeq, quantity: sound_level, name: A-weighted equivalent sound pressure level}
+  l_cpeak: {symbol: L_Cpeak, quantity: sound_level, name: C-weighted peak sound pressure level}
+  l_afmax: {symbol: L_AFmax, quantity: sound_level, name: "Highest A-weighted level, fast"}
+  t_meas: {symbol: T, quantity: time, name: Measuring time}
 
 functions:
   spl_check: {symbol: Cal, name: Calibration check}
+  spl_background: {symbol: L''pA, name: Background noise, conditions: [t_meas]}
+  spl_workplace: {symbol: L'pA, name: Sound pressure level at the workplace,
+                  conditions: [t_meas]}
+
+settings:
+  operating_state: {name: Operating state}

@@ -8,8 +8,9 @@
 
 """Run from the checkout: `python3 tools/sc43-svg.py`. Writes `calibrator.svg` next to the
 meter's drawing. The case is 130 by 60 mm (maker's data sheet), drawn at 4 units to the
-millimetre; the opening takes a 1/2 inch microphone. Shapes and colours are the program's own,
-after the maker's photo, without its logo. Every part a guide points at carries an id:
+millimetre; the opening takes a 1/2 inch microphone. Ring, field, lights and keys are placed
+after a photo of the calibrator beside a folding rule. Shapes and colours are the program's
+own, without the maker's logo. Every part a guide points at carries an id:
 `opening`, `led-94`, `led-104`, `led-114`, `led-battery`, `key-level`, `key-power`."""
 
 import sys
@@ -45,51 +46,58 @@ def defs() -> str:
 def case() -> list[str]:
     return [f'<rect x="3" y="3" width="{W - 6}" height="{H - 6}" rx="38" fill="url(#shell)"'
             ' stroke="#5d6165" stroke-width="3"/>',
-            f'<path d="M41,4 H{W - 41} Q{W - 8},4 {W - 5},22 H5 Q8,4 41,4 Z" fill="{ORANGE}"/>',
-            f'<line x1="8" y1="22" x2="{W - 8}" y2="22" stroke="#b9661a" stroke-width="2"/>']
+            # The band round its back shows only at the long edges in a view from the front.
+            f'<path d="M41,4 H{W - 41} Q{W - 12},4 {W - 7},12 H7 Q12,4 41,4 Z" fill="{ORANGE}"/>',
+            f'<path d="M41,{H - 4} H{W - 41} Q{W - 12},{H - 4} {W - 7},{H - 12} H7'
+            f' Q12,{H - 4} 41,{H - 4} Z" fill="{ORANGE}"/>']
 
 
 def opening() -> list[str]:
+    """The grey ring, 49 mm across, nearly the height of the case; in it a black ring of
+    27.5 mm round the bore of 12 mm."""
     cx, cy, radius = OPENING
     return ['<g id="opening">',
-            f'<circle cx="{cx}" cy="{cy}" r="{radius + 40}" fill="url(#ring)"'
-            ' stroke="#6c7074" stroke-width="2"/>',
-            f'<circle cx="{cx}" cy="{cy}" r="{radius + 20}" fill="#2b2d30"'
-            ' stroke="#17181a" stroke-width="2"/>',
+            f'<circle cx="{cx}" cy="{cy}" r="98" fill="url(#ring)" stroke="#6c7074"'
+            ' stroke-width="2"/>',
+            f'<circle cx="{cx}" cy="{cy}" r="80" fill="none" stroke="#a3a7aa"'
+            ' stroke-width="2"/>',
+            f'<circle cx="{cx}" cy="{cy}" r="55" fill="#2b2d30" stroke="#17181a"'
+            ' stroke-width="2"/>',
             f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="url(#bore)"/>',
             '</g>']
 
 
 def panel() -> list[str]:
-    left, top, right, bottom = 262, 46, 498, 212
-    parts = [f'<path d="M{left + 40},{top} H{right - 14} Q{right},{top} {right},{top + 14}'
-             f' V{bottom - 14} Q{right},{bottom} {right - 14},{bottom} H{left + 40}'
-             f' Q{left - 6},{bottom} {left - 6},{(top + bottom) / 2}'
-             f' Q{left - 6},{top} {left + 40},{top} Z" fill="{FACE}"/>',
-             text(390, 74, "SOUND CALIBRATOR", 15),
-             text(390, 93, "PCE-SC 43", 15)]
+    """The black field beside the ring, its edge towards the ring curved round it; lights,
+    words and keys where the photo has them."""
+    left, top, right, bottom = 220, 32, 488, 222
+    parts = [f'<path d="M{left},{top} H{right - 18} Q{right},{top} {right},{top + 18}'
+             f' V{bottom - 18} Q{right},{bottom} {right - 18},{bottom} H{left}'
+             f' Q{left + 16},{(top + bottom) / 2} {left},{top} Z" fill="{FACE}"/>',
+             text(371, 82, "SOUND CALIBRATOR", 14),
+             text(371, 99, "PCE-SC 43", 14)]
     for number, level in enumerate((94, 104, 114)):
-        y = 122 + number * 26
+        y = 125 + number * 25
         lit = level == 94
-        parts.append(f'<rect id="led-{level}" x="285" y="{y - 5}" width="16" height="10"'
-                     f' rx="2" fill="{GREEN if lit else WHITE}"/>')
-        parts.append(text(309, y, str(level), 16, anchor="start"))
-    parts.append(text(296, 196, "dB", 14, weight="bold"))
-    parts += [f'<rect id="key-level" x="370" y="146" width="44" height="44" rx="6"'
+        parts.append(f'<rect id="led-{level}" x="286" y="{y - 6}" width="14" height="12"'
+                     f' rx="2" fill="{GREEN if lit else "#3a3d41"}"/>')
+        parts.append(text(310, y, str(level), 15, anchor="start"))
+    parts.append(text(293, 200, "dB", 13, weight="bold"))
+    parts += [f'<rect id="key-level" x="356" y="158" width="40" height="40" rx="7"'
               f' fill="{WHITE}" stroke="#c9ccd0" stroke-width="2"/>',
               # Two arrows meeting in the middle: the level steps on.
-              '<path d="M380,156 L389,165 M389,165 V158 M389,165 H382'
-              ' M404,180 L395,171 M395,171 V178 M395,171 H402" stroke="#17181a"'
-              ' stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-              f'<rect id="key-power" x="436" y="146" width="44" height="44" rx="6"'
+              '<path d="M366,168 L374,176 M374,176 V170 M374,176 H368'
+              ' M386,188 L378,180 M378,180 V186 M378,180 H384" stroke="#17181a"'
+              ' stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+              f'<rect id="key-power" x="421" y="157" width="42" height="42" rx="7"'
               f' fill="{FACE}" stroke="{WHITE}" stroke-width="2.5"/>',
-              f'<path d="M451,162 A11,11 0 1 0 465,162" fill="none" stroke="{WHITE}"'
-              ' stroke-width="3" stroke-linecap="round"/>',
-              f'<line x1="458" y1="155" x2="458" y2="168" stroke="{WHITE}" stroke-width="3"'
+              f'<path d="M435,172 A10,10 0 1 0 449,172" fill="none" stroke="{WHITE}"'
+              ' stroke-width="2.8" stroke-linecap="round"/>',
+              f'<line x1="442" y1="165" x2="442" y2="177" stroke="{WHITE}" stroke-width="2.8"'
               ' stroke-linecap="round"/>',
-              f'<rect id="led-battery" x="450" y="124" width="16" height="9" rx="2"'
+              f'<rect id="led-battery" x="446" y="137" width="13" height="10" rx="2"'
               f' fill="{GREEN}"/>',
-              f'<rect x="451" y="113" width="14" height="7" rx="1" fill="none"'
+              f'<rect x="447" y="124" width="11" height="7" rx="1" fill="none"'
               f' stroke="{WHITE}" stroke-width="1.5"/>']
     return parts
 

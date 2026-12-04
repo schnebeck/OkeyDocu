@@ -415,6 +415,17 @@ for a check before and after each series, the two within 0.5 dB, or the series i
 (`campaign/noise_checks.py`, after EN ISO 11202, 4.2). A calibrator of a class below 1 is named
 as a departure in the head, without blocking.
 
+At the workplace the meter takes two guided readings (EN ISO 11202): the background noise
+with the machine off and the level with it running, each giving L_Aeq, L_Cpeak, L_AFmax and the
+measuring time. The meter is set up once with three profiles, so one run shows all three. A
+workplace is an element of its own below the machine (kind `workplace`), stating the posture,
+which sets the height of the microphone, and the nearest and farthest distance to the main
+source, which the environmental correction K3 needs. Beside the meter the guide draws the
+workplace (`ui/test_object_workplace.py`): machine and main source, the microphone on its tripod
+at the height of the head, the operator only outlined. A guide that `asks_state` takes the
+machine's operating state with the figures, stored as the parameter `operating_state`; the read
+form offers the states typed so far in the campaign, so repetitions keep one wording.
+
 ### PROFITEST PRIME
 
 USB CDC at 115200 8N1 or Bluetooth over an RFCOMM socket (channel 1). The inspector only chooses the

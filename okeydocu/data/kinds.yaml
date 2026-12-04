@@ -154,6 +154,10 @@ kinds:
      features: [Test object, Measurement type, Measuring points]}
   - {key: measuring_point, label: Measuring point, icon: measuring_point,
      izytron: 242}
+  - {key: workplace, label: Workplace, icon: workplace,
+     features: [{key: posture, label: Posture, list: posture},
+                {key: source_near, label: Nearest distance to the main source, unit: m},
+                {key: source_far, label: Farthest distance to the main source, unit: m}]}
 
 lists:
   Cable type: cable_type

@@ -14,8 +14,11 @@ lower class is said as a departure, which the report names, not as a block."""
 
 from __future__ import annotations
 
+import json
+
 from ..devices import driver_info
 from ..l10n import tr, value_text
+from ..model import OPERATING_STATE
 
 CHECK = "spl_check"  # the measuring function of a calibration check
 LEVEL = "l_cal"  # the level read with the calibrator on the microphone
@@ -34,6 +37,16 @@ def check_levels(service, campaign_id: int) -> list[float]:
         if found is not None:
             levels.append(found)
     return levels
+
+
+def operating_states(service, campaign_id: int) -> list[str]:
+    """The operating states readings of the campaign were taken in, first typed first."""
+    found: list[str] = []
+    for row in service.measurements(campaign_id):
+        for parameter in json.loads(row["parameters_json"]):
+            if parameter.get("key") == OPERATING_STATE and parameter["value"] not in found:
+                found.append(parameter["value"])
+    return found
 
 
 def noise_blockers(service, campaign_id: int) -> list[str]:

@@ -134,6 +134,7 @@ class Guide:
     # The pairs of conductors a meter read by eye is moved between, one reading each, such
     # as L1-PE; those the test point lacks are left out.
     paths: tuple[str, ...] = ()
+    asks_state: bool = False  # the machine's operating state is typed in with the figures
 
     def kinds(self) -> tuple[str, ...]:
         return tuple(station.kind for station in self.flow)

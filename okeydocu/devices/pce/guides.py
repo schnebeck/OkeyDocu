@@ -10,12 +10,17 @@
 check with the calibrator on every microphone before and after each series (EN ISO 11202,
 4.2). Before the series the meter is adjusted to the calibrator's level where it reads
 otherwise; after it, it is only read, never adjusted, so the drift between the two shows. The
-windscreen comes off for the check and goes back on for every measurement."""
+windscreen comes off for the check and goes back on for every measurement.
+
+At the workplace the background noise is taken with the machine off, then the level with it
+running, each in an operating state typed in with the figures (EN ISO 11202, 6.4, 10, 11).
+The meter is set up once with three profiles, so one run gives L_Aeq, L_Cpeak and L_AFmax."""
 
 from __future__ import annotations
 
 from ...l10n import N_
-from ..guide import MEASURE, PLACE, PREPARE, READ, Action, Guide, Readout, Station
+from ..guide import CONFIGURE, MEASURE, PLACE, PREPARE, READ, Action, Guide, Readout, \
+    Station
 
 WINDSCREEN_OFF = Action(("windscreen",), N_(
     "Take the windscreen off the microphone."))
@@ -52,7 +57,65 @@ CHECK = Guide(
           Station(READ, attached=("calibrator",))),
     readout=(Readout("l_cal", "L", ("dB",), 0, 199.9),))
 
-GUIDES = {CHECK.function: CHECK}
+# Set up once per campaign, with the measurement stopped (meter manual 7.3).
+PROFILES = Action(("key-menu", "key-enter"), N_(
+    "Once per campaign: MENU, Measurement, Profile 1 A, Fast, LEQ; Profile 2 C, Fast, PEAK;"
+    " Profile 3 A, Fast, MAX. Integration time 30 s, or whole working cycles."))
+MICROPHONE = Action(("microphone",), N_(
+    "Set the microphone on its tripod at the workplace, the operator away: standing 1.55 m"
+    " above the floor, seated 0.80 m above the middle of the seat, pointing at the main"
+    " source (EN ISO 11202, 10). With the operator there: 0.20 m beside the middle of the"
+    " head, on the louder side."))
+STEP_ASIDE = Action((), N_(
+    "Stand at least 0.5 m aside and behind the tripod, never between machine and"
+    " microphone."))
+RUN = Action(("key-start",), N_(
+    "Press STOP/START once: the levels start from zero and the measurement stops by itself"
+    " after the integration time. Note anything that disturbs it, such as a forklift or a"
+    " door."))
+THREE = Action(("key-up", "key-down", "lcd"), N_(
+    "Switch to the screen of the three profiles with the arrow keys and read L_Aeq, L_Cpeak"
+    " and L_AFmax."))
+MACHINE_OFF = Action((), N_(
+    "Switch the machine off; everything else around runs as it does while measuring."))
+MACHINE_ON = Action((), N_(
+    "Run the machine in the operating state to be declared, warmed up and steady; do not"
+    " measure its start."))
+
+BACKGROUND = Guide(
+    "spl_background", N_("Background noise"), None, "workplace", N_("Workplace at the machine"),
+    (), live=None,
+    selector_note=N_("At least 6 dB below the level with the machine running for class 2, 3 dB"
+                     " for class 3 (EN ISO 11202, 6.4)."),
+    steps=(RUN, THREE),
+    flow=(Station(PLACE, attached=("windscreen",)),
+          Station(CONFIGURE, N_("Profiles"), (PROFILES,), attached=("windscreen",)),
+          Station(PREPARE, N_("Machine off"), (MACHINE_OFF, MICROPHONE, STEP_ASIDE),
+                  attached=("windscreen",)),
+          Station(MEASURE, attached=("windscreen",)),
+          Station(READ, attached=("windscreen",))),
+    readout=(Readout("l_aeq", "L_Aeq", ("dB",), 0, 199.9),
+             Readout("l_cpeak", "L_Cpeak", ("dB",), 0, 199.9, optional=True),
+             Readout("t_meas", "T", ("s",), 1, 86400)))
+WORKPLACE = Guide(
+    "spl_workplace", N_("Sound pressure level at the workplace"), None, "workplace",
+    N_("Workplace at the machine"), (), live=None,
+    selector_note=N_("Each repetition: machine off and on again, microphone set anew, the same"
+                     " time (EN ISO 11202, 11.2.2)."),
+    steps=(RUN, THREE),
+    flow=(Station(PLACE, attached=("windscreen",)),
+          Station(CONFIGURE, N_("Profiles"), (PROFILES,), attached=("windscreen",)),
+          Station(PREPARE, N_("Machine on"), (MACHINE_ON, MICROPHONE, STEP_ASIDE),
+                  attached=("windscreen",)),
+          Station(MEASURE, attached=("windscreen",)),
+          Station(READ, attached=("windscreen",))),
+    readout=(Readout("l_aeq", "L_Aeq", ("dB",), 0, 199.9),
+             Readout("l_cpeak", "L_Cpeak", ("dB",), 0, 199.9),
+             Readout("l_afmax", "L_AFmax", ("dB",), 0, 199.9, optional=True),
+             Readout("t_meas", "T", ("s",), 1, 86400)),
+    asks_state=True)
+
+GUIDES = {guide.function: guide for guide in (CHECK, BACKGROUND, WORKPLACE)}
 
 
 def guide_for(function: str) -> Guide | None:

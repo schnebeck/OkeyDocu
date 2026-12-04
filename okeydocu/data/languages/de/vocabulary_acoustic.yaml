@@ -3,5 +3,9 @@ texts:
   Sound pressure level: Schalldruckpegel
   Level read with the calibrator: Pegel mit Kalibrator
   Calibration check: Kalibrierprüfung
+  A-weighted equivalent sound pressure level: A-bewerteter äquivalenter Dauerschallpegel
+  C-weighted peak sound pressure level: C-bewerteter Spitzenschalldruckpegel
+  "Highest A-weighted level, fast": "Höchster A-bewerteter Pegel, schnell"
+  Measuring time: Messzeit
   # Symbols
   Cal: Kal
