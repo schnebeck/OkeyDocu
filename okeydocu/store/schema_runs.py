@@ -114,6 +114,19 @@ CREATE TABLE campaign_areas (
 );
 """ + "".join(_frozen_with_its_campaign("campaign_areas"))
 
+# The measuring tasks chosen for a campaign, by their key in the catalogue. A task that brings
+# a test plan keeps the block its steps were assigned with.
+_CAMPAIGN_TASKS = """
+CREATE TABLE campaign_tasks (
+    id INTEGER PRIMARY KEY,
+    campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+    task TEXT NOT NULL,
+    block TEXT NOT NULL DEFAULT '',
+    chosen_at TEXT NOT NULL,
+    UNIQUE (campaign_id, task)
+);
+""" + "".join(_frozen_with_its_campaign("campaign_tasks"))
+
 # Measuring sites of noise measurement: a hall or a bay, measured once and used again. Each
 # qualification records how the site's equivalent absorption area A was found; the last one
 # counts. Sites belong to no customer: they are where the tester measures.

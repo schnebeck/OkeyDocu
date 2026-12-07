@@ -312,6 +312,62 @@ each.
 Only a campaign that inspected electrical safety starts the interval of its element anew, so a
 campaign for noise alone leaves the next electrical inspection where it was.
 
+### Measuring tasks
+
+A measuring task says what somebody in a role has to measure, by which rule, and what the
+program brings for it. Roles and tasks are data, `data/tasks.yaml`, read by
+`campaign/task_catalog.py`; the program knows none of them by name. A role states its title,
+what it does with the object and, by the way the object is supplied, where its measurements
+begin. A task names its role, the rule that asks for it by code and clause, its inspection
+area, and either a test plan by key or measuring functions in the order of the work; a
+function may state how often it is due and a condition that decides whether it is due at all.
+A role is offered once a task names it, so a further field of work enters by entries in the
+catalogue and by its plans, without a change to the program. The texts of the catalogue are
+English and translated like those of the plans.
+
+The tasks chosen for a campaign stand in `campaign_tasks`, sealed with it and frozen by
+triggers (`campaign/measuring_tasks.py`). Choosing a task assigns its plan, whose block the
+row keeps, and books its area, or takes it up again where it was omitted. A task goes as it
+came: with its plan, and with its area where no other task chosen names it and nothing was
+measured in it. A task something was measured or answered for stays. Removing a plan from the
+campaign takes the task that brought it along.
+
+The functions of a task are worked in the order given. One is done once it was measured as
+often as the task asks. One whose condition says no is left out; the conditions are functions
+of the program by name (`CONDITIONS`), each true, false, or not known yet. The next is the
+first open one of which nothing was measured, else the first open at all: so a check that
+frames a series comes first, and again once everything between is there.
+
+The card “Campaign → Measuring task …”, also behind “Choose …” at the heading of the section,
+chooses them (`ui/task_card.py`). It asks for the role
+with one button each; where the catalogue offers a single role, that one stands as a heading.
+Below, each task of the role has a tick, its rule, and what it brings: the steps of its plan
+or the number of its kinds of measurement. A campaign measures in one role, so taking another
+leaves the tasks of the first. A task begun keeps its tick and holds the role. Where the role
+states where its measurements begin, the card names how the object of the campaign is
+supplied and says it.
+
+The section “Measuring task” is the first of the side panel (`ui/task_panel.py`). It names the
+role, or says that no task is chosen yet. The test plans follow, a plan a task brought under
+the title and the rule of that task, any other under its own name; the list is as high as its
+plans and, without one, absent together with what runs and removes a plan. Each task measured
+function by function follows with its rule, its functions as numbered steps
+(`ui/step_list.py`), its note and what it has to declare. A step done carries the tick, one
+not due the dash, the next the arrow. The choice of the measure row shows the same functions
+with the same numbers; clicking a step sets its function there, and the function set there is
+the step marked as chosen. The functions are named as the guide of a booked instrument names
+them, else by the vocabulary. “Assign test plan …” stands last. An ended campaign shows the
+section without what changes it.
+
+A campaign can start with its tasks: the start dialog has a row “Measuring task”
+(`ui/task_choice.py`) that says role and number of what is chosen and opens the same card,
+there for the installation chosen, as the campaign does not exist yet. The keys wait in the
+row; creating the campaign chooses them, which assigns plans and books areas. Tasks chosen set
+the plan of the dialog to none, as they bring their plans; a plan picked beside them comes on
+top, unless a task brings that very plan. A repeat inspection and a campaign template bring
+their own list and close the row. The role is working knowledge, not a result: it stands in
+the section and in the status bar, and no report states it.
+
 ### Climate sensor
 
 `devices/climate/` reads a small Bluetooth LE thermometer and hygrometer, such as the Xiaomi
@@ -759,7 +815,8 @@ verdict (`ui/verdict_marks.py`) that differs in shape and colour, even when the 
 With a test plan, connection diagram and instructions of the step are above the measured values;
 the guided measurement leads through a measurement, and F1 shows help for the place (see Help).
 The status bar says the state in segments, so it is always in view (`ui/status_segments.py`):
-the campaign, open or ended; the instrument with its state in a word (`ui/instrument_state.py`),
+the campaign, open or ended; the role it measures in once a task is chosen, with the tasks in
+its tool tip; the instrument with its state in a word (`ui/instrument_state.py`),
 connected, not connected, paused, measuring for another campaign, read by eye, with a green or
 red mark for the connection and the sentence on what to do in its tool tip; the instrument
 clock while it asks for attention; and notes that depart from a rule without standing in the
@@ -1210,7 +1267,7 @@ plan's key; `plan_title` names them first, then each plan. The report shows each
 kind: points as in a repeat inspection, plan steps as steps.
 
 The campaign always shows structure and measurements. Its plans are in the side panel under
-“Test plans” with their progress (`ui/plan_list.py`). “Run” puts the plan in the place of
+“Measuring task” with their progress (`ui/plan_list.py`). “Run” puts the plan in the place of
 structure and table (`ui/plan_run.py`), with only that plan's steps in the wizard's list; a
 campaign started with a plan begins with it straight away.
 Nothing fixes the order: any plan may be run at any time, and running one sets a running plan

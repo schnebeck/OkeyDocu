@@ -1,0 +1,71 @@
+# OkeyDocu - okeydocu/data/tasks.yaml
+# Measuring tasks: what somebody has to measure in a role, and what the program brings for it.
+#
+# roles: who measures and to what end, in the order they are offered
+#   title:   the name of the role
+#   purpose: what the role does with the object, in a few words
+#   scope:   where the role's measurements begin, by how the object is supplied: `plug` for
+#            one with a plug, `fixed` for one connected for good
+# tasks: in the order of the work
+#   role:      the role the task belongs to
+#   title:     what is to be done
+#   basis:     the rule that asks for it, by code and clause; reads the same in every language
+#   area:      the inspection area the task belongs to
+#   plan:      the test plan that leads through the task, by its key
+#   functions: the measuring functions of the task in the order of the work; one may state
+#              `times`, how often it is due, and `when`, a condition of the program that
+#              decides whether it is due at all
+#   note:      what the list of functions does not say by itself
+#   declares:  what the task has to state in the end
+# `title`, `purpose`, `scope`, `note` and `declares` are English and translated by the
+# catalogues.
+roles:
+  manufacturer:
+    title: Manufacturer
+    purpose: Placing a machine on the market
+    scope:
+      plug: >-
+        Measured at the pins of the plug. Socket outlet and supply line at the place of use
+        are the installer's (DIN VDE 0100-600).
+      fixed: >-
+        Measured from the supply terminals of the machine. The connection at the place of use
+        is the installer's (DIN VDE 0100-600).
+
+tasks:
+- key: machine_inspection
+  role: manufacturer
+  title: Inspect the electrical equipment
+  basis: "EN 60204-1: 18.1"
+  area: electrical
+  plan: machine_inspection
+- key: machine_electrical_test
+  role: manufacturer
+  title: Test the electrical equipment
+  basis: "EN 60204-1: 18.2, 18.3"
+  area: electrical
+  plan: machine_initial_test
+- key: machine_functions
+  role: manufacturer
+  title: Test the functions
+  basis: "EN 60204-1: 18.6"
+  area: electrical
+  plan: machine_tests_functional
+- key: noise_declaration
+  role: manufacturer
+  title: Determine the noise declaration
+  basis: "(EU) 2023/1230: III 1.7.4.2"
+  area: noise_emission
+  functions:
+  - function: spl_check
+    times: 2
+  - function: spl_background
+  - function: spl_workplace
+  - function: spl_power_background
+    when: sound_power_due
+  - function: spl_power
+    when: sound_power_due
+  note: Sound power only where LpA at a workplace exceeds 80 dB(A).
+  declares:
+  - LpA at each workplace, as a value above 70 dB(A)
+  - LpC,peak above 130 dB(C)
+  - LWA where LpA exceeds 80 dB(A)

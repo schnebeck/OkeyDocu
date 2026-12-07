@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from ..campaign.plan_blocks import PlanBlock
 from ..l10n import plural, tr
+from .campaign_items import SEPARATOR
 
 BLOCK = Qt.ItemDataRole.UserRole + 1
 
@@ -34,8 +35,28 @@ def progress_text(block: PlanBlock) -> str:
     return tr("{done} of {total} done", done=block.done, total=block.total)
 
 
+class PlanRows(QListWidget):
+    """As high as its plans, whose names wrap with the width: laid out first, then measured
+    by where the last one ends."""
+
+    def fit(self) -> None:
+        self.doItemsLayout()
+        self.scrollToTop()
+        last = self.item(self.count() - 1)
+        rows = self.visualItemRect(last).bottom() + 1 if last is not None else 0
+        height = rows + 2 * self.frameWidth()
+        if height != self.height():
+            self.setFixedHeight(height)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self.fit()
+
+
 class PlanList(QWidget):
-    """A double click runs the plan, as the button does."""
+    """A double click runs the plan, as the button does. The list is as high as its plans,
+    which wrap with the width. The button that assigns a further plan is placed by whoever
+    shows the list."""
 
     run_requested = Signal(object)  # PlanBlock
     remove_requested = Signal(object)
@@ -43,10 +64,11 @@ class PlanList(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.list = QListWidget()
+        self.list = PlanRows()
         self.list.setWordWrap(True)
         self.list.setResizeMode(QListView.ResizeMode.Adjust)  # wrapped rows follow the width
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.list.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.list.itemDoubleClicked.connect(lambda _: self._run())
         self.list.currentRowChanged.connect(lambda _: self._update())
         self.run_button = QPushButton(tr("Run"))
@@ -61,20 +83,24 @@ class PlanList(QWidget):
         row.addWidget(self.remove_button)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.list, 1)
+        layout.addWidget(self.list)
         layout.addLayout(row)
-        layout.addWidget(self.assign_button)
         self.editable = False
         self.running: PlanBlock | None = None
 
-    def show_blocks(self, blocks: list[PlanBlock], editable: bool,
-                    running: PlanBlock | None) -> None:
+    def show_blocks(self, blocks: list[PlanBlock], editable: bool, running: PlanBlock | None,
+                    named: dict[str, tuple[str, str]] | None = None) -> None:
+        """`named` gives a plan a task brought the title of that task and its rule, by the
+        key of the block."""
         keep = self.list.currentRow()
         self.editable, self.running = editable, running
         self.list.blockSignals(True)
         self.list.clear()
         for block in blocks:
-            item = QListWidgetItem(f"{block.title}\n{progress_text(block)}")
+            title, rule = (named or {}).get(block.key, (block.title, ""))
+            state = SEPARATOR.join(text for text in (rule, progress_text(block)) if text)
+            item = QListWidgetItem(f"{title}\n{state}")
+            item.setToolTip(block.title)
             if running is not None and running.step_ids == block.step_ids:
                 item.setIcon(QIcon.fromTheme("media-playback-start", self.style().standardIcon(
                     QStyle.StandardPixmap.SP_MediaPlay)))
@@ -83,6 +109,9 @@ class PlanList(QWidget):
         self.list.blockSignals(False)
         self.list.setCurrentRow(keep if 0 <= keep < len(blocks) else 0)
         self.assign_button.setVisible(editable)
+        for part in (self.list, self.run_button, self.remove_button):
+            part.setVisible(bool(blocks))  # without a plan there is nothing to run or remove
+        self.list.fit()
         self._update()
 
     def chosen(self) -> PlanBlock | None:

@@ -200,7 +200,7 @@ def test_plan_can_be_assigned_to_an_open_campaign(window, app, asset, monkeypatc
     monkeypatch.setattr(AssignPlanOverlay, "exec", lambda self: 1)
     window.campaign.assign_action.trigger()
     assert len(app.service.steps(campaign)) == len(app.service.plans()[0].steps) > 0
-    assert window.campaign.plan_section.isVisible()
+    assert window.campaign.task_section.isVisible()
     assert window.campaign.current_work() is not window.guided  # assigned, not yet run
     window.campaign.plan_list.run_button.click()
     assert window.campaign.current_work() is window.guided

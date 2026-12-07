@@ -162,6 +162,16 @@ Beschriftungen darunter und Mängel in Rot.
 
 ![Foto eines RCD mit zwei nummerierten Markierungen, als Mangel eingestuft](docs/images/de/photo-marks.png)
 
+**Messaufgaben.** Was zu messen ist, ergibt sich aus der Rolle: Wer eine Maschine in Verkehr
+bringt, wählt als Hersteller aus dem, was das Programm dafür anbietet, etwa Besichtigung,
+elektrische Prüfung und Funktionsprüfung nach EN 60204-1 oder die Geräuschangabe nach der
+Maschinenverordnung. Jede Aufgabe nennt ihre Rechtsgrundlage und bringt ihren Prüfplan oder
+ihre Messarten und ihren Prüfbereich mit. Gewählt wird schon beim Anlegen der Kampagne oder
+später in der Seitenleiste; die Statuszeile nennt die Rolle. Die Seitenleiste zeigt die Aufgaben mit
+ihrem Stand; die Messarten der Geräuschangabe stehen dort nummeriert in der Reihenfolge der
+Arbeit, mit einer Marke für erledigt, als Nächstes und entfällt. Rollen und Aufgaben sind eine
+Katalogdatei: Ein weiteres Arbeitsfeld kommt mit eigenen Einträgen und Plänen hinzu.
+
 **Prüfpläne, Wiederholungsprüfungen und Vorlagen.** Prüfpläne führen als Assistent durch Fragen
 und Messungen. Als Entwürfe enthalten sind die Besichtigung nach DIN VDE 0100-600 sowie für
 Maschinen nach EN 60204-1 Besichtigung, Funktionsprüfungen und elektrische Prüfung; jede Frage

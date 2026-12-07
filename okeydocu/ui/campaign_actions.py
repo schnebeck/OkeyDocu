@@ -43,7 +43,7 @@ class CampaignActions(CampaignTasks):
             dialog.title.setText(title)
         if not dialog.exec():
             return
-        asset, plan = dialog.asset.currentData(), dialog.plan.currentData()
+        asset, plan = dialog.asset.currentData(), dialog.chosen_plan()
         title, instrument = dialog.title.text().strip(), dialog.source.currentData()
         tester, user = dialog.tester.current_name(), dialog.tester.current_id()
         template = dialog.template.currentData()
@@ -69,6 +69,8 @@ class CampaignActions(CampaignTasks):
             self.app.service.make_repeat(created, dialog.previous["id"])
         if template:
             self.app.service.use_template(created, template, names)
+        if dialog.tasks.keys:
+            self.app.service.choose_tasks(created, dialog.tasks.keys)
         if plan is not None:
             self.guided.opened(created)
         else:

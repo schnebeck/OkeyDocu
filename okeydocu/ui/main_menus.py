@@ -44,6 +44,7 @@ class MainMenus:
         menu.addSeparator()
         menu.addAction(campaign.edit_action)
         menu.addAction(campaign.tester_action)
+        menu.addAction(campaign.tasks_action)
         menu.addAction(campaign.areas_action)
         menu.addAction(campaign.assign_action)
         menu.addAction(campaign.draft_action)
@@ -158,8 +159,8 @@ class MainMenus:
         bar = self.statusBar()
         bar.setContentsMargins(EDGE, 0, EDGE, 0)
         self.segments = Segments()
-        for widget in (self.campaign.summary, self.campaign.instrument_state,
-                       self.campaign.clock, self.campaign.hints):
+        for widget in (self.campaign.summary, self.campaign.role_state,
+                       self.campaign.instrument_state, self.campaign.clock, self.campaign.hints):
             self.segments.add(widget)
         bar.addWidget(self.segments)
         bar.addPermanentWidget(self.campaign.proxy_note)

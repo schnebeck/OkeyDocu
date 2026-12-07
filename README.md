@@ -158,6 +158,16 @@ it, a defect in red.
 
 ![A photo of an RCD with two numbered marks, classed as a defect](docs/images/photo-marks.png)
 
+**Measuring tasks.** What is to be measured follows from the role: whoever places a machine on
+the market chooses, as its manufacturer, from what the program offers for that, such as the
+inspection, the electrical test and the functional tests to EN 60204-1, or the noise declaration
+the Machinery Regulation asks for. Each task names the rule behind it and brings its test plan or
+its kinds of measurement, and its inspection area. Tasks are chosen when the campaign is started
+or later in the side panel, and the status bar names the role. The side panel shows the tasks and how
+far each has come; the measurements of the noise declaration stand there numbered in the order of
+the work, marked as done, next or not due. Roles and tasks are a catalogue file, so a further
+field of work comes with entries and plans of its own.
+
 **Test plans, repeat inspections and campaign templates.** A test plan leads through questions
 and measurements in a wizard; a visual inspection to DIN VDE 0100-600 and, for a machine to
 EN 60204-1, its inspection, its functional tests and its electrical test come as drafts, each

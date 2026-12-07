@@ -15,7 +15,7 @@ taking readings. Ending skips what is still open, with one reason for all. Remov
 steps with every reading and answer booked on them."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from ..l10n import tr
@@ -31,6 +31,7 @@ class PlanBlock:
     title: str
     step_ids: tuple[int, ...]
     done: int  # answered, measured or skipped
+    key: str = ""  # the block id its steps were assigned with
 
     @property
     def total(self) -> int:
@@ -56,8 +57,10 @@ class PlanBlockMixin:
             last = group
             done = int(row["status"] not in OPEN)
             known = blocks.get(group)
-            blocks[group] = (PlanBlock(known.title, (*known.step_ids, row["id"]), known.done + done)
-                             if known else PlanBlock(row["plan_title"], (row["id"],), done))
+            blocks[group] = (replace(known, step_ids=(*known.step_ids, row["id"]),
+                                     done=known.done + done)
+                             if known else PlanBlock(row["plan_title"], (row["id"],), done,
+                                                     step.block))
         return list(blocks.values())
 
     def step_numbers(self, campaign_id: int) -> dict[int, int]:
@@ -113,6 +116,9 @@ class PlanBlockMixin:
             self.delete_measurement(row["id"])
         with self.db.transaction() as connection:
             connection.execute(f"DELETE FROM steps WHERE id IN ({marks})", block.step_ids)
+            if block.key:  # the task that brought the plan goes with it
+                connection.execute("DELETE FROM campaign_tasks WHERE campaign_id=? AND block=?",
+                                   (campaign_id, block.key))
         if not has_points(campaign["plan_key"]) and not self.plan_blocks(campaign_id):
             self.db.execute("UPDATE campaigns SET plan_key='' WHERE id=?", campaign_id)
         self._retitle(campaign_id)

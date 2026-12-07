@@ -18,6 +18,7 @@ from .area_booking import AreaBookingOverlay
 from .instrument_booking import InstrumentBookingOverlay
 from .noise_result import NoiseResultOverlay
 from .site_overlays import SiteChoiceOverlay
+from .task_card import TaskCard
 from .setting_warning import campaign_note
 
 
@@ -36,6 +37,7 @@ class CampaignTasks:
         self.instruments_action.setToolTip(tr("Books an instrument in beside the campaign's"
                                               " own, or out while it has not measured"))
         self.areas_action = self._action(tr("Inspection areas \u2026"), self.book_areas)
+        self.tasks_action = self._action(tr("Measuring task …"), self.choose_tasks)
         self.assign_action = self._action(tr("Assign test plan …"), self.assign_plan)
         self.draft_action = self._action(tr("Report preview"), self.show_draft)
         self.finish_action = self._action(tr("End campaign …"), self.finish)
@@ -105,6 +107,17 @@ class CampaignTasks:
         campaign = self._campaign()
         if campaign is not None:
             NoiseResultOverlay(self.app, campaign["id"], self).exec()
+
+    def choose_tasks(self) -> None:
+        campaign = self._campaign()
+        if campaign is None or campaign["status"] != "open":
+            return
+        card = TaskCard(self.app, campaign["id"], self)
+        if card.exec():
+            self.app.service.choose_tasks(campaign["id"], card.chosen())
+            self.show_campaign(campaign["id"])
+            self.list.update_campaign(campaign["id"])
+            self.changed.emit()
 
     def assign_plan(self) -> None:
         campaign = self._campaign()

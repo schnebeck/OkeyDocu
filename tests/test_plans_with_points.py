@@ -119,4 +119,4 @@ steps:
     page.plan_list.run_button.click()
     shown = [page.guided.steps.item(i).text() for i in range(page.guided.steps.count())]
     assert len(shown) == 1 and "Dritte Frage?" in shown[0]
-    assert page.plan_section.isVisible() and page.assign_action.isEnabled()
+    assert page.task_section.isVisible() and page.assign_action.isEnabled()

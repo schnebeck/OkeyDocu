@@ -134,11 +134,21 @@ def test_every_text_of_the_help_has_a_german_entry():
     assert not missing, "\n".join(missing)
 
 
+def task_texts() -> set[str]:
+    from okeydocu.campaign.task_catalog import catalogue
+    return catalogue().texts()
+
+
+def test_every_text_of_the_measuring_tasks_has_a_german_entry():
+    missing = sorted(text for text in task_texts() if catalog("de").text(text) is None)
+    assert not missing, "\n".join(missing)
+
+
 def test_every_german_entry_is_used():
     names, symbols = vocabulary_texts()
     used = {(text, context) for _, text, context in marked_texts()}
     used |= {(text, "") for text in names | symbols | shipped_plan_words() | shipped_choice_texts()
-                                        | basis_texts() | help_texts()}
+                                        | basis_texts() | help_texts() | task_texts()}
     german = catalog("de")
     stored = _stored_words("de")
     unused = [text for text in german.texts if (text, "") not in used and text not in stored]

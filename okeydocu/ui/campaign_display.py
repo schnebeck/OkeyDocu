@@ -96,8 +96,8 @@ class CampaignDisplay:
         """What the context menu of a campaign offers: only what can be done with it now."""
         groups = [
             [self.resume_action, self.pause_action],
-            [self.edit_action, self.tester_action, self.areas_action, self.instruments_action,
-             self.assign_action],
+            [self.edit_action, self.tester_action, self.tasks_action, self.areas_action,
+             self.instruments_action, self.assign_action],
             [self.draft_action, self.finish_action, self.report_action],
             [self.next_order_action, self.template_action],
             [self.delete_action],
@@ -150,6 +150,7 @@ class CampaignDisplay:
         elif campaign:
             self.free.show_idle()
         self.free.show_measuring(resumable=bool(instrument and not here), live=here)
+        self._show_tasks(campaign)  # after the row above: it names the functions
         self.resume_action.setEnabled(instrument and not here)
         self.pause_action.setEnabled(self.session is not None)
         self.instruments_action.setEnabled(is_open)
@@ -169,6 +170,7 @@ class CampaignDisplay:
         self.template_action.setEnabled(bool(campaign) and
                                         not self.app.service.is_empty(campaign["id"]))
         self.assign_action.setEnabled(is_open)
+        self.tasks_action.setEnabled(is_open)
         self.report_action.setEnabled(bool(campaign) and not is_open)
         self.next_order_action.setEnabled(bool(campaign) and not is_open)
         self.photos_action.setEnabled(is_open)

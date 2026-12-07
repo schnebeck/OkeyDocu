@@ -62,7 +62,7 @@ def area_of(function: str) -> str:
     return NOISE_EMISSION if function in NOISE_FUNCTIONS else ELECTRICAL
 
 
-def _order(key: str) -> int:
+def area_order(key: str) -> int:
     return list(AREAS).index(key) if key in AREAS else len(AREAS)
 
 
@@ -75,7 +75,7 @@ class AreasMixin:
         if not rows:
             return [BookedArea(ELECTRICAL)]
         found = [BookedArea(row["area"], row["omitted_reason"]) for row in rows]
-        return sorted(found, key=lambda area: _order(area.key))
+        return sorted(found, key=lambda area: area_order(area.key))
 
     def area(self, campaign_id: int, key: str) -> BookedArea | None:
         return next((area for area in self.areas(campaign_id) if area.key == key), None)

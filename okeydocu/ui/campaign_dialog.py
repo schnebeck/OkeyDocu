@@ -21,6 +21,7 @@ from .common import AppContext
 from .confirm_overlay import TemplateChoice
 from .kind_catalog import KindCatalog
 from .overlay import Overlay
+from .task_choice import TaskChoice
 from .users import UserChoice
 
 
@@ -80,6 +81,12 @@ class CampaignDialog(Overlay):
         self.previous = None
         self.repeat.toggled.connect(self._repeat_toggled)
         self.asset.currentIndexChanged.connect(self._offer_repeat)
+        # What the campaign is to measure, chosen for its installation before it exists.
+        self.tasks = TaskChoice(app)
+        self.tasks.set_asset(self.asset.currentData())
+        self.asset.currentIndexChanged.connect(
+            lambda _: self.tasks.set_asset(self.asset.currentData()))
+        self.tasks.changed.connect(self._tasks_chosen)
         self.source = QComboBox()
         self._fill_sources()
         self.plan.currentIndexChanged.connect(self._fill_sources)
@@ -93,6 +100,8 @@ class CampaignDialog(Overlay):
         form.addRow(tr("Installation"), self.asset)
         form.addRow(tr("Inspector"), self.tester)
         form.addRow("", self.repeat)
+        if self.tasks.offered():
+            form.addRow(tr("Measuring task"), self.tasks)
         form.addRow(tr("Test plan"), self.plan)
         if self.template.count() > 1:
             form.addRow(tr("Campaign template"), self.template)
@@ -151,7 +160,7 @@ class CampaignDialog(Overlay):
         if on:
             self.plan.setCurrentIndex(self.plan.findData(None))
             self.template.setCurrentIndex(0)
-        self.plan.setEnabled(not on and self.template.currentData() is None)
+        self._offer_own_work(not on and self.template.currentData() is None)
 
     def _template_chosen(self) -> None:
         """A template brings its own points, like a repeat inspection."""
@@ -159,7 +168,25 @@ class CampaignDialog(Overlay):
         if chosen:
             self.repeat.setChecked(False)
             self.plan.setCurrentIndex(self.plan.findData(None))
-        self.plan.setEnabled(not chosen and not self.repeat.isChecked())
+        self._offer_own_work(not chosen and not self.repeat.isChecked())
+
+    def _tasks_chosen(self) -> None:
+        """Tasks bring their plans; the plan suggested beside them steps back, and one picked
+        afterwards comes on top."""
+        if self.tasks.keys:
+            self.plan.setCurrentIndex(self.plan.findData(None))
+
+    def chosen_plan(self):
+        """The plan to start with, unless a task chosen brings that very plan."""
+        plan = self.plan.currentData()
+        return None if plan is not None and plan.key in self.tasks.plans() else plan
+
+    def _offer_own_work(self, offered: bool) -> None:
+        """A plan and tasks are for a campaign that brings no list of its own."""
+        self.plan.setEnabled(offered)
+        self.tasks.setEnabled(offered)
+        if not offered:
+            self.tasks.clear()
 
     def first_field(self):
         return self.title

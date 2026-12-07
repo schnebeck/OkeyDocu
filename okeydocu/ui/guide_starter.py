@@ -24,6 +24,7 @@ from .dial_icons import BADGE, dial_icon
 from .common import function_short
 from .instrument_choice import InstrumentChoice, Offered
 from .primary import primary
+from .step_list import numbered
 
 LEAST = 16  # characters of a name the choice keeps in view when room is short
 FIRST, REPEAT = N_("Guided measurement …"), N_("Guided repeat …")
@@ -37,6 +38,7 @@ class GuideStarter(QWidget):
         self.info = None
         self.beside: tuple[tuple[int, str], ...] = ()  # slot and driver of instruments beside
         self.measured: set[str] = set()
+        self.numbers: dict[str, int] = {}  # the place of a function in the task it is due for
         self.choice = QComboBox()
         self.choice.setIconSize(BADGE)
         # The choice is as wide as its longest name and gives way to a short one; its list
@@ -95,7 +97,8 @@ class GuideStarter(QWidget):
                 continue
             for function in info_of.guided:
                 guide = info_of.guide(function)
-                self.choice.addItem(dial_icon(info_of.panel, guide.selector), tr(guide.title),
+                self.choice.addItem(dial_icon(info_of.panel, guide.selector),
+                                    numbered(self.numbers.get(function, 0), tr(guide.title)),
                                     function)
                 self.choice.setItemData(self.choice.count() - 1, slot, SLOT)
         self.choice.view().setMinimumWidth(self.choice.sizeHint().width())
@@ -106,6 +109,22 @@ class GuideStarter(QWidget):
                                     max(self.choice.findData(kept), 0))
         self.choice.blockSignals(False)
         self._label()
+
+    def number(self, numbers: dict[str, int]) -> None:
+        """Each function named stands with its number, as the task of the campaign lists it."""
+        if numbers != self.numbers:
+            self.numbers = numbers
+            self._fill()
+
+    def choose(self, function: str) -> None:
+        index = self.choice.findData(function)
+        if index >= 0:
+            self.choice.setCurrentIndex(index)
+
+    def title_of(self, function: str) -> str:
+        """What the guide of an instrument booked calls the function; nothing without one."""
+        guide = self.guide_of(function)
+        return tr(guide.title) if guide is not None else ""
 
     def follow(self, position) -> None:
         """The switch stands on a position one of the guides serves: the guide that leads to

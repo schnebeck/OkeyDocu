@@ -78,9 +78,10 @@ class CampaignPage(CampaignDisplay, CampaignStatus, CampaignEdge, CampaignAction
         self.side = SidePanel()
         self.place = PlacePanel(app)
         self.place_files = self.place.files
-        self.asset_section = self.side.add(tr("Location"), self.place, grows=False)
         self._build_plans()
-        self.plan_section = self.side.add(tr("Test plans"), self.plan_list)
+        self.task_section = self.side.add(tr("Measuring task"), self.task_panel, grows=False)
+        self._build_task_actions()
+        self.asset_section = self.side.add(tr("Location"), self.place, grows=False)
         self.loose_section = self.side.add(tr("Without a step"), self.guided.open_box)
         self.detail_section = self.side.add(tr("Measurement"), self.values.detail, grows=False)
         self.readings_section = self.side.add(tr("Readings"), self.values.readings, grows=False)
@@ -91,7 +92,7 @@ class CampaignPage(CampaignDisplay, CampaignStatus, CampaignEdge, CampaignAction
         self._build_photo_actions()
         self.report_section = self.side.add(tr("Reports"), self.reports)
         # Until a campaign needs them. Shown, they would count towards the minimum window size.
-        for section in (self.plan_section, self.loose_section, self.readings_section,
+        for section in (self.task_section, self.loose_section, self.readings_section,
                         self.files_section, self.report_section):
             section.hide()
 

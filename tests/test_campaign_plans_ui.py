@@ -54,7 +54,7 @@ def titles(page) -> list[str]:
 
 
 def test_a_campaign_without_a_plan_offers_to_add_one(page):
-    assert page.plan_section.isVisible() and page.plan_list.list.count() == 0
+    assert page.task_section.isVisible() and page.plan_list.list.count() == 0
     assert page.plan_list.assign_button.isVisible() and page.assign_action.isEnabled()
 
 

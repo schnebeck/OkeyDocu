@@ -87,7 +87,7 @@ def test_plan_campaign_shows_the_steps(window, app, monkeypatch):
     campaign = window.campaign
     assert campaign.current_work() is window.guided
     assert window.guided.steps.count() > 0
-    assert campaign.plan_section.isVisible()
+    assert campaign.task_section.isVisible()
     assert campaign.link_state[0] == GOOD
     assert campaign.instrument_state.said.endswith(": verbunden")
 

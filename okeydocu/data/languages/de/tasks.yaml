@@ -1,0 +1,33 @@
+# OkeyDocu - German texts: measuring tasks (Messaufgaben), their roles and what they bring.
+texts:
+  Measuring task: Messaufgabe
+  Measuring task …: Messaufgabe …
+  In which role is measured?: In welcher Rolle wird gemessen?
+  What the program offers for it: Was das Programm dafür anbietet
+  begun: begonnen
+  test plan missing: Messplan fehlt
+  "{count} kind of measurement": "{count} Messart"
+  "{count} kinds of measurement": "{count} Messarten"
+  "Something was measured for “{task}”.": "Für „{task}“ wurde schon gemessen."
+  # The catalogue of tasks
+  Placing a machine on the market: Maschine in Verkehr bringen
+  "Measured at the pins of the plug. Socket outlet and supply line at the place of use are the installer's (DIN VDE 0100-600).": "Gemessen wird an den Stiften des Steckers. Steckdose und Zuleitung am Einsatzort sind Sache des Errichters (DIN VDE 0100-600)."
+  "Measured from the supply terminals of the machine. The connection at the place of use is the installer's (DIN VDE 0100-600).": "Gemessen wird ab den Netzanschlussklemmen der Maschine. Der Anschluss am Einsatzort ist Sache des Errichters (DIN VDE 0100-600)."
+  Inspect the electrical equipment: Elektrische Ausrüstung besichtigen
+  Test the electrical equipment: Elektrische Ausrüstung prüfen
+  Test the functions: Funktionen prüfen
+  Determine the noise declaration: Geräuschangabe ermitteln
+  "Sound power only where LpA at a workplace exceeds 80 dB(A).": "Schallleistung nur, wenn LpA an einem Arbeitsplatz über 80 dB(A) liegt."
+  "LpA at each workplace, as a value above 70 dB(A)": "LpA je Arbeitsplatz, über 70 dB(A) als Wert"
+  "LpC,peak above 130 dB(C)": "LpC,peak über 130 dB(C)"
+  "LWA where LpA exceeds 80 dB(A)": "LWA, wenn LpA über 80 dB(A)"
+  # The section of the side panel
+  Choose …: Wählen …
+  No task chosen yet.: Noch keine Aufgabe gewählt.
+  To be declared: Anzugeben
+  # The role in the status bar
+  "Role: {role}": "Rolle: {role}"
+  # The row of the start dialog
+  no task chosen: keine gewählt
+  "{count} task": "{count} Aufgabe"
+  "{count} tasks": "{count} Aufgaben"

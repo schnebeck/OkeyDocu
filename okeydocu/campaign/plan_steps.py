@@ -35,9 +35,9 @@ class PlanStepMixin:
                 plan = parse_plan(text)
                 self.db.save_plan(plan.key, plan.title, text)
 
-    def _insert_steps(self, connection, campaign_id: int, plan: Plan) -> None:
-        """The steps of a test plan share one block id; points of a repeat or a template
-        carry their origin instead."""
+    def _insert_steps(self, connection, campaign_id: int, plan: Plan) -> str:
+        """The steps of a test plan share one block id, which is returned; points of a repeat
+        or a template carry their origin instead."""
         last = connection.execute(
             "SELECT max(position) FROM steps WHERE campaign_id=?", (campaign_id,)
         ).fetchone()[0]
@@ -51,18 +51,21 @@ class PlanStepMixin:
                 " VALUES (?, ?, ?, ?)",
                 (campaign_id, position, json.dumps(step.to_dict(), ensure_ascii=False), plan.label),
             )
+        return block
 
-    def assign_plan(self, campaign_id: int, plan: Plan) -> None:
-        """Add a plan's steps behind those the campaign already has. Points of a repeat or a
-        template give the campaign its key; a test plan keeps a key there is."""
+    def assign_plan(self, campaign_id: int, plan: Plan) -> str:
+        """Add a plan's steps behind those the campaign already has, and tell their block.
+        Points of a repeat or a template give the campaign its key; a test plan keeps a key
+        there is."""
         campaign = self.campaign(campaign_id)
         if campaign["status"] != "open":
             raise CampaignClosed(tr("The campaign is ended."))
         key = plan.key if has_points(plan.key) else (campaign["plan_key"] or plan.key)
         with self.db.transaction() as connection:
-            self._insert_steps(connection, campaign_id, plan)
+            block = self._insert_steps(connection, campaign_id, plan)
             connection.execute("UPDATE campaigns SET plan_key=? WHERE id=?", (key, campaign_id))
         self._retitle(campaign_id)
+        return block
 
     def _forget_answer(self, step_id: int) -> None:
         for row in self.db.query("SELECT id FROM measurements WHERE step_id=?", step_id):

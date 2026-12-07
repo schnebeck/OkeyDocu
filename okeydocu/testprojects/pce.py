@@ -20,7 +20,7 @@ import uuid
 from datetime import date, datetime, timedelta
 
 from ..campaign.acoustics import Room
-from ..campaign.areas import ELECTRICAL, NOISE_EMISSION
+from ..campaign.areas import ELECTRICAL
 from ..devices import LiveReading
 from ..devices.manual_known import registered
 from ..devices.pce import info
@@ -79,7 +79,7 @@ def lay_out(context) -> dict[str, int]:
                                    info.METER.identity_of(METER))
     service.book(campaign, info.CALIBRATOR_KEY, info.CALIBRATOR.identity_of(CALIBRATOR),
                  beside=True)
-    service.book_area(campaign, NOISE_EMISSION)
+    service.choose_tasks(campaign, {"noise_declaration"})  # books its area
     service.omit_area(campaign, ELECTRICAL, words["omitted"])
     service.choose_site(campaign, ids["site"])
     start = datetime.combine(datetime.now().date(), datetime.min.time()) + timedelta(hours=9)
