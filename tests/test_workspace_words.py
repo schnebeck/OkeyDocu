@@ -80,7 +80,8 @@ def test_the_narrowing_to_defects_belongs_to_its_campaign(page, app):
 def test_a_campaign_with_nothing_in_the_way_can_be_ended(page):
     assert page.header.finish_button.isEnabled()
     assert "Beendet und versiegelt die Kampagne" in page.header.finish_button.toolTip()
-    assert "✓ Kampagne kann beendet werden" in page.header.checks.text()
+    checks = page.header.checks.text()
+    assert "Kampagne kann beendet werden" in checks and "\u2713" in checks
 
 
 def test_ending_waits_for_the_test_plan_and_says_so(window, app, monkeypatch, qtbot):

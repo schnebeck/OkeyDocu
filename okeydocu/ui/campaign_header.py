@@ -6,27 +6,35 @@
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The head is one block of two parts. Left stands what the campaign is: its title and, a line
-each, whom it is for, what is tested, who tests and by which plan. Right stands what can be
-done with it, and below that what is left before it can be ended."""
+"""The head is one block of three rows. The first names the campaign and offers what can be
+done with it. The second tells about it in two columns, a line each: left whom it is for and
+who tests, right what is tested, where, with what and by which plan, each with the link that
+changes it at the right edge. The third says what is left before the campaign can be ended."""
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QStyle, QToolButton, QWidget
+from PySide6.QtCore import QRect, Qt, Signal
+from PySide6.QtGui import QIcon, QPainter
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSizePolicy,
+    QStyle,
+    QToolButton,
+    QWidget,
+)
 
 from ..l10n import N_, tr
-from .board import UNIT
+from .board import UNIT, rule_colour
 from .campaign_items import heading
-from .dashboard_card import dim_colour
+from .detail_grid import DetailGrid
 from .elided_label import ElidedLabel
 from .framed import TEXT, Framed
-from .wrapping_label import WrappingLabel
+from .pixel_lines import LINE, rule_below
 
-LINE = ('<tr><td style="color:{dim}; padding-right:{gap}px;">{name}</td>'
-        '<td>{text}</td></tr>')
-NAME_GAP = 4 * UNIT  # between the names of the lines and what they say
+LINES = 4  # details a column has room for
+SHARES = (1, 2)  # of the width: whom the campaign is for, and what is tested with what
 LISTED = 8  # blockers the tool tip of the ending button names before it trails off
 END_TIP = N_("Ends and seals the campaign and files the report, signed if wanted. Nothing can be"
              " changed afterwards.")
@@ -60,8 +68,7 @@ class CampaignHeader(Framed):
         self.edit_button.setToolTip(tr("Change title, installation and contact person"))
         self.edit_button.setAutoRaise(True)
         self.edit_button.clicked.connect(self.edit_requested)
-        self.details = WrappingLabel()
-        self.details.setTextFormat(Qt.TextFormat.RichText)
+        self.details = DetailGrid(LINES, SHARES)
         self.details.linkActivated.connect(
             lambda link: {"instruments": self.instruments_requested,
                           "areas": self.areas_requested, "site": self.site_requested,
@@ -78,9 +85,11 @@ class CampaignHeader(Framed):
         self.draft_button.setToolTip(tr("The report as it would look now. It is not valid yet."))
         self.finish_button = QPushButton(QIcon.fromTheme("object-locked"), tr("End campaign …"))
         self.finish_button.setToolTip(tr(END_TIP))
-        # What is left before confirming, with links to the rows concerned.
+        # What is left before ending, with links to the rows concerned. The line takes the
+        # width it is given; what does not fit waits in its tool tip.
         self.checks = QLabel()
         self.checks.setTextFormat(Qt.TextFormat.RichText)
+        self.checks.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.checks.linkActivated.connect(self.check_requested)
         self.report_button = QPushButton(tr("Create report …"))
         self.delete_button = QPushButton(QIcon.fromTheme("edit-delete"), tr("Delete"))
@@ -105,20 +114,22 @@ class CampaignHeader(Framed):
         top.addStretch(1)
         top.addSpacing(2 * UNIT)
         top.addWidget(self.actions)
-        about = QHBoxLayout()
-        about.setContentsMargins(TEXT, 0, TEXT, 0)
-        about.setSpacing(4 * UNIT)
-        about.addWidget(self.details, 1, Qt.AlignmentFlag.AlignTop)
-        about.addWidget(self.checks, 0, Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight)
         self.box.addLayout(top)
-        self.box.addLayout(about)
+        for row in (self.details, self.checks):
+            inset = QHBoxLayout()
+            inset.setContentsMargins(TEXT, 0, TEXT, 0)
+            inset.addWidget(row)
+            self.box.addLayout(inset)
+        # Room for the rule above what is left; the spacing of the box lies to either side.
+        self.box.insertSpacing(2, LINE)
 
-    def show_details(self, lines) -> None:
-        """`lines` are pairs of a name and what it stands for, as rich text. Each gets a line
-        of its own, the names dimmed in one column."""
-        dim = dim_colour(self.palette()).name()
-        rows = (LINE.format(dim=dim, gap=NAME_GAP, name=name, text=text) for name, text in lines)
-        self.details.setText(f'<table cellspacing="0" cellpadding="0">{"".join(rows)}</table>')
+    def paintEvent(self, event) -> None:
+        """The frame, and a rule from side to side above what is left."""
+        super().paintEvent(event)
+        if self.checks.isHidden():
+            return
+        above = QRect(LINE, 0, self.width() - 2 * LINE, self.checks.y() - UNIT)
+        rule_below(QPainter(self), above, rule_colour(self))
 
     def show_blockers(self, blockers: list[str]) -> None:
         """The campaign cannot be ended while something stands in the way; the button says

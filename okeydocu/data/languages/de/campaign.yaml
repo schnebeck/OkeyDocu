@@ -41,7 +41,7 @@ texts:
   "Test plan: {count} steps open": "Messplan: {count} Messschritte offen"
   "{count} measurement without a step": "{count} Messung ohne Messschritt"
   "{count} measurements without a step": "{count} Messungen ohne Messschritt"
-  "✓ The campaign can be ended": "✓ Kampagne kann beendet werden"
+  "The campaign can be ended": "Kampagne kann beendet werden"
   "The campaign is ended, but the seal key could not be fetched from the password store.\n\nSo the seal only detects accidental changes, not deliberate tampering.": "Die Kampagne ist beendet, aber der Siegelschlüssel war im Passwortspeicher nicht erreichbar.\n\nDas Siegel erkennt damit nur zufällige Änderungen, keine gezielte Manipulation."
   Creating the report …: Erstelle das Protokoll …
   The report can be created and signed again under “Reports”.: Das Protokoll lässt sich unter „Protokolle“ erneut erstellen und signieren.

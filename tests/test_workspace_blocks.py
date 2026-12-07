@@ -40,11 +40,23 @@ def right(widget, page) -> int:
 
 
 def test_the_head_gives_each_detail_a_line_of_its_own(page):
-    details = page.header.details.text()
-    assert details.count("<tr>") == 6
-    for name in ("Kunde", "Anlage", "Prüfer", "Messgeräte", "Messplan"):
-        assert f">{name}</td>" in details
-    assert "Muster AG" in details and "Halle 1" in details
+    grid = page.header.details
+    names = [detail.name for detail in grid.details()]
+    assert len(names) == len(set(names)) == 6
+    assert set(names) >= {"Kunde", "Anlage", "Prüfer", "Messgeräte", "Messplan"}
+    assert "Muster AG" in grid.text() and "Halle 1" in grid.text()
+
+
+def test_the_head_is_as_high_whatever_its_details_say(page, app):
+    """Two columns with room for the same lines each; a long text is cut, not wrapped."""
+    before = page.header.sizeHint().height()
+    first, second = page.header.details.columns
+    assert first.sizeHint().height() == second.sizeHint().height()
+    campaign = page.campaign_id
+    app.db.execute("UPDATE campaigns SET tester = ? WHERE id = ?", "Inspector " * 60, campaign)
+    page.show_campaign(campaign)
+    assert page.header.sizeHint().height() == before
+    assert page.header.minimumSizeHint().width() < page.width()
 
 
 def top(widget, page) -> int:

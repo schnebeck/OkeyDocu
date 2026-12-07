@@ -12,12 +12,17 @@ from ..campaign.line_conductors import failed_counts
 from ..campaign.point_plans import has_points
 from ..l10n import plural, tr
 from .common import POINT_ID, ROW_ID
+from .dashboard_card import dim_colour
+from .detail_grid import LINK
 from .setting_warning import differing
 from .structure_tree import UNPLACED
 
 UNPLACED_LINK, FAILED_LINK, POINTS_LINK, STACK_LINK = "unplaced", "failed", "points", "stack"
 SETTINGS_LINK = "settings"
 ALERT, DONE, NOTE = "#c0392b", "#27ae60", "#d35400"
+# A mark tells the kind: still to do, to look at, a defect, done.
+OPEN, WARN, FAIL, READY = ("\u25cb", ""), ("\u25b2", NOTE), ("\u25cf", ALERT), ("\u2713", DONE)
+BETWEEN = "&nbsp;" * 5  # the marks part the entries
 
 
 class CampaignChecks:
@@ -28,8 +33,11 @@ class CampaignChecks:
         found = failed_counts(self.app.db, campaign["id"]) if campaign else {}
         failed = found.get(campaign["id"], 0) if campaign else 0
         self.values.show_defects(failed)
-        if campaign is None or campaign["status"] != "open":
+        # Nothing is left of a campaign that is ended: its head goes without the row.
+        label.setVisible(campaign is not None and campaign["status"] == "open")
+        if label.isHidden():
             label.setText("")
+            self.header.update()
             return
         unplaced = self._count(campaign["id"], "asset_id IS NULL")
         blockers = self.app.service.blockers(campaign["id"])
@@ -37,22 +45,30 @@ class CampaignChecks:
         areas = self.app.service.area_blockers(campaign["id"])
         electrical = [problem for problem in blockers if problem not in areas]
         parts = []
+        faint = dim_colour(label.palette()).name()
+
+        def entry(kind, text: str, link: str = "") -> str:
+            """The mark in the colour of its kind; words that lead somewhere are a link."""
+            mark, colour = kind
+            words = LINK.format(link=link, words=text) if link else text
+            return f'<span style="color:{colour or faint}">{mark}</span>&nbsp;{words}'
+
         if unplaced:
             text = plural(unplaced, "{count} measurement without location",
                           "{count} measurements without location")
-            parts.append(f'<a href="{UNPLACED_LINK}">{text}</a>')
+            parts.append(entry(OPEN, text, UNPLACED_LINK))
         loose = len(self.app.service.stacked_photos(campaign["id"]))
         if loose:
             text = plural(loose, "{count} photo not assigned", "{count} photos not assigned")
-            parts.append(f'<a href="{STACK_LINK}" style="color:{NOTE}">{text}</a>')
+            parts.append(entry(WARN, text, STACK_LINK))
         if failed:
             text = plural(failed, "{count} defect on the installation",
                           "{count} defects on the installation")
-            parts.append(f'<a href="{FAILED_LINK}" style="color:{ALERT}">{text}</a>')
+            parts.append(entry(FAIL, text, FAILED_LINK))
         set_apart = len(differing(self.app.db, campaign["id"]))
         if set_apart:
             text = plural(set_apart, "{count} RCD test to check", "{count} RCD tests to check")
-            parts.append(f'<a href="{SETTINGS_LINK}" style="color:{NOTE}">{text}</a>')
+            parts.append(entry(WARN, text, SETTINGS_LINK))
         steps = sum(step["status"] in ("pending", "active")
                     for step in self.app.service.plan_step_rows(campaign["id"]))
         if has_points(campaign["plan_key"]):
@@ -61,28 +77,25 @@ class CampaignChecks:
             if missing:
                 text = plural(missing, "{count} measuring point open",
                               "{count} measuring points open")
-                parts.append(f'<a href="{POINTS_LINK}">{text}</a>')
+                parts.append(entry(OPEN, text, POINTS_LINK))
             # What blocks besides open points and open plan steps is a setting without a reason.
             if len(electrical) > steps + (1 if missing else 0):
-                text = tr("Setting differs")
-                parts.append(f'<span style="color:{ALERT}">{text}</span>')
+                parts.append(entry(FAIL, tr("Setting differs")))
         if steps:
-            parts.append(plural(steps, "Test plan: {count} step open",
-                                "Test plan: {count} steps open"))
+            parts.append(entry(OPEN, plural(steps, "Test plan: {count} step open",
+                                            "Test plan: {count} steps open")))
         if electrical and not has_points(campaign["plan_key"]):
             apart = len(self.app.service.unassigned_measurements(campaign["id"]))
             if apart:
-                parts.append(plural(apart, "{count} measurement without a step",
-                                    "{count} measurements without a step"))
-        parts += areas
-        parts += [f'<span style="color:{NOTE}">{text}</span>'
-                  for text in self.app.service.area_departures(campaign["id"])]
+                parts.append(entry(OPEN, plural(apart, "{count} measurement without a step",
+                                                "{count} measurements without a step")))
+        parts += [entry(OPEN, text) for text in areas]
+        parts += [entry(WARN, text) for text in self.app.service.area_departures(campaign["id"])]
         if self.app.service.is_empty(campaign["id"]):
-            parts.append(tr("nothing recorded yet"))
+            parts.append(entry(OPEN, tr("nothing recorded yet")))
         elif not blockers:
-            text = tr("✓ The campaign can be ended")
-            parts.append(f'<span style="color:{DONE}">{text}</span>')
-        label.setText("  ·  ".join(parts))
+            parts.append(entry(READY, tr("The campaign can be ended")))
+        label.setText(BETWEEN.join(parts))
         label.setToolTip("\n".join(blockers))
 
     def _count(self, campaign_id: int, condition: str, *parameters) -> int:

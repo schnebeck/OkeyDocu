@@ -653,10 +653,15 @@ stored splitter position does not change that.
 
 The middle of the workspace is one table (rules in [gui-design.md](gui-design.md)): blocks
 (`ui/framed.py`) standing on each other without room between them, in one frame, a line between
-the rows. The head (`ui/campaign_header.py`) says what the campaign
-is, the title and a named line each for customer, installation, job, inspector and plan, and
-holds the actions at its right end with what is left before confirming below them. The row
-below it says what to do now: measuring without a plan (`FreeRunView` in
+the rows. The head (`ui/campaign_header.py`) has three rows. The first names the campaign and
+holds the actions at its right end. The second tells about it in two columns of four named
+lines (`ui/detail_grid.py`): left customer, installation, job and inspector, right inspection
+areas, measuring site, instruments and plan, the link that changes a detail at the right edge
+of its line, below the actions. The columns share the width one to two whatever they say, and
+a text that runs out of room is cut, so the head is as high for every campaign. The third row,
+ruled off, says what is left before ending: each entry begins with a mark for its kind, still
+to do, to look at, a defect or done, and an entry that leads to its rows is a link. The row
+below the head says what to do now: measuring without a plan (`FreeRunView` in
 `ui/campaign_views.py`) the sentence about the instrument and the choice of a guided
 measurement, running a plan (`ui/plan_run.py`) the plan and its buttons. The row is always
 there and always as high: a campaign nothing is measured for says why, paused, measured

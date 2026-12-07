@@ -141,7 +141,7 @@ def test_closed_campaign_offers_no_change_of_person(window, app, asset):
     app.service.close(campaign)
     window.campaign.refresh()
     window.campaign.show_campaign(campaign)
-    assert "href" not in window.campaign.header.details.text()
+    assert window.campaign.header.details.links() == []
     assert not window.campaign.tester_action.isEnabled()
 
 

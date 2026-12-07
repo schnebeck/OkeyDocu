@@ -23,7 +23,8 @@ change of state changes what a block says, not where things stand.
 - Rows that come and go, such as the sections beside the workspace, close the frame between
   them: the first on show begins it, each closes it below for the next.
 - Structure is drawn with lines, not with colour. Colour marks a state: the chips of a status,
-  a field with a pending entry, the stations of a guide.
+  a field with a pending entry, the stations of a guide. In a line of several states a mark
+  before each carries the colour and the kind; the words keep the colour of text.
 
 ## Stable places
 
@@ -41,7 +42,10 @@ change of state changes what a block says, not where things stand.
   it shows gives way instead of widening it: a name that leads somewhere is a cut link
   (`ElidedLink`), and a row of buttons that would not fit is two rows or arrows.
 - A button that changes its text is as wide as its longest text (`ui/button_width.py`).
-- Details of the same kind stand on a line each, their names dimmed in one column.
+- Details of the same kind stand on a line each, their names dimmed in one column. Many
+  details stand in columns of as many lines (`ui/detail_grid.py`) that share the width in fixed
+  parts, so their edges do not move with what they say. The link that changes a detail stands
+  at the right edge of its line, not behind its text.
 
 ## Lines
 

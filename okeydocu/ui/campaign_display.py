@@ -8,8 +8,6 @@
 
 from __future__ import annotations
 
-from html import escape
-
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QMenu, QWidget
 
@@ -21,6 +19,7 @@ from .campaign_items import SEPARATOR
 from .campaign_views import ELSEWHERE, ENDED, PAUSED
 from .dashboard_card import MAKE_REPORT, MENU, OPEN_REPORT, RESUME
 from .campaign_lines import areas_line, instruments_line, site_line
+from .detail_grid import Detail
 from .report_signing import open_report
 
 
@@ -47,20 +46,19 @@ class CampaignDisplay:
         self.campaign_id = campaign_id
         self.list.select(campaign_id)
         self.header.title.setText(campaign["title"])
-        plan = campaign["plan_title"] or tr("Without plan")
-        tester = escape(campaign["tester"]) or tr("Inspector missing")
-        if campaign["status"] == "open":
-            tester = f'<a href="tester">{tester}</a>'
+        is_open = campaign["status"] == "open"
         job = SEPARATOR.join(part for part in (campaign["job_number"], campaign["contact"])
                              if part)
-        lines = ((tr("Customer"), escape(customer["name"])),
-                 (tr("Installation"), escape(asset["name"])),
-                 (tr("Job") if campaign["job_number"] else tr("Contact person"), escape(job)),
-                 (tr("Inspector"), tester), (tr("Inspection areas"), areas_line(self.app, campaign)),
-                 (tr("Measuring site"), site_line(self.app, campaign)),
-                 (tr("Instruments"), instruments_line(self.app, campaign)),
-                 (tr("Test plan"), escape(plan)))
-        self.header.show_details([line for line in lines if line[1]])
+        order = (Detail(tr("Customer"), customer["name"]),
+                 Detail(tr("Installation"), asset["name"]),
+                 Detail(tr("Job") if campaign["job_number"] else tr("Contact person"), job),
+                 Detail(tr("Inspector"), campaign["tester"] or tr("Inspector missing"),
+                        link="tester" if is_open else ""))
+        setup = (areas_line(self.app, campaign), site_line(self.app, campaign),
+                 instruments_line(self.app, campaign),
+                 Detail(tr("Test plan"), campaign["plan_title"] or tr("Without plan")))
+        self.header.details.show_details([line for line in order if line.text],
+                                         [line for line in setup if line and line.text])
         self.values.show_campaign(campaign_id)
         self.guided.only = self.plan_runs.get(campaign_id)
         self.guided.show_campaign(campaign_id if self._has_plans(campaign) else None)
