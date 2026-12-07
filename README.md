@@ -4,24 +4,34 @@
 
 # OkeyDocu
 
-OkeyDocu is for the people who keep electrical installations and machines safe: electricians,
-inspectors and service engineers who spend their day between control cabinets, motors and RCDs.
-They carry the measuring instrument; OkeyDocu is the laptop at their side. Every reading the
-instrument sends lands in the right place of the installation the moment it is taken, photos find
-their measurement by the time they were shot, and the test report comes together while the work
-is still being done, not on the evening after.
+OkeyDocu is for the people who test machines and electrical installations and have to show that
+they did: the maker who places a machine on the market, electricians, inspectors and service
+engineers who spend their day between control cabinets, motors and RCDs. They carry the measuring
+instruments; OkeyDocu is the laptop at their side. Every reading lands in the right place of the
+installation the moment it is taken, photos find their measurement by the time they were shot,
+and the test report comes together while the work is still being done, not on the evening after.
 
-It starts from what the inspector really meets. No structure has to be typed in before the first
-measurement: elements are made on the way, where they are found. A measurement is guided step by
-step on a drawing of the instrument's own front panel, from the rotary switch to the probes on
-the terminals, and says which standard it rests on and why it is taken. The next one of its kind
-runs the same steps and passes by what stays as it was. A finished inspection becomes a template
-for the next one, and the template learns from every campaign until the order of the points, the
-hints and the remarks are just right.
+It begins where the work begins: in which role is measured, and what is due in it. The
+manufacturer of a machine chooses from what the program offers for placing it on the market, the
+inspection, the electrical test and the functional tests to EN 60204-1 and the noise declaration
+the Machinery Regulation asks for. Each task names the rule behind it and brings its test plan or
+its measurements in the order of the work.
+
+One campaign holds every instrument these tasks need: the installation tester that sends its
+readings live, an insulation tester and a sound level meter that are read by eye, a climate
+sensor for the conditions of the test. Each reading names the instrument it came from, and the
+report lists them all.
+
+No structure has to be typed in before the first measurement: elements are made on the way,
+where they are found. A measurement is guided step by step on a drawing of the instrument's own
+front panel, from the rotary switch to the probes on the terminals, and says which standard it
+rests on and why it is taken. A finished inspection becomes a template for the next one, and the
+template learns from every campaign until the order of the points, the hints and the remarks are
+just right.
 
 OkeyDocu is free software under the GPL. It is made for the Linux desktop, keeps all data on the
-inspector's own computer and talks to the instrument over USB or Bluetooth. It is built and tried
-on real inspections with the [GOSSEN METRAWATT](https://www.gossenmetrawatt.com) PROFITEST PRIME
+inspector's own computer and talks to instruments over USB or Bluetooth. It is built and tried on
+real inspections with the [GOSSEN METRAWATT](https://www.gossenmetrawatt.com) PROFITEST PRIME
 and uses its Push/Print mode: the inspector measures on the instrument as always, and where the
 store key would keep the result in the instrument's memory, the instrument prints it to its
 interface instead, straight to OkeyDocu. Instruments are kept behind a driver interface, so others
@@ -32,16 +42,61 @@ can follow.
 ## What it does
 
 **Measurement campaigns.** Every inspection is a campaign on an installation of a customer, with
-its order number, contact person and inspector. The workspace is one framed table whose rows share
-their edges. The first says what the campaign is, a line each for customer, installation,
-inspector and plan, and holds what can be done with it: pause measuring, photos, report preview,
-end the campaign, and beside them what is still open before it can be ended. The second says what
-to do at the instrument now and
-starts a guided measurement. The third holds the data: the readings in a table next to the
-structure of the installation, like files next to folders. Dragging rows onto an element rebooks
-them; the tree counts what has been measured this time against last time.
+its order number, contact person and inspector. Its page is worked from top to bottom. The head
+names the campaign, customer, installation, order and contact person. The row below is where
+measuring starts: the instrument to measure with, the measurement to take, and the button that
+guides through it. Then the data: the readings in a table next to the structure of the
+installation, like files next to folders. Dragging rows onto an element rebooks them; the tree
+counts what has been measured this time against last time. The last row says what is still open
+before the campaign can be ended, and ends it. The status bar says the state at any time:
+campaign, role, instrument. What a campaign is run with, inspector, inspection areas and
+instruments, waits in a drawer at the left edge, like the list of all campaigns.
 
 ![A campaign following a template, with a test plan assigned: structure, readings, open points and the chosen element](docs/images/campaign.png)
+
+**Measuring tasks by role.** What is to be measured follows from the role. Whoever places a
+machine on the market chooses, as its manufacturer, from what the program offers for that:
+
+- inspecting the electrical equipment, EN 60204-1, 18.1
+- testing the electrical equipment, EN 60204-1, 18.2 and 18.3
+- testing the functions, EN 60204-1, 18.6
+- determining the noise declaration, Regulation (EU) 2023/1230, annex III, 1.7.4.2
+
+Each task names the rule behind it and brings what it needs: its test plan, or its kinds of
+measurement in the order of the work, and its inspection area. The card also says where the role
+measures, by the way the machine is supplied: at the pins of its plug, or from its supply
+terminals onward, since the connection at the place of use is the installer's.
+
+![The card of the measuring tasks: the manufacturer's role, where it measures, and three tasks ticked](docs/images/tasks.png)
+
+Tasks are chosen when the campaign is started, or later in the side panel, which shows them and
+how far each has come. The status bar names the role, so it is always in view what is being
+worked on; the report does not state it. Roles and tasks are a catalogue file the program knows
+none of by name, so a further field of work comes with entries and plans of its own.
+
+**Several instruments in one campaign.** A campaign is not tied to one instrument. Further ones
+are booked in beside its own, right from the campaign's setup, and out again while they have not
+measured:
+
+- the PROFITEST PRIME, whose readings arrive live by Push/Print over USB or Bluetooth
+- meters read by eye, guided on a drawing of their own: the Brymen BM877 insulation tester, the
+  PCE-428 sound level meter with its calibrator PCE-SC 43
+- Bluetooth sensors for the conditions of the test: a climate sensor such as the LYWSD03MMC, the
+  Tempest WEATHERmeter
+- values entered by hand, and a simulator for trying everything out
+
+![The instruments of a campaign: three booked, a sound level meter and its calibrator to add](docs/images/instruments-booked.png)
+
+The instrument to measure with is chosen in a search field, by its picture, name or a
+measurement it can take, and the list of measurements follows it. Each reading names the
+instrument it came from, and the report lists every instrument with serial number and
+calibration.
+
+![The row measuring starts from: a climate sensor booked beside the PROFITEST PRIME is chosen and its measurement offered](docs/images/instruments-row.png)
+
+**Inspection areas.** A campaign covers one or more fields with their own measurements and their
+own condition for ending: electrical safety, noise emission. They are booked like instruments. An
+area booked but not inspected this time is omitted with its reason and stays in the record.
 
 **Live readings by Push/Print.** In Push/Print mode the PROFITEST PRIME keeps nothing in its own
 memory: the softkey that otherwise stores a result shares it instead, printed to the interface. The
@@ -62,18 +117,12 @@ data or the booking is put right. A setting the RCD does not state is named inst
 
 ![An RCD tested with 300 mA and type AC, where the RCD states 30 mA and type A](docs/images/settings-check.png)
 
-**Several instruments, and the conditions of the test.** Further instruments are booked into a
-campaign beside its own, right from the campaign's setup, and out again while they have not
-measured. The instrument to measure with is chosen in a search field, by its picture, name or
-a measurement it can take; each reading names the instrument it came from, and the report lists
-every instrument.
-
-![The row measuring starts from: a climate sensor booked beside the PROFITEST PRIME is chosen and its measurement offered](docs/images/instruments-row.png)
-
-A small Bluetooth climate sensor (such as the LYWSD03MMC with the open pvvx firmware) is one of
-them, the Tempest WEATHERmeter another, with air pressure and wind besides. Sensors are found by model or as a whole class, narrowed by a filter, and an enrolled one
-carries a green dot. Identifying a sensor makes its display show a number named in the window,
-so the right one is found among several; it is then enrolled once under a name of its own.
+**The conditions of the test.** A small Bluetooth climate sensor, such as the LYWSD03MMC with
+the open pvvx firmware, measures temperature and humidity; the Tempest WEATHERmeter adds air
+pressure and wind. Sensors are found by model or as a whole class, narrowed by a filter, and an
+enrolled one carries a green dot. Identifying a sensor makes its display show a number named in
+the window, so the right one is found among several; it is then enrolled once under a name of
+its own.
 
 ![Enrolling sensors: two in reach, one enrolled, the other chosen with its own name](docs/images/sensor-enrol.png)
 
@@ -89,9 +138,30 @@ insulation tester, is registered once with its serial number and calibration dat
 a campaign of its own or stands beside another, for instance while the PROFITEST PRIME is away
 for calibration. Its guides lead through rotary switch, leads and keys on a drawing of the meter
 and end with the figures read off its display: typed in, checked against what the meter can
-show at all, judged against a proposed limit and filed as this meter's readings.
+show at all, judged against a proposed limit and filed as this meter's readings. A report
+names the class of accuracy such a meter states.
 
 ![The BM877 drawn upright beside the test point, its display showing the insulation resistance read off](docs/images/bm877.png)
+
+**Noise emission of a machine.** The noise declaration of a machine is measured with a sound
+level meter read by eye, the PCE-428, and worked off as numbered steps: the calibration check
+before the series, the background noise, the level at each workplace with the machine running,
+and the check again after the series. The two checks must agree within 0.5 dB, or the series is
+void. A workplace is an element of its own below the machine and states the posture, which sets
+the height of the microphone, and its distances to the main source; the guide draws it with the
+microphone on its tripod. The measuring site is kept with its size and its equivalent absorption
+area, qualified by one of the two methods of EN ISO 3744, annex A, and a campaign keeps a copy of
+the site as it stood.
+
+![A campaign of noise emission: the task as numbered steps in the side panel, the role in the status bar](docs/images/noise.png)
+
+The result follows EN ISO 11202: readings averaged by workplace and operating state, corrected
+for background noise and for the room, with the grade of accuracy reached and the uncertainty.
+Where a workplace exceeds 80 dB(A), the sound power is due as well and is measured on a surface
+around the machine to EN ISO 3746, position by position on a plan the guide draws. A card lists
+every step of the calculation and what is to be declared; the noise emission declaration is a
+report template of its own, with the dual-number values after EN ISO 4871 and the sentences for
+the instructions for use.
 
 **Guided measurement.** A measurement is guided station by station, and each instrument brings
 its own flow. With the PROFITEST PRIME there are six: installation, rotary switch, test leads,
@@ -158,16 +228,6 @@ it, a defect in red.
 
 ![A photo of an RCD with two numbered marks, classed as a defect](docs/images/photo-marks.png)
 
-**Measuring tasks.** What is to be measured follows from the role: whoever places a machine on
-the market chooses, as its manufacturer, from what the program offers for that, such as the
-inspection, the electrical test and the functional tests to EN 60204-1, or the noise declaration
-the Machinery Regulation asks for. Each task names the rule behind it and brings its test plan or
-its kinds of measurement, and its inspection area. Tasks are chosen when the campaign is started
-or later in the side panel, and the status bar names the role. The side panel shows the tasks and how
-far each has come; the measurements of the noise declaration stand there numbered in the order of
-the work, marked as done, next or not due. Roles and tasks are a catalogue file, so a further
-field of work comes with entries and plans of its own.
-
 **Test plans, repeat inspections and campaign templates.** A test plan leads through questions
 and measurements in a wizard; a visual inspection to DIN VDE 0100-600 and, for a machine to
 EN 60204-1, its inspection, its functional tests and its electrical test come as drafts, each
@@ -182,9 +242,10 @@ and measurements are fixed, their order is free, and deviations need a reason.
 
 **Reports.** Reports are made from templates in a graphical editor with live preview, letterhead
 and logo, in German or English, chosen for each report. A template block can show none,
-one or many measurements per element. Three templates come along: one ordered by element, a
-compact one, and one that states the test plans first and then keeps each measured quantity
-together in the order measured. One of them is the default for new campaigns. A campaign is given its template, and its preview shows
+one or many measurements per element. Four templates come along: one ordered by element, a
+compact one, one that states the test plans first and then keeps each measured quantity
+together in the order measured, and the noise emission declaration. One of them is the default
+for new campaigns. A campaign is given its template, and its preview shows
 the report drawn with it. A report names the day measured on and, by the signature,
 the day the campaign was ended. Ending a campaign seals the record;
 archived PDFs carry a checksum and keep the template they were made with. Reports can be signed
@@ -237,6 +298,11 @@ applies to an inspection and checks the edition in force.
   impedance), 4 (continuity), 6 (RCD), 7 (phase sequence), 8 (insulation monitoring),
   11 (residual current monitors) and 13 (current clamps); VDE 0413 for the conditions under
   which such instruments measure as specified.
+- **Noise emission of machines:** Regulation (EU) 2023/1230, annex III, 1.7.4.2 for what is to
+  be declared; EN ISO 11202 for the emission sound pressure level at the workplace, EN ISO 3746
+  for the sound power, EN ISO 3744, annex A, for the qualification of the measuring site,
+  EN ISO 4871 for the declared values; IEC 61672-1 and IEC 60942 for the classes of sound level
+  meter and calibrator.
 - **Protective devices:** EN 60898-1 and IEC 60947-2 for the tripping curves of circuit
   breakers, IEC 62020-1 for residual current monitors.
 
@@ -263,7 +329,9 @@ To try the program without an instrument and without data of your own:
 
 This starts it on an invented project in a folder of its own, with a simulated PROFITEST
 PRIME: its front panel, dial, guides and setting lists, and random readings. A click on the
-drawn dial turns the switch, and the last station of a guide has a button that measures. The
+drawn dial turns the switch, and the last station of a guide has a button that measures.
+`--testproject pce` starts on the same machine with a workplace, a measuring site and a campaign
+of noise emission under way, measured with a sound level meter and its calibrator read by eye. A
 project is kept from start to start; `--fresh` begins it anew.
 
 ## Tests
@@ -274,7 +342,10 @@ project is kept from start to start; `--fresh` begins it anew.
 
 How the program is built is described in [docs/architecture.md](docs/architecture.md), the
 instrument layer in [docs/hardware-abstraction.md](docs/hardware-abstraction.md), the rules the
-surface follows in [docs/gui-design.md](docs/gui-design.md).
+surface follows in [docs/gui-design.md](docs/gui-design.md), those of the code in
+[docs/coding-rules.md](docs/coding-rules.md). What the display of the PROFITEST PRIME shows at
+each position of its rotary switch is noted in
+[docs/profitest-prime-display.md](docs/profitest-prime-display.md).
 
 The pictures of this page are rendered from invented data by `tools/readme-images.sh`, which
 writes them to `docs/images` (English) and `docs/images/de` (German).

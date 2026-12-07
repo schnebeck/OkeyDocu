@@ -12,6 +12,11 @@
 | Measurement | One operation with a point in time, a function and a verdict. It has 0 to n measured values. |
 | Measured value | `kind` is `number`, `text` or `photo`. |
 
+What a campaign is run with stands in rows of its own beside it, each described where it is
+used: its further instruments (`campaign_instruments`), its inspection areas (`campaign_areas`),
+its measuring tasks (`campaign_tasks`), the measuring site of a noise measurement
+(`campaign_site`) and the steps of its plans and points (`steps`).
+
 Numbers are stored twice: `raw` is the text of the instrument and is printed unchanged,
 `base_value` and `base_unit` serve for comparing and filtering (`2.05MΩ` becomes
 2050000 Ω). A value filter stays within its unit.
@@ -105,8 +110,8 @@ such measurements are marked “changed” and those entered by hand “manual�
 
 A campaign is open, also after an import, and can be revised. A report is made
 only from a closed campaign, so at that point at the latest it is closed. Before that a
-draft (`drafts/entwurf.pdf`, with the notice “DRAFT”, not archived) shows what it would look like.
-“Confirm” closes, seals, files the PDF and signs in one step. The certificate
+preview (`drafts/entwurf.pdf`, with the notice “PREVIEW”, not archived) shows what it would look like.
+“End campaign …” closes, seals, files the PDF and signs in one step. The certificate
 is checked beforehand; if something fails after that, the record stays sealed and the report can
 be made later under “Reports”.
 
@@ -184,8 +189,10 @@ name. The digital signature comes after that.
 Placeholders run in a Jinja sandbox, so that a template cannot reach program internals.
 
 The report language is independent of the program language and is stored with the report.
-`reporting/language.py` holds it during generation; every text is looked up through its German
-original in `data/languages/<code>.yaml`, and anything missing stays German. Measured values
+`reporting/language.py` holds it during generation (`speaking`). Texts of the program are
+English and translated with `tr`; texts of templates, plans and records may be written in any
+catalogued language and go through `pick`, which recognises them in the catalogues, and a
+template text may also be given per language. What no catalogue knows stays as written. Measured values
 are never rounded; only the decimal separator and spacing follow the language. Notes and attachments on
 measurements are shown with them, those on locations in the block `attachments`.
 
@@ -378,8 +385,9 @@ pvvx format and the ATC1441 format, each by its 16-bit service UUID, and the fir
 is sold with is read over a connection (`commands.py`). A further protocol is one entry in
 `PROTOCOLS`.
 
-A sensor is enrolled once (“Settings → Instruments → Enrol climate sensor …”,
-`ui/sensor_enrolment.py`): the sensors in reach are listed, the one chosen shows itself on its
+A sensor is enrolled once (“Settings → Instruments …”, where “Add instrument” offers every kind
+in one searchable choice, `ui/instrument_adding.py`; the card is `ui/sensor_enrolment.py`): the
+sensors in reach are listed, the one chosen shows itself on its
 display (the pvvx command 0x22 shows a number and a face for a few seconds and stores nothing),
 and it is kept under a name of the tester's choosing, which it also takes on as its Bluetooth
 name. Address, name and what the sensor told of itself are kept in `climate-sensors.json` in
@@ -631,14 +639,14 @@ connection comes back by another route, the app asks to switch the instrument of
 ## Import from IZYTRONIQ
 
 `importing/izytron.py` reads a copy of the IZYTRONIQ database read-only and creates one test day as a
-closed campaign, with installation tree, measurements and visual inspection. The offset of the instrument clock
+campaign, open like any other, with installation tree, measurements and visual inspection. The offset of the instrument clock
 on that day is given by the call; it depends on the date. Times from visual inspections are already local time.
 Department and contact person come along: the department of the installation (`Abstract_Device.Department`),
 otherwise that of the contact person, and the first active contact person of the customer (`Contact`) with
 phone, as a substitute mobile number, and e-mail. The cost centre that IZYTRONIQ keeps per test object
 belongs to the customer; it is not taken over, because the cost centre of a campaign is the own one.
 
-    python -m okeydocu.importing.izytron KOPIE.sqlite --offset -120
+    python -m okeydocu.importing.izytron COPY.sqlite --offset -120
 
 ## Instrument clock
 
@@ -670,8 +678,9 @@ the app asks beforehand and first fetches the measurements from the instrument t
 ## Measurement campaign
 
 The main window is ordered by the work, not by kinds of data. In the middle is the
-chosen campaign (`ui/campaign_page.py`) with its measured values, on the right, collapsible, location, test plan,
-chosen measurement, its readings, its files, photos and reports (`ui/side_panel.py`). The editor of the
+chosen campaign (`ui/campaign_page.py`) with its measured values, on the right, collapsible, the measuring
+task with the test plans, location, chosen measurement, its readings, its files, photos and reports
+(`ui/side_panel.py`). The editor of the
 measurement hands its table of readings and its attachments to sections of their own
 (`ui/campaign_detail.py`), whose headings count what they hold; for an open point, a run or no row they
 stay hidden. Sections without content shrink there to a grey line that says what would appear there;
@@ -769,14 +778,14 @@ measured quantity (RISO) or, for an inspection, the step (Accessibility). Intern
 `function`, because instrument and report distinguish by it.
 
 A repeat inspection (`campaign/repeat.py`, `campaign/repeat_checks.py`) turns the last
-confirmed campaign of the same installation into a list of open points. They lie as steps with the
+ended campaign of the same installation into a list of open points. They lie as steps with the
 plan key `repeat` in the campaign and carry element, designation, limits and settings
 of the measurement back then, its origin, hint and remark, but no measured value. The list is
 filled in any order; there is no guided sequence: every measurement that arrives, by
-Push&Print, by hand or by rebooking, takes the open point at the same element with the same
+Push/Print, by hand or by rebooking, takes the open point at the same element with the same
 designation; several such points are separated by the conductor (L1-PE, …). If a limit or setting
-differs from last time, confirming requires a reason; the program sets nothing at the instrument,
-it only checks what arrived. A point can be skipped with a reason. Confirming is possible as soon as
+differs from last time, ending the campaign requires a reason; the program sets nothing at the instrument,
+it only checks what arrived. A point can be skipped with a reason. The campaign can be ended as soon as
 no point is open any more. Open points are grey in the table (`ui/campaign_points.py`), the
 structure tree shows with “now / last time” where something is still missing. When chosen, a point shows in the
 side panel (`ui/repeat_point.py`) what is to be measured, the hint from last time to take over,
@@ -797,8 +806,8 @@ Overlays that change something have “Apply” and “Cancel”; only “Apply�
 also holds for the properties of an element, whose form in the master data, in contrast, stores every finished field
 at once. Lists in which every change has its own dialog close with “Back”.
 
-Left in the closing row is what remains until confirmation (`ui/campaign_checks.py`):
-measurements without location, defects and open points, or “ready to confirm”. “without location” jumps to
+Left in the closing row is what remains before the campaign can be ended (`ui/campaign_checks.py`):
+measurements without location, defects and open points, or that it can be ended. “without location” jumps to
 these measurements, “defects” from defect to defect; the tooltip names the open points.
 
 The columns of the measured value table are managed by `ui/table_columns.py`: dragging at the header arranges
@@ -837,8 +846,8 @@ installation (`misplaced` in `campaign/editing.py`); moving to the parent instal
 e-mail and cost centre fold open below. A new campaign proposes the last contact of the customer;
 cost centre and job number belong to one order and start empty. The header of the campaign names
 customer, installation, job number and contact person.
-“Next order …” in the context menu of a confirmed campaign (and in the menu “Campaign”) starts a new
-order on the same installation that repeats exactly this one, not just the last one confirmed,
+“Next order …” in the context menu of an ended campaign (and in the menu “Campaign”) starts a new
+order on the same installation that repeats exactly this one, not just the last one ended,
 and takes over its contact person; its job number starts empty.
 A right click in the campaign list offers what is currently possible with the campaign.
 A campaign is deleted after asking; its folder with photos, files and reports goes
@@ -1119,7 +1128,7 @@ template's order needs no click on the laptop; the order is a suggestion and not
 
 A template is open (a pattern) or series (for series devices). Open, the campaign may move, remove and add points on the way (a
 reading that took no point is taken over as one), skipping needs no reason and differing limits or
-settings need none either. On confirming, a card lists what the campaign did differently: new
+settings need none either. When the campaign is ended, a card lists what the campaign did differently: new
 points, points left out, the order as measured, new hints (`campaign/template_learning.py`); each
 line is taken into the template on its own, which then remembers the campaign. In series mode the
 points and the measurements due at them are fixed, their order is free as everywhere, and the
@@ -1173,7 +1182,7 @@ rotated JPEG copies with at most 1400 pixels on the long side in the folder `pro
 named after original and size. A proxy carries the modification time of its original; if it differs,
 it is created again, so proxy and original stay in step. When a campaign is opened and after
 an import, missing proxies are created in the background on all cores but one; the status line
-counts along, and “View draft” waits until all are finished. Before every report the program removes
+counts along, and “Report preview” waits until all are finished. Before every report the program removes
 proxies without an original, those of a different size and remains of aborted writes; a deleted
 photo takes its proxy with it. Without marks the proxy goes into the PDF unchanged, with marks
 it is painted on and encoded again. Proxies are not part of the seal and can be deleted at any time. The
@@ -1187,7 +1196,7 @@ are kept. Deleting is possible only there. Both kinds are in the section “Phot
 as tabs “Measurement” and “Unassigned” (`ui/photo_tabs.py`); holding a photo over
 a tab while dragging opens it. Dropped on the tab “Measurement”, it belongs to the chosen measurement. As long as photos belong to no measurement, the section and the
 tab are orange, the closing row reports “n photos not assigned” and leads there with a click,
-and “Confirm” points out that they are missing in the report.
+and the card that ends the campaign points out that they are missing in the report.
 
 The photo view (`ui/photo_preview.py`, `ui/photo_canvas.py`) takes numbered marks: a
 rectangle dragged over the photo gives an area with a number, and the text next to it explains it. A click
@@ -1208,7 +1217,7 @@ the structure tree or onto the files of the chosen element becomes such an attac
 and the photo leaves timeline and stack. Marks and the role of a hint or a defect exist only on photos, so
 a photo carrying them is laid there only after a question.
 
-Files and notes of the last confirmed inspection of the same installation appear in a new campaign
+Files and notes of the last ended inspection of the same installation appear in a new campaign
 grey with date at the respective element (`campaign/carry_over.py`, `ui/place_files.py`). What was then attached to
 a measurement of the element counts as at the element; what was attached to the campaign itself, as at the
 installation. “Take over” copies the entry into the open campaign; the closed one stays unchanged
@@ -1226,7 +1235,7 @@ only path, holder and expiry date are in the database; the password is never sto
 only for checking and signing. A user who already has campaigns is only hidden on removal.
 
 A campaign refers to the user (`user_id`) and additionally records the name as text
-(`tester`). On closing, the signature is added as a copy, and its hash is part of the seal; a draft
+(`tester`). On closing, the signature is added as a copy, and its hash is part of the seal; a preview
 shows the current signature of the inspector. Later
 changes to the user therefore do not touch the record. As long as the campaign is open, the
 inspector can be changed, on request also for the measurements so far. This is recorded, but does not mark any
@@ -1257,7 +1266,7 @@ the rotary switch and the last measured value. For a function without instructio
 
 A campaign gets a plan at its start, or none; more are added through “Assign test plan”, in the
 side panel or the campaign menu, at any time while it is open, also a campaign with the points of a repeat
-inspection or a campaign template; a plan added must be worked off before confirming, as must
+inspection or a campaign template; a plan added must be worked off before the campaign is ended, as must
 those points. Every point is recorded as a copy in `steps`, so a corrected plan does not change any
 campaign. A point of a repeat or a template carries its `origin` and belongs to no plan; the
 steps of one assignment share a block id (`PlanStep.block`), so every assignment stays a plan of
@@ -1271,11 +1280,11 @@ The campaign always shows structure and measurements. Its plans are in the side 
 structure and table (`ui/plan_run.py`), with only that plan's steps in the wizard's list; a
 campaign started with a plan begins with it straight away.
 Nothing fixes the order: any plan may be run at any time, and running one sets a running plan
-aside as “Pause plan” does; inside a plan every point can be chosen in the list.
-“Pause plan” leaves everything as it is; a step that is measuring then waits for its setup again;
+aside as “Pause test plan” does; inside a plan every point can be chosen in the list.
+“Pause test plan” leaves everything as it is; a step that is measuring then waits for its setup again;
 “Continue” goes on at the first open step. A point already answered, measured or skipped is
-answered again or measured again (“Measure step again”) in place of what it had. “End plan” asks for a reason with which
-every step still open counts as skipped. “Remove” names what goes with it and, after
+answered again or measured again (“Measure step again”) in place of what it had. “End test plan …” asks for a reason with which
+every step still open counts as skipped. “Remove …” names what goes with it and, after
 asking, deletes the steps with all measurements and answers booked on them.
 
 The list of steps (`ui/step_list.py`) numbers each step by its place in its plan, the same
@@ -1299,11 +1308,14 @@ element is where it belongs. Only one with neither a step nor an element counts 
 names it, and in a campaign with plans it stands against ending.
 Without an instrument, values are entered by hand; they land in the step shown.
 
-Two drafts are supplied (`released: false`). “Machine – electrical inspection” measures; its
-connection data come from the operating instructions, limits and order are proposals.
-“Visual inspection to DIN VDE 0100-600” asks for the items of inspection (Besichtigen) (6.4.2.2 and 6.4.2.3 a–p),
-in its own words and checked per item against at least two independent sources; every question names
-its clause. Yes means in order, No is a defect, skipping needs a reason, as with
+Four drafts are supplied (`released: false`, `data/plans/`). “Machine – electrical inspection”
+measures; its connection data come from the operating instructions, limits and order are
+proposals. “Machine – inspection to EN 60204-1” and “Machine – functional tests to EN 60204-1”
+ask what clauses 18.1 and 18.6 want looked at and tried. “Visual inspection to DIN VDE 0100-600”
+asks for the items of inspection (6.4.2.2 and 6.4.2.3 a–p). The questions are worded in the
+program's own words and checked per item against at least two independent sources; every
+question names its clause. The three plans for a machine are what the manufacturer's measuring
+tasks bring (`data/tasks.yaml`). Yes means in order, No is a defect, skipping needs a reason, as with
 a sequence of the instrument.
 
 An imported sequence, for example a visual inspection from IZYTRONIQ, becomes a draft plan in the own database
@@ -1333,6 +1345,12 @@ project (`testprojects/plant.py`) is also what the pictures of the README show. 
 instrument is also offered the simulated climate sensor (`devices/climate/simulated.py`), which
 comes out of a warm pocket and settles within seconds.
 
+`--testproject pce` is the same plant for noise measurement (`testprojects/pce.py`): the press
+given a reference box and a workplace, a measuring site qualified by the approximate method,
+and a campaign with the measuring task of the noise declaration under way, electrical safety
+omitted, measured with an invented PCE-428 and its calibrator read by eye. The check after the
+series and the sound power are left to be tried with the guides.
+
 ## Template editor
 
 The templates page shows a template as a block list with properties and a live preview for 0, 1
@@ -1348,7 +1366,7 @@ middle of every foot, between the identifier and the page number. The name of a 
 DIN EN 60204-1 never breaks across lines (`kept_standards` in `reporting/pdf_tables.py`). A lower
 and an upper limit read as a range, `0 ms < ta < 300 ms`; instrument settings write their numbers
 with the decimal sign of the report language. A table of up to half a page is not split. Notices
-of one element that say the same share one row of the notices table. A draft carries no
+of one element that say the same share one row of the notices table. A preview carries no
 signature.
 
 The block “Letterhead” opens the report: a QR code with the identifier of the inspection (its UUID,
@@ -1363,7 +1381,7 @@ value of the campaign and appears with the own company; it is not carried over i
 company is set once centrally under Settings → Company (table `company`, one row): name,
 address, phone, e-mail, website and logo. Templates access it through the data fields `company.*`;
 the letterhead sets the logo to the right of the title. A logo block with an image of its own
-remains for templates that need a different image. Warning notices such as “DRAFT” are directly
+remains for templates that need a different image. Warning notices such as “PREVIEW” are directly
 below the letterhead. The signature line can carry the result framed above it, green for
 passed, red for failed; its fields may contain data fields, such as the name of the
 inspector.
@@ -1404,7 +1422,7 @@ password is typed into the form.
 
 Signing turns an archived report into a signed one: the entry takes the signed file, its checksum
 and the signer, and keeps its date. The unsigned file goes, since the signed PDF holds it byte for
-byte as its first revision. Confirming with a signature therefore files exactly one report; if
+byte as its first revision. Ending a campaign with a signature therefore files exactly one report; if
 signing fails, the unsigned report stays and can be signed later from the archive. Before signing, a dialog shows name, e-mail, issuer and validity.
 Expired certificates and pure encryption certificates are rejected.
 

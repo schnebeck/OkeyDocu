@@ -22,8 +22,8 @@ change of state changes what a block says, not where things stand.
   (`ui/edge_drawer.py`). The mouse on a tab shows its field for a look, a click or its key
   holds it, Escape sends it away.
 - State is said in the status bar, in segments parted by a short rule (`ui/status_segments.py`):
-  whose state, then the state in a word, such as “Kampagne offen” or the instrument with
-  “verbunden”. Only a state to act on carries a mark.
+  whose state, then the state in a word, such as “Kampagne offen”, “Rolle: Hersteller” or the
+  instrument with “verbunden”. Only a state to act on carries a mark.
 
 ## Blocks
 
@@ -96,6 +96,9 @@ the German surface shows them, with the English of the code.
 | Thing | German | States | Verbs |
 |---|---|---|---|
 | Campaign: one inspection of an installation, from the first measurement to the report | Kampagne | offen, beendet | beenden |
+| Role: in which capacity is measured, such as the manufacturer of a machine | Rolle | | |
+| Measuring task: what is due in a role, by which rule | Messaufgabe | begonnen | wählen |
+| Inspection area: a field with its own measurements and its own condition for ending | Prüfbereich | entfällt | buchen, wieder aufnehmen |
 | Measuring: the instrument sharing its readings with a campaign | Messung (am Gerät) | läuft, unterbrochen | unterbrechen, fortsetzen |
 | Measurement: one result in the table | Messung | bestanden, nicht bestanden, nicht bewertet | |
 | Defect: a measurement that failed, in the workspace as in the report | Mangel | | |
@@ -124,4 +127,5 @@ the German surface shows them, with the English of the code.
   100 % and at 125 % on a real window system, in every state the view has and at a narrow and
   a wide window.
 - The rules of the workspace are held by `tests/test_workspace_blocks.py`, those of the fields
-  at the edge by `tests/test_edge_fields.py`, those of the lines by `tests/test_pixel_lines.py`.
+  at the edge by `tests/test_edge_fields.py`, those of the lines by `tests/test_pixel_lines.py`,
+  those of the status bar by `tests/test_status_segments.py`.

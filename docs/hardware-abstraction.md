@@ -118,29 +118,33 @@ read once when the instrument is set up). Without those texts the code is shown.
 turns out to matter, it gets a key in the vocabulary and a line in the mapping; measurements taken
 before keep the code they were stored with.
 
-## Adding an instrument: a sound level meter
+## Adding an instrument: a sound level meter with an interface
 
 The example is a hand-held sound level meter that sends a line per stored reading over a USB
-serial port, such as `LEQ,A,F,78.4,2026-05-04T10:15:02`.
+serial port, such as `LEQ,A,F,78.4,2026-05-04T10:15:02`. Its package is called
+`devices/sound_meter/` here. The sound level meter the program ships, the PCE-428, is read by
+eye and needs neither transport nor mapping (see below).
 
-1. **Vocabulary.** Acoustics is a new field, so it gets `data/vocabulary/acoustics.yaml`:
+1. **Vocabulary.** Sound is a field of its own, `data/vocabulary/acoustic.yaml`:
 
    ```yaml
    quantities:
-     sound_pressure_level: {unit: dB, name: Sound pressure level}
+     sound_level: {unit: dB, name: Sound pressure level}
    results:
-     laeq: {symbol: LAeq, quantity: sound_pressure_level, name: Equivalent continuous level (A)}
-     lafmax: {symbol: LAFmax, quantity: sound_pressure_level, name: Maximum level (A, fast)}
-     lcpeak: {symbol: LCpeak, quantity: sound_pressure_level, name: Peak level (C)}
+     l_aeq: {symbol: L_Aeq, quantity: sound_level, name: A-weighted equivalent sound pressure level}
+     l_cpeak: {symbol: L_Cpeak, quantity: sound_level, name: C-weighted peak sound pressure level}
+     l_afmax: {symbol: L_AFmax, quantity: sound_level, name: "Highest A-weighted level, fast"}
+     t_meas: {symbol: T, quantity: time, name: Measuring time}
    functions:
-     sound_level: {symbol: Lp, name: Sound level at a workplace, results: [laeq, lafmax, lcpeak]}
+     spl_workplace: {symbol: L'pA, name: Sound pressure level at the workplace,
+                     conditions: [t_meas]}
    settings:
-     frequency_weighting: {name: Frequency weighting}
-     time_weighting: {name: Time weighting}
+     operating_state: {name: Operating state}
    ```
 
-   The German names go into `data/languages/de/vocabulary_acoustics.yaml`
+   The German names are in `data/languages/de/vocabulary_acoustic.yaml`
    (`Sound pressure level: Schalldruckpegel`, …). The l10n test fails until every name has one.
+   An instrument of a field the vocabulary does not hold yet brings a file like this one.
 2. **Driver package** `okeydocu/devices/sound_meter/`:
    - `discovery.py` finds the instrument (USB vendor and product id) and returns
      `FoundInstrument` entries; the operator never sees ports.
@@ -149,15 +153,19 @@ serial port, such as `LEQ,A,F,78.4,2026-05-04T10:15:02`.
      tried out on the instrument.
    - `driver.py` implements `MeterDriver`: `identify`, `read_clock`, `read_measurements` and,
      if the instrument pushes readings, `subscribe_live`. Capabilities say which of these work.
-   - `mapping.py` turns `LEQ`/`A` into result `laeq`, `MAX`/`A`/`F` into `lafmax` and the
-     weighting letters into the settings `frequency_weighting` and `time_weighting`. Everything
-     else passes through. The line as received is kept as the measurement's `raw`.
+   - `mapping.py` turns `LEQ`/`A` into result `l_aeq`, `MAX`/`A`/`F` into `l_afmax` and
+     `PEAK`/`C` into `l_cpeak`: the weightings are part of the key. A level with a weighting
+     the vocabulary does not name passes through, like everything else. The line as received
+     is kept as the measurement's `raw`.
 3. **Description.** `devices/sound_meter/info.py` describes the driver as a `DriverInfo`
    (`devices/driver_info.py`), and `_load_builtin()` in `devices/registry.py` registers it.
    Only key, label and factory are needed. The others, where they apply:
    - `find`: lists the instruments that can be chosen now;
    - `words`: an `InstrumentWords`, if the instrument names its own codes;
    - `instructions`: its folder of instructions;
+   - `panel`, `guide`, `guided`: its front panel as drawn, and the guided measurements it
+     brings, by function;
+   - `setting_list`, `softkey_view`: what a softkey of the drawn panel opens;
    - `pairing`: a `Pairing` for a wireless instrument that is paired once (steps on the
      instrument, default PIN, and the function that pairs and returns the port);
    - `preparing`: what the operator is told while the program gets the instrument ready;
@@ -171,19 +179,24 @@ serial port, such as `LEQ,A,F,78.4,2026-05-04T10:15:02`.
    “Add instrument”, so their number does not change the card.
    - `companion`: the instrument is only booked beside a campaign's own, never its source;
    - `calibrated`: `False` marks its readings in the report as for information only;
-   - `identity_of`: its identity by port without a connection, for booking it in.
+   - `accuracy`, `accuracy_class`: its class to a standard, as info card and report name it;
+   - `calibrator`: it gives a reference for other instruments and measures nothing;
+   - `identity_of`: its identity by port without a connection, for booking it in;
+   - `advice`: what its figures mean for the test, said while they are read;
+   - `manual`, `registration`: it is read by eye and registered once (see the BM877).
 
    The application asks the registry (`driver_info`, `available_drivers`, `is_simulated`) and
    never imports a driver package. Texts in the description are English source texts; their
    translations go into `data/languages/<code>/<driver>.yaml`.
 4. **Instructions.** How to set up and connect the instrument for a function lives with the
-   driver: `devices/sound_meter/instructions/sound_level.yaml`, in the same form as the
+   driver: `devices/sound_meter/instructions/spl_workplace.yaml`, in the same form as the
    PROFITEST PRIME's (`devices/profitest_prime/instructions/`). They are written in English;
    their words go into each language's `instructions.yaml` catalogue, and the l10n test fails
    until every one has a German entry.
-5. **Plans and limits.** A plan step with function `sound_level` and an upper limit of 80 dB
-   works like any other step: the guided measurement waits for a reading of that function, the
-   verdict comes from the limit, the report prints the results with their symbols.
+5. **Plans and tasks.** A plan step or a measuring task (`data/tasks.yaml`) names the function
+   by its key, `spl_workplace`, and works like any other: the guided measurement waits for a
+   reading of that function, and the report prints the results with their symbols. A step with
+   a limit gets its verdict from the limit.
 6. **Tests.** A test per layer with invented frames: the transport refuses commands outside its
    list, the mapping turns sample lines into the expected keys and keeps unknown tokens, the
    driver delivers `MeterMeasurement`s through a fake port. No test needs the instrument.
@@ -201,6 +214,12 @@ limit with its proposal). A lead whose tool is `remote` ends in a remote probe w
 button of its own; its plug covers the button's contacts, named `contacts-…` after its jack
 in the drawing. Its panel drawing stands `upright` with `jacks` at its foot, and its
 display is an `Lcd` view instead of a `Screen`.
+
+`devices/pce/` holds two more of this kind, the sound level meter PCE-428 and its calibrator
+PCE-SC 43 (`devices/read_by_eye.py` holds what every such model shares). Each names its class
+(`accuracy`). The calibrator says `calibrator=True` and `companion=True`: it is booked beside
+the meter, measures nothing, and its guide puts it on the microphone as an `Attachment` of the
+meter's drawing. A panel drawing need not have a dial.
 
 ## A sensor beside the instrument: the climate sensor
 
@@ -223,13 +242,18 @@ such a driver brings:
 - **Vocabulary.** `data/vocabulary/ambient.yaml`: function `ambient` with the results `t_air`,
   `rh` and `u_battery`.
 
+`devices/weathermeter/` is a second sensor of this kind, with air pressure and wind besides. It
+shares the search, the enrolment and the two station kinds, and brings its own protocol
+(`protocol.py`).
+
 ## Checklist
 
 - Device codes appear only in `devices/<instrument>/mapping.py`.
 - Nothing outside `devices/` imports a driver package; the application asks the registry.
-  Three places know a driver by design: the UI drives the simulator itself (demos, test runs of
-  a plan), the IZYTRONIQ import reads results a PROFITEST PRIME took, with its mapping, and the
-  test project `prime` registers that instrument's simulated twin.
+  Four places know a driver by design: the UI drives the simulator itself (demos, test runs of
+  a plan), the IZYTRONIQ import reads results a PROFITEST PRIME took, with its mapping, the
+  test projects register invented instruments of their kinds, and the picture of the
+  calibration check draws the calibrator from its driver's drawing (`ui/test_object_sound.py`).
 - The instrument's record is kept as `raw`; an unknown code stays the key.
 - New keys exist in `data/vocabulary/`, new names in every language catalogue.
 - Only commands from the instrument's documented reference are sent, through an allowlist.

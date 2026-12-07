@@ -30,13 +30,15 @@ PLAIN = {"campaign": "campaign-{lang}", "overview": "overview-{lang}",
          "photo-marks": "photo-marks-{lang}", "settings-check": "settings-check-{lang}",
          "report": "report-{lang}-1", "languages": "languages", "banner": "banner-{lang}",
          "instruments-row": "instruments-row-{lang}", "sensor-enrol": "sensor-enrol-{lang}",
-         "sensor-settle": "sensor-settle-{lang}", "bm877": "bm877-{lang}"}
-BULLETS = {"en": ("Live readings by Push/Print from the PROFITEST PRIME",
-                  "Guided measurements on the instrument's own front panel",
-                  "Campaign templates that learn · sealed, signed reports"),
-           "de": ("Live-Messwerte per Push/Print vom PROFITEST PRIME",
-                  "Geführte Messungen auf der Frontplatte des Geräts",
-                  "Lernende Kampagnenvorlagen · versiegelte, signierte Protokolle")}
+         "sensor-settle": "sensor-settle-{lang}", "bm877": "bm877-{lang}",
+         "tasks": "tasks-{lang}", "noise": "noise-{lang}",
+         "instruments-booked": "instruments-booked-{lang}"}
+BULLETS = {"en": ("Measuring tasks by role: what is due, and by which rule",
+                  "Several instruments in one campaign, live or read by eye",
+                  "Guided measurements · templates that learn · signed reports"),
+           "de": ("Messaufgaben nach Rolle: was ansteht und nach welcher Regel",
+                  "Mehrere Messgeräte in einer Kampagne, live oder abgelesen",
+                  "Geführte Messungen · lernende Vorlagen · signierte Protokolle")}
 FOLDERS = {"en": "docs/images", "de": "docs/images/de"}
 TAGLINES = {"en": "Field testing and documentation on the go",
             "de": "Prüfen und Dokumentieren vor Ort"}

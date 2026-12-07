@@ -4,21 +4,32 @@
 
 # OkeyDocu
 
-OkeyDocu unterstützt alle, die elektrische Anlagen und Maschinen prüfen: Elektrofachkräfte,
-Prüfer und Servicetechniker, deren Arbeitsplatz zwischen Schaltschrank, Motor und RCD liegt.
-Das Messgerät bleibt in ihrer Hand, OkeyDocu läuft auf dem Laptop daneben. Jeder Messwert wird
-im Moment der Messung dem richtigen Teil der Anlage zugeordnet, Fotos finden ihre Messung über
-die Aufnahmezeit, und das Prüfprotokoll entsteht während der Prüfung statt im Nachgang.
+OkeyDocu unterstützt alle, die Maschinen und elektrische Anlagen prüfen und das nachweisen
+müssen: Hersteller, die eine Maschine in Verkehr bringen, Elektrofachkräfte, Prüfer und
+Servicetechniker, deren Arbeitsplatz zwischen Schaltschrank, Motor und RCD liegt. Die Messgeräte
+bleiben in ihrer Hand, OkeyDocu läuft auf dem Laptop daneben. Jeder Messwert wird im Moment der
+Messung dem richtigen Teil der Anlage zugeordnet, Fotos finden ihre Messung über die
+Aufnahmezeit, und das Prüfprotokoll entsteht während der Prüfung statt im Nachgang.
+
+Am Anfang steht die Frage, mit der auch die Arbeit beginnt: In welcher Rolle wird gemessen, und
+was steht dafür an? Der Hersteller einer Maschine wählt aus dem, was das Programm für das
+Inverkehrbringen anbietet: Besichtigung, elektrische Prüfung und Funktionsprüfung nach
+EN 60204-1 sowie die Geräuschangabe nach der Maschinenverordnung. Jede Aufgabe nennt ihre
+Rechtsgrundlage und bringt ihren Prüfplan oder ihre Messungen in der Reihenfolge der Arbeit mit.
+
+Eine Kampagne fasst alle Messgeräte zusammen, die diese Aufgaben brauchen: den
+Installationstester, der seine Messwerte live sendet, ein Isolationsmessgerät und einen
+Schallpegelmesser, die abgelesen werden, einen Klimasensor für die Prüfbedingungen. Jeder
+Messwert ist seinem Gerät zugeordnet, und das Protokoll führt alle auf.
 
 OkeyDocu orientiert sich an der Praxis vor Ort. Eine Anlage muss nicht vorab erfasst werden;
 Elemente werden dort angelegt, wo man sie vorfindet. Wie eine Messung korrekt und normgerecht
 durchzuführen ist, wird für jede Messgröße interaktiv am Bildschirm illustriert, durchgeführt
-und erklärt. Wiederholte Messungen derselben Art überspringen, was bereits passt. Jede
-abgeschlossene Prüfung kann als Vorlage für die nächste dienen und wird von Kampagne zu Kampagne
-präziser.
+und erklärt. Jede abgeschlossene Prüfung kann als Vorlage für die nächste dienen und wird von
+Kampagne zu Kampagne präziser.
 
 OkeyDocu ist freie Software unter der GPL. Es läuft unter Linux, hält alle Daten lokal auf dem
-eigenen Rechner und kommuniziert per USB oder Bluetooth mit dem Messgerät. Entwickelt und
+eigenen Rechner und kommuniziert per USB oder Bluetooth mit den Messgeräten. Entwickelt und
 erprobt wird es im Prüfalltag mit dem PROFITEST PRIME von
 [GOSSEN METRAWATT](https://www.gossenmetrawatt.com). Im Push/Print-Betrieb misst der Prüfer wie
 gewohnt am Gerät; das Ergebnis geht jedoch nicht in den Gerätespeicher, sondern direkt an
@@ -29,15 +40,65 @@ OkeyDocu. Messgeräte sind über Treiber angebunden, weitere Geräte lassen sich
 ## Funktionen
 
 **Messkampagnen.** Jede Prüfung ist eine Kampagne an der Anlage eines Kunden, mit
-Vorgangsnummer, Ansprechpartner und Prüfer. Die Arbeitsansicht gliedert sich in drei Bereiche:
-- Der **Kopf** fasst Kunde, Anlage, Prüfer und Prüfplan zusammen, bietet die Befehle zur
-  Kampagne und zeigt, was vor dem Abschluss noch offen ist.
-- Die **Arbeitszeile** nennt den nächsten Schritt am Messgerät und startet die geführte Messung.
+Vorgangsnummer, Ansprechpartner und Prüfer. Die Arbeitsansicht wird von oben nach unten
+abgearbeitet:
+- Der **Kopf** nennt Kampagne, Kunde, Anlage, Vorgang und Ansprechpartner.
+- Die **Messzeile** ist der Ort, an dem eine Messung beginnt: Messgerät, Messart und der Knopf
+  zur geführten Messung.
 - Der **Datenbereich** stellt die Messwerte dem Aufbau der Anlage gegenüber. Messwerte lassen
   sich per Ziehen umbuchen, und der Anlagenbaum vergleicht den aktuellen Messumfang mit dem der
   letzten Prüfung.
+- Die **Abschlusszeile** zeigt, was vor dem Abschluss noch offen ist, und beendet die Kampagne.
+- Die **Statuszeile** nennt jederzeit den Stand: Kampagne, Rolle, Messgerät.
+
+Womit eine Kampagne arbeitet, also Prüfer, Prüfbereiche und Messgeräte, liegt wie die Liste
+aller Kampagnen in einer Schublade am linken Fensterrand.
 
 ![Eine Kampagne nach Vorlage mit Prüfplan: Aufbau, Messwerte, offene Punkte und das gewählte Element](docs/images/de/campaign.png)
+
+**Messaufgaben nach Rolle.** Was zu messen ist, ergibt sich aus der Rolle. Wer eine Maschine in
+Verkehr bringt, wählt als Hersteller aus dem Angebot des Programms:
+- elektrische Ausrüstung besichtigen, EN 60204-1, 18.1
+- elektrische Ausrüstung prüfen, EN 60204-1, 18.2 und 18.3
+- Funktionen prüfen, EN 60204-1, 18.6
+- Geräuschangabe ermitteln, Verordnung (EU) 2023/1230, Anhang III, 1.7.4.2
+
+Jede Aufgabe nennt ihre Rechtsgrundlage und bringt mit, was sie braucht: ihren Prüfplan oder
+ihre Messarten in der Reihenfolge der Arbeit, dazu ihren Prüfbereich. Die Karte sagt außerdem,
+wo in dieser Rolle gemessen wird, je nach Anschluss der Maschine: an den Stiften des Steckers
+oder ab den Netzanschlussklemmen. Der Anschluss am Einsatzort ist Sache des Errichters.
+
+![Die Karte der Messaufgaben: die Rolle des Herstellers, der Ort der Messung und drei gewählte Aufgaben](docs/images/de/tasks.png)
+
+Gewählt wird beim Anlegen der Kampagne oder später in der Seitenleiste, die die Aufgaben mit
+ihrem Stand zeigt. Die Statuszeile nennt die Rolle, damit immer sichtbar ist, woran gerade
+gearbeitet wird; im Protokoll steht sie nicht. Rollen und Aufgaben sind eine Katalogdatei, die
+das Programm nicht beim Namen kennt: Ein weiteres Arbeitsfeld kommt mit eigenen Einträgen und
+Plänen hinzu.
+
+**Mehrere Messgeräte in einer Kampagne.** Eine Kampagne ist nicht an ein Messgerät gebunden.
+Weitere werden direkt in der Einrichtung der Kampagne eingebucht und lassen sich wieder
+ausbuchen, solange sie nicht gemessen haben:
+- der PROFITEST PRIME, dessen Messwerte per Push/Print über USB oder Bluetooth live eintreffen
+- abgelesene Messgeräte, geführt an ihrem eigenen Abbild: das Isolationsmessgerät Brymen BM877
+  und der Schallpegelmesser PCE-428 mit dem Kalibrator PCE-SC 43
+- Bluetooth-Sensoren für die Prüfbedingungen: Klimasensoren wie der LYWSD03MMC und das Tempest
+  WEATHERmeter
+- Eingabe von Hand sowie ein Simulator zum Ausprobieren
+
+![Die Messgeräte einer Kampagne: drei gebucht, ein Schallpegelmesser und sein Kalibrator zum Hinzufügen](docs/images/de/instruments-booked.png)
+
+Das jeweils verwendete Gerät wird über ein Suchfeld gewählt, anhand von Abbildung, Bezeichnung
+oder unterstützter Messung; die Liste der Messarten folgt dem Gerät. Jeder Messwert ist seinem
+Messgerät zugeordnet, und das Protokoll führt alle eingesetzten Geräte mit Seriennummer und
+Kalibrierung auf.
+
+![Die Messzeile: Der neben dem PROFITEST PRIME eingebuchte Klimasensor ist gewählt, seine Messung wird angeboten](docs/images/de/instruments-row.png)
+
+**Prüfbereiche.** Eine Kampagne umfasst ein oder mehrere Felder mit eigenen Messungen und
+eigener Bedingung für den Abschluss: elektrische Sicherheit und Geräuschemission. Sie werden
+gebucht wie Messgeräte. Ein gebuchter Bereich, der diesmal nicht geprüft wird, entfällt mit
+Begründung und bleibt im Datensatz.
 
 **Messwerte live per Push/Print.** Im Push/Print-Betrieb legt der PROFITEST PRIME keine
 Ergebnisse im eigenen Speicher ab, sondern überträgt sie direkt an OkeyDocu. Dort wird jedes
@@ -55,16 +116,9 @@ korrigiert sind. Fehlende Angaben am RCD werden benannt, aber nicht bewertet.
 
 ![Ein RCD wurde mit 300 mA und Typ AC geprüft, laut Typenschild hat er 30 mA und Typ A](docs/images/de/settings-check.png)
 
-**Mehrere Messgeräte und Umgebungsbedingungen.** Weitere Messgeräte werden direkt in der
-Einrichtung der Kampagne eingebucht und lassen sich wieder ausbuchen, solange sie nicht gemessen haben. Das
-jeweils verwendete Gerät wird über ein Suchfeld gewählt, anhand von Abbildung, Bezeichnung oder
-unterstützter Messung. Jeder Messwert ist seinem Messgerät zugeordnet, und das Protokoll führt
-alle eingesetzten Geräte auf.
-
-![Die Messzeile: Der neben dem PROFITEST PRIME eingebuchte Klimasensor ist gewählt, seine Messung wird angeboten](docs/images/de/instruments-row.png)
-
-Unterstützt werden unter anderem Bluetooth-Klimasensoren wie der LYWSD03MMC mit freier
-pvvx-Firmware sowie das Tempest WEATHERmeter, das zusätzlich Luftdruck und Wind erfasst.
+**Prüfbedingungen.** Bluetooth-Klimasensoren wie der LYWSD03MMC mit freier pvvx-Firmware
+messen Temperatur und Luftfeuchte; das Tempest WEATHERmeter erfasst zusätzlich Luftdruck und
+Wind.
 Sensoren lassen sich nach Modell oder Geräteklasse suchen und filtern; angemeldete Sensoren sind
 gekennzeichnet. Zur eindeutigen Identifikation zeigt der Sensor auf Anforderung eine Kennzahl im
 Display, danach wird er einmalig unter eigenem Namen angemeldet.
@@ -84,9 +138,34 @@ Sie können eine eigene Kampagne führen oder ergänzend eingebucht werden, etwa
 PROFITEST PRIME zur Kalibrierung ist. Die Anleitung zeigt Drehschalter, Messleitungen und Tasten
 am Abbild des Geräts; abschließend wird der Displaywert eingegeben. OkeyDocu prüft ihn auf
 Plausibilität, bewertet ihn gegen einen vorgeschlagenen Grenzwert und speichert ihn als Messwert
-dieses Geräts. Spannung und Isolation werden Leiterpaar für Leiterpaar erfasst.
+dieses Geräts. Spannung und Isolation werden Leiterpaar für Leiterpaar erfasst. Das Protokoll
+nennt die Genauigkeitsklasse, die ein solches Gerät angibt.
 
 ![Das BM877 neben der Prüfstelle; das Display zeigt den abgelesenen Isolationswiderstand](docs/images/de/bm877.png)
+
+**Geräuschemission einer Maschine.** Die Geräuschangabe einer Maschine wird mit einem
+abgelesenen Schallpegelmesser, dem PCE-428, ermittelt und als nummerierte Schritte abgearbeitet:
+- Kalibrierprüfung vor der Messreihe
+- Fremdgeräusch bei stehender Maschine
+- Schalldruckpegel an jedem Arbeitsplatz bei laufender Maschine
+- Kalibrierprüfung nach der Messreihe; weichen beide um mehr als 0,5 dB voneinander ab, ist die
+  Reihe ungültig
+
+Ein Arbeitsplatz ist ein eigenes Element unterhalb der Maschine. Er gibt die Körperhaltung an,
+aus der sich die Mikrofonhöhe ergibt, und die Abstände zur Hauptquelle; die Anleitung zeichnet
+ihn mit dem Mikrofon auf dem Stativ. Die Messumgebung wird mit Abmessungen und äquivalenter
+Absorptionsfläche geführt, bestimmt nach einem der beiden Verfahren aus EN ISO 3744, Anhang A.
+Die Kampagne bewahrt eine Kopie der Messumgebung im Zustand der Messung.
+
+![Eine Kampagne zur Geräuschemission: die Aufgabe als nummerierte Schritte in der Seitenleiste, die Rolle in der Statuszeile](docs/images/de/noise.png)
+
+Ausgewertet wird nach EN ISO 11202: Mittelung je Arbeitsplatz und Betriebszustand, Korrektur
+für Fremdgeräusch und Raum, dazu die erreichte Genauigkeitsklasse und die Messunsicherheit.
+Überschreitet ein Arbeitsplatz 80 dB(A), ist auch die Schallleistung fällig. Sie wird nach
+EN ISO 3746 auf einer Messfläche um die Maschine gemessen, Position für Position nach einem
+Plan, den die Anleitung zeichnet. Eine Karte zeigt jeden Rechenschritt und was anzugeben ist.
+Die Geräuschemissionsangabe ist eine eigene Protokollvorlage mit den Zweizahl-Angaben nach
+EN ISO 4871 und den Sätzen für die Betriebsanleitung.
 
 **Geführte Messung.** Die geführte Messung gliedert jeden Ablauf in Stationen; jedes Messgerät
 bringt seinen eigenen Ablauf mit. Beim PROFITEST PRIME sind es sechs:
@@ -162,16 +241,6 @@ Beschriftungen darunter und Mängel in Rot.
 
 ![Foto eines RCD mit zwei nummerierten Markierungen, als Mangel eingestuft](docs/images/de/photo-marks.png)
 
-**Messaufgaben.** Was zu messen ist, ergibt sich aus der Rolle: Wer eine Maschine in Verkehr
-bringt, wählt als Hersteller aus dem, was das Programm dafür anbietet, etwa Besichtigung,
-elektrische Prüfung und Funktionsprüfung nach EN 60204-1 oder die Geräuschangabe nach der
-Maschinenverordnung. Jede Aufgabe nennt ihre Rechtsgrundlage und bringt ihren Prüfplan oder
-ihre Messarten und ihren Prüfbereich mit. Gewählt wird schon beim Anlegen der Kampagne oder
-später in der Seitenleiste; die Statuszeile nennt die Rolle. Die Seitenleiste zeigt die Aufgaben mit
-ihrem Stand; die Messarten der Geräuschangabe stehen dort nummeriert in der Reihenfolge der
-Arbeit, mit einer Marke für erledigt, als Nächstes und entfällt. Rollen und Aufgaben sind eine
-Katalogdatei: Ein weiteres Arbeitsfeld kommt mit eigenen Einträgen und Plänen hinzu.
-
 **Prüfpläne, Wiederholungsprüfungen und Vorlagen.** Prüfpläne führen als Assistent durch Fragen
 und Messungen. Als Entwürfe enthalten sind die Besichtigung nach DIN VDE 0100-600 sowie für
 Maschinen nach EN 60204-1 Besichtigung, Funktionsprüfungen und elektrische Prüfung; jede Frage
@@ -189,8 +258,9 @@ und umzubenennen.
 
 **Protokolle.** Protokolle entstehen aus Vorlagen, die in einem grafischen Editor mit
 Live-Vorschau, Briefkopf und Logo gestaltet werden. Die Sprache, Deutsch oder Englisch, wird je
-Protokoll gewählt. Mitgeliefert werden drei Vorlagen: nach Elementen gegliedert, kompakt, sowie
-nach Prüfplänen und Messgrößen geordnet. Eine davon ist Standard für neue Kampagnen. Das
+Protokoll gewählt. Mitgeliefert werden vier Vorlagen: nach Elementen gegliedert, kompakt, nach
+Prüfplänen und Messgrößen geordnet sowie die Geräuschemissionsangabe. Eine davon ist
+Standard für neue Kampagnen. Das
 Protokoll nennt den Messtag und bei der Unterschrift das Abschlussdatum.
 
 Mit dem Abschluss wird die Kampagne versiegelt. Archivierte PDFs erhalten eine Prüfsumme und
@@ -243,6 +313,11 @@ entscheidet der Prüfer.
   (Schleifenimpedanz), 4 (Durchgang), 6 (RCD), 7 (Drehfeld), 8 (Isolationsüberwachung),
   11 (Differenzstromüberwachung) und 13 (Strommesszangen), dazu VDE 0413 für die Bedingungen,
   unter denen solche Geräte ihre Genauigkeit einhalten.
+- **Geräuschemission von Maschinen:** Verordnung (EU) 2023/1230, Anhang III, 1.7.4.2 für die
+  geforderten Angaben; EN ISO 11202 für den Emissions-Schalldruckpegel am Arbeitsplatz,
+  EN ISO 3746 für die Schallleistung, EN ISO 3744, Anhang A, für die Eignung der Messumgebung und
+  EN ISO 4871 für die Angabe der Werte; IEC 61672-1 und IEC 60942 für die Klassen von
+  Schallpegelmesser und Kalibrator.
 - **Schutzeinrichtungen:** EN 60898-1 und IEC 60947-2 für die Auslösekennlinien von
   Leitungsschutzschaltern, IEC 62020-1 für Differenzstromüberwachungen.
 
@@ -271,8 +346,10 @@ Zum Ausprobieren ohne Messgerät und ohne eigene Daten:
 OkeyDocu startet dann mit einem erfundenen Beispielprojekt in einem separaten Ordner und einem
 simulierten PROFITEST PRIME, einschließlich Frontplatte, Drehschalter, Anleitungen,
 Einstellungslisten und Zufallsmesswerten. Der gezeichnete Drehschalter lässt sich per Klick
-verstellen, die letzte Station einer Anleitung löst eine Messung aus. Das Projekt bleibt über
-Programmstarts hinweg erhalten; `--fresh` setzt es zurück.
+verstellen, die letzte Station einer Anleitung löst eine Messung aus.
+`--testproject pce` zeigt dieselbe Maschine mit Arbeitsplatz, Messumgebung und einer laufenden
+Kampagne zur Geräuschemission, gemessen mit abgelesenem Schallpegelmesser und Kalibrator. Ein
+Projekt bleibt über Programmstarts hinweg erhalten; `--fresh` setzt es zurück.
 
 ## Tests
 
@@ -282,8 +359,11 @@ Programmstarts hinweg erhalten; `--fresh` setzt es zurück.
 
 Der Programmaufbau ist in [docs/architecture.md](docs/architecture.md) beschrieben, die
 Geräteanbindung in [docs/hardware-abstraction.md](docs/hardware-abstraction.md) und die
-Gestaltungsregeln der Oberfläche in [docs/gui-design.md](docs/gui-design.md). Diese Dokumente
-liegen auf Englisch vor.
+Gestaltungsregeln der Oberfläche in [docs/gui-design.md](docs/gui-design.md), die Regeln für
+den Code in [docs/coding-rules.md](docs/coding-rules.md). Was das Display des PROFITEST PRIME in
+jeder Stellung des Drehschalters zeigt, steht in
+[docs/profitest-prime-display.md](docs/profitest-prime-display.md). Diese Dokumente liegen auf
+Englisch vor.
 
 Die Abbildungen dieser Seite erzeugt `tools/readme-images.sh` aus erfundenen Daten, auf
 Englisch in `docs/images` und auf Deutsch in `docs/images/de`.
