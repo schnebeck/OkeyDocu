@@ -25,6 +25,7 @@ from ..campaign.plan import PlanStep
 from ..l10n import tr
 from .growing_edit import GrowingEdit
 from .overlay import Overlay
+from .step_list import numbered
 
 CHOICE_STYLE = (
     "QPushButton { padding: 12px 28px; }"
@@ -121,8 +122,8 @@ class CheckPage(QWidget):
     def ready(self) -> bool:
         return self.choice in ("yes", "no") or self.reasoned
 
-    def show_step(self, step: PlanStep, answer: str, comment: str) -> None:
-        self.question.setText(step.title)
+    def show_step(self, step: PlanStep, number: int, answer: str, comment: str) -> None:
+        self.question.setText(numbered(number, step.title))
         asked = step.question if step.question != step.title else ""
         self.asked.setText(asked)
         self.asked.setVisible(bool(asked))
@@ -181,8 +182,8 @@ class NotePage(QWidget):
         layout.addWidget(self.text)
         layout.addStretch(2)
 
-    def show_step(self, step: PlanStep) -> None:
-        self.title.setText(step.title)
+    def show_step(self, step: PlanStep, number: int) -> None:
+        self.title.setText(numbered(number, step.title))
         self.text.setText(step.text)
 
 

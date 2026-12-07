@@ -48,6 +48,17 @@ def test_each_assignment_is_a_plan_of_its_own(service, campaign):
     assert service.first_open_step(service.plan_blocks(campaign)[0]) == first.step_ids[1]
 
 
+def test_a_step_is_numbered_by_its_place_in_its_own_plan(service, campaign):
+    numbers = service.step_numbers(campaign)
+    assert [numbers[row["id"]] for row in service.steps(campaign)] == [1, 2, 1, 1, 2]
+
+
+def test_a_step_keeps_its_number_when_the_one_before_is_left_out(service, campaign):
+    first, second = service.steps(campaign)[:2]
+    service.skip_step(first["id"], "kein Bedarf")
+    assert service.step_numbers(campaign)[second["id"]] == 2
+
+
 def test_pausing_stops_the_step_being_measured(service, campaign):
     step = service.plan_blocks(campaign)[1].step_ids[0]
     service.confirm_setup(step)

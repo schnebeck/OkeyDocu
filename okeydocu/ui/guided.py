@@ -16,7 +16,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
     QLabel,
-    QListWidget,
     QProgressBar,
     QPushButton,
     QScrollArea,
@@ -35,6 +34,7 @@ from .guided_actions import GuidedActions
 from .guided_pages import CheckPage, NotePage
 from .guided_steps import GuidedSteps
 from .instrument_control import InstrumentControl
+from .step_list import StepList
 from .wiring_view import WiringView
 
 
@@ -65,7 +65,7 @@ class GuidedPage(GuidedSteps, GuidedActions, QWidget):
 
         self.banner = _label()
 
-        self.steps = QListWidget()
+        self.steps = StepList()
         self.steps.currentRowChanged.connect(lambda _: self._show_step())
 
         self.wiring = WiringView()

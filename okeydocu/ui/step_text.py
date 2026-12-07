@@ -13,6 +13,7 @@ from html import escape
 from ..campaign.plan import PlanStep
 from ..l10n import N_, tr
 from ..vocabulary import setting_name
+from .step_list import numbered
 
 PLATE = N_("as on the rating plate")
 NO_RCD = N_("No RCD chosen: choose the RCD this test is for as the place of the reading.")
@@ -20,9 +21,9 @@ UNSTATED = N_("Enter what the rating plate says at {element}, so the next readin
               " checked against it.")
 
 
-def title_html(step: PlanStep) -> str:
+def title_html(step: PlanStep, number: int = 0) -> str:
     selector = tr("Rotary switch: {selector}", selector=f"<b>{escape(step.selector)}</b>")
-    return f"<h3>{escape(step.title)}</h3>{selector}"
+    return f"<h3>{escape(numbered(number, step.title))}</h3>{selector}"
 
 
 def settings_html(step: PlanStep, expected: list[tuple[str, str]] = (),

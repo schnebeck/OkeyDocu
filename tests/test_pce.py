@@ -23,7 +23,7 @@ from okeydocu.l10n import tr, value_text
 from okeydocu.campaign.workplace_eval import workplace_results
 from okeydocu.model import DeviceIdentity, MeterMeasurement, Parameter, Quantity, ResultValue, \
     Verdict
-from okeydocu.reporting.context import device_fields
+from okeydocu.reporting.context_texts import device_fields
 from okeydocu.ui.front_panel import FrontPanel
 from okeydocu.ui.instrument_booking import SLOT, InstrumentBookingOverlay
 from okeydocu.ui.instrument_pictures import instrument_picture

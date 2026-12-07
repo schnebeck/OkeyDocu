@@ -96,7 +96,7 @@ def test_the_report_lists_the_question_left_out_with_its_reason(app, asset):
     assert "Ausgelassene Prüffragen mit Begründung" in heads and "Nicht gemessen" not in heads
     listed = nodes[heads_index(nodes, "Ausgelassene Prüffragen mit Begründung") + 1]
     assert isinstance(listed, Fields)
-    assert list(listed.rows) == [("Drehfeld gekennzeichnet?", "kein Drehstrom")]
+    assert list(listed.rows) == [("2 Drehfeld gekennzeichnet?", "kein Drehstrom")]
 
 
 def heads_index(nodes, text: str) -> int:

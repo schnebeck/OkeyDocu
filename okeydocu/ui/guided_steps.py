@@ -10,15 +10,13 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from PySide6.QtWidgets import QListWidgetItem, QTableWidgetItem
+from PySide6.QtWidgets import QTableWidgetItem
 
 from ..devices import is_simulated
 from ..l10n import tr
 from . import step_text
 from .common import ROW_ID, filling, function_short, value_line
-
-STATUS_MARK = {"pending": "○", "active": "▶", "done": "✓", "skipped": "–"}
-FAILED_MARK = "✗"
+from .step_list import DONE, FAILED
 
 
 class GuidedSteps:
@@ -45,17 +43,16 @@ class GuidedSteps:
         self.steps.clear()
         service = self.app.service
         rows = self._rows()
+        numbers = service.step_numbers(self.campaign_id) if rows else {}
         for row in rows:
             measured = service.measurements(self.campaign_id, row["id"])
             step = service.plan_step(row)
-            mark = STATUS_MARK[row["status"]]
-            if step.kind == "check" and any(m["verdict"] == "failed" for m in measured):
-                mark = FAILED_MARK
+            mark = "" if row["status"] == "pending" else row["status"]
+            # The answer or the reading taken last decides how a settled step came out.
+            if mark == DONE and measured and measured[-1]["verdict"] == "failed":
+                mark = FAILED
             suffix = f"  ({len(measured)})" if measured and step.kind == "measure" else ""
-            item = QListWidgetItem(f"{mark}  {step.title}{suffix}")
-            item.setToolTip(step.title)
-            item.setData(ROW_ID, row["id"])
-            self.steps.addItem(item)
+            self.steps.add_step(row["id"], numbers.get(row["id"], 0), step.title + suffix, mark)
         self.steps.blockSignals(False)
         if rows:
             first_open = next(
@@ -109,24 +106,25 @@ class GuidedSteps:
             self.step_shown.emit(None)
             return
         step = self.app.service.plan_step(row)
+        number = self.steps.number(self.steps.currentRow())
         if step.kind == "check":
             self.pages.setCurrentWidget(self.check_page)
-            self.check_page.show_step(step, *self.app.service.step_answer(row["id"]))
+            self.check_page.show_step(step, number, *self.app.service.step_answer(row["id"]))
         elif step.kind == "note":
             self.pages.setCurrentWidget(self.note_page)
-            self.note_page.show_step(step)
+            self.note_page.show_step(step, number)
         else:
             self.pages.setCurrentWidget(self.measure_page)
-            self._show_setup(step, row["status"])
+            self._show_setup(step, number, row["status"])
         self._show_open()
         self._update_actions()
         self.step_shown.emit(row["id"])
 
-    def _show_setup(self, step, status: str) -> None:
+    def _show_setup(self, step, number: int, status: str) -> None:
         self.wiring.show_step(
             step if step.wiring else None, connected=status == "active", locked=status != "pending"
         )
-        self.step_title.setText(step_text.title_html(step))
+        self.step_title.setText(step_text.title_html(step, number))
         self.settings_text.setText(step_text.settings_html(step, *self.element))
         self.warnings_text.setText(step_text.warnings_html(step))
         self.instructions_text.setText(step_text.instructions_html(step))

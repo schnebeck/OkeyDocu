@@ -45,14 +45,20 @@ def verdict_icon(verdict: str, opened: bool | None = None) -> QIcon:
     if opened is not None:
         _arrow(painter, opened)
     painter.translate(12, 0)
+    paint_mark(painter, verdict)
+    painter.end()
+    return QIcon(pixmap)
+
+
+def paint_mark(painter: QPainter, verdict: str) -> None:
+    """The mark alone, on fourteen units square from where the painter stands."""
     kind = Verdict(verdict)
     colour = QColor(_COLOURS.get(kind, _GREY))
     if kind not in _COLOURS:
         painter.setPen(QPen(colour, 1.6))
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.drawEllipse(QPointF(7, 7), 5, 5)
-        painter.end()
-        return QIcon(pixmap)
+        return
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(colour)
     painter.drawEllipse(QPointF(7, 7), 6.5, 6.5)
@@ -64,5 +70,3 @@ def verdict_icon(verdict: str, opened: bool | None = None) -> QIcon:
     else:
         painter.drawLine(QPointF(4.6, 4.6), QPointF(9.4, 9.4))
         painter.drawLine(QPointF(9.4, 4.6), QPointF(4.6, 9.4))
-    painter.end()
-    return QIcon(pixmap)

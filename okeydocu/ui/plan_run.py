@@ -11,13 +11,15 @@ step. Ending asks for a reason, which every step still open takes as skipped; wi
 open it asks nothing."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..l10n import tr
 from .board import UNIT, Board, row_height
 from .framed import TEXT, Framed
 from .guided import GuidedPage
+
+STEPS_WIDTH = 290  # room for a number, a title of some words and the mark
 
 
 class PlanRun(QWidget):
@@ -52,14 +54,12 @@ class PlanRun(QWidget):
         bar.addWidget(self.hand_button)
         bar.addWidget(self.pause_button)
         bar.addWidget(self.end_button)
-        guided.steps.setWordWrap(True)
-        guided.steps.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         guided.steps.setFrameShape(QFrame.Shape.NoFrame)
         guided.layout().setContentsMargins(UNIT + TEXT, UNIT, UNIT + TEXT, UNIT)
         # The steps and the one being worked on, side by side like structure and table.
         board = Board("plan-run", guided.steps, guided, top=False)
         board.splitter.setStretchFactor(1, 1)
-        board.splitter.setSizes([160, 900])
+        board.splitter.setSizes([STEPS_WIDTH, 900])
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)

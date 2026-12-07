@@ -9,7 +9,11 @@
 """A test plan is not a measured quantity. A report ordered by quantity therefore states
 first what each plan of the campaign asked and found: its answers in one table, the questions
 left out with their reason and the steps without a reading. The readings of its measuring
-steps stand with all others, under their quantity."""
+steps stand with all others, under their quantity.
+
+A step goes by the number it has in its plan: the answers are numbered by it, not counted,
+and a step left out or not measured is named with it. So a gap in the numbers of the table
+is a step listed below it, and a remark can refer to any step by its number."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -40,7 +44,7 @@ class PlanPart:
     def nodes(self, title: str, options: dict, notes) -> list[Node]:
         nodes: list[Node] = [Heading(title, 2)]
         if self.answers:
-            nodes.extend(group_nodes(self.answers, options, notes, points=True))
+            nodes.extend(group_nodes(self.answers, options, notes, points=True, numbered=True))
         nodes.extend(open_ends(self.left_out, self.missing, 3))
         if self.measured:
             nodes.append(Paragraph(plural(self.measured, *READINGS_BELOW)))
@@ -64,8 +68,8 @@ def open_ends(left_out: list, missing: list, depth: int) -> list[Node]:
 
 def loose_ends(steps) -> tuple[list, list]:
     """The questions left out and the steps without a reading among `steps`."""
-    left_out = [(step.title, step.note) for step in steps if left_out_of(step)]
-    missing = [(step.title, step.note or tr(NO_REASON)) for step in steps
+    left_out = [(step.label, step.note) for step in steps if left_out_of(step)]
+    missing = [(step.label, step.note or tr(NO_REASON)) for step in steps
                if not step.measurements and not left_out_of(step)]
     return left_out, missing
 

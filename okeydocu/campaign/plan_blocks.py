@@ -60,6 +60,12 @@ class PlanBlockMixin:
                              if known else PlanBlock(row["plan_title"], (row["id"],), done))
         return list(blocks.values())
 
+    def step_numbers(self, campaign_id: int) -> dict[int, int]:
+        """Each step of a test plan by its place in that plan, counted from one. Screen and
+        report name a step by this number, whatever was answered or left out before it."""
+        return {step_id: number for block in self.plan_blocks(campaign_id)
+                for number, step_id in enumerate(block.step_ids, 1)}
+
     def plan_step_rows(self, campaign_id: int) -> list:
         """The steps of test plans, without the points of a repeat or a template."""
         return [row for row in self.steps(campaign_id) if not self.plan_step(row).origin]

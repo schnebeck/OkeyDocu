@@ -161,9 +161,11 @@ def _differing(texts: list[str]) -> list[str]:
 
 
 def group_nodes(group: list[ReportMeasurement], options: dict, notes: Footnotes,
-                known: dict | None = None, points: bool = False) -> list[Node]:
+                known: dict | None = None, points: bool = False,
+                numbered: bool = False) -> list[Node]:
     """`known` is what a block above already stated, so this block leaves it out. With
-    `points`, the steps of the plan the measurements were taken for are named."""
+    `points`, the steps of the plan the measurements were taken for are named. With
+    `numbered`, a row carries the number of its step in the plan instead of its count."""
     columns = Columns(group)
     conductors = [conductor_of(m.data.parameters) for m in group]
     places = _differing([m.data.location[-1] if m.data.location else "" for m in group])
@@ -185,7 +187,8 @@ def group_nodes(group: list[ReportMeasurement], options: dict, notes: Footnotes,
     rows, times = [], clock_times(group)
     for number, measurement in enumerate(group, 1):
         found = columns.found[number - 1]
-        cells = [str(number)] + ([] if once else [times[number - 1]])
+        shown = measurement.number if numbered and measurement.number else number
+        cells = [str(shown)] + ([] if once else [times[number - 1]])
         cells += [named[number - 1] or "–"] if named else []
         cells += [places[number - 1] or "–"] if places else []
         cells += [Markup(low_numbers(conductors[number - 1] or "–"))] if any(conductors) else []

@@ -15,7 +15,7 @@ from pathlib import Path
 from ..campaign.line_conductors import ConductorBook
 from ..campaign.photo_view import PhotoView
 from ..campaign.service import MANUAL, CampaignService
-from ..devices import driver_info, is_simulated, setting_words
+from ..devices import is_simulated, setting_words
 from ..l10n import N_, in_language, tr
 from ..model import (
     SIGHT_CHECK_FUNCTION,
@@ -33,6 +33,7 @@ from .context_texts import (
     company_context,
     date_text,
     days_text,
+    device_fields,
     signing_day,
 )
 from .language import day
@@ -60,6 +61,7 @@ class ReportMeasurement:
     settings: list[tuple[str, str]] = field(default_factory=list)  # name and value, in words
     place_id: int | None = None  # the element of the installation it was taken at
     point: str = ""  # the step of the plan it was taken for
+    number: int = 0  # of that step in its plan; none outside a test plan
     hint: str = ""  # how to measure here; printed beneath its photos marked as a notice
 
 
@@ -72,6 +74,11 @@ class ReportStep:
     measurements: list[ReportMeasurement] = field(default_factory=list)
     question: bool = False  # of an inspection, not a measurement
     plan: str = ""  # the test plan the step belongs to, by name; a point of a repeat has none
+    number: int = 0  # its place in that plan, by which screen and report refer to it
+
+    @property
+    def label(self) -> str:
+        return f"{self.number} {self.title}" if self.number else self.title
 
     @property
     def left_out(self) -> bool:
@@ -94,25 +101,6 @@ def _point_title(service: CampaignService, step, title: str) -> str:
     where = service.place_path(step.asset_id) if step.asset_id is not None else ""
     conductor = conductor_of(Parameter(*item) for item in step.parameters)
     return " · ".join(part for part in (title, where, conductor) if part)
-
-
-def device_fields(identity, last_day, driver: str = "") -> dict:
-    """What a report tells of one instrument: `name` is what its owner calls it, else what
-    its driver calls it; `calibration` says when its readings serve for information only."""
-    info = driver_info(driver) if driver else None
-    return {
-        "name": identity.name or (tr(info.label) if info else ""),
-        "calibration": tr("not calibrated, values for information")
-        if info is not None and not info.calibrated else "",
-        "accuracy": tr(info.accuracy) if info is not None and info.accuracy else "",
-        "manufacturer": identity.manufacturer,
-        "model": identity.model,
-        "serial_no": identity.serial_no,
-        "firmware": identity.firmware,
-        "calibrated_on": day(identity.calibrated_on),
-        "recalibration_due": day(identity.recalibration_due),
-        "overdue": identity.calibration_overdue(last_day),
-    }
 
 
 def build_context(service: CampaignService, campaign_id: int) -> dict:
@@ -149,11 +137,15 @@ def build_context(service: CampaignService, campaign_id: int) -> dict:
     book = ConductorBook(service.db)
     steps = []
     loose: dict[str, list[ReportMeasurement]] = {}
+    numbers = service.step_numbers(campaign_id)
     for row in service.steps(campaign_id):
         plan_step = service.plan_step(row)
         repeat = bool(plan_step.origin)  # a point of a repeat or a template
+        number = numbers.get(row["id"], 0)
         measured = [load(m) for m in service.measurements(campaign_id, row["id"])
                     if not book.omitted(m)]
+        for measurement in measured:
+            measurement.number = number
         if plan_step.kind == "note":
             continue
         if plan_step.kind == "check" and row["status"] == "done":
@@ -167,11 +159,12 @@ def build_context(service: CampaignService, campaign_id: int) -> dict:
         title = in_language(plan_step.title)
         if repeat:
             title = _point_title(service, plan_step, title)
-        for measurement in measured:
-            measurement.point = title
         plan = "" if repeat else in_language(plan_step.run or row["plan_title"])
-        steps.append(ReportStep(title, plan_step.function, row["status"], row["note"], measured,
-                                plan_step.kind == "check", plan))
+        step = ReportStep(title, plan_step.function, row["status"], row["note"], measured,
+                          plan_step.kind == "check", plan, number)
+        for measurement in measured:
+            measurement.point = step.label
+        steps.append(step)
 
     # Without a plan, measurements are simply grouped by what was measured.
     for row in service.open_measurements(campaign_id):

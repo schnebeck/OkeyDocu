@@ -15,6 +15,7 @@ from okeydocu.campaign.plan import parse_plan
 from okeydocu.ui.growing_edit import GrowingEdit
 from okeydocu.ui.guided_pages import ReasonOverlay
 from okeydocu.ui.measurement_overlays import MeasurementOverlay
+from okeydocu.ui.step_list import FAILED
 
 PLAN = parse_plan("""
 key: sight
@@ -134,13 +135,13 @@ steps:
     window.campaign.enter(campaign)
     window.campaign.run_plan(app.service.plan_blocks(campaign)[0])
     check = window.guided.check_page
-    assert check.question.text() == "Typschild"
+    assert check.question.text() == "1\u2002Typschild"
     assert check.asked.text() == "Trägt das Gehäuse ein Typschild?" and not check.asked.isHidden()
     assert check.text.text() == "Norm, 1.2"
     assert "Am Gehäuse nahe der Einspeisung nachsehen." in check.how.text()
     assert not check.how.isHidden()
     check.buttons["yes"].click()
-    assert check.question.text() == "Schäden sichtbar?" and check.asked.isHidden()
+    assert check.question.text() == "2\u2002Schäden sichtbar?" and check.asked.isHidden()
     assert check.how.isHidden()
 
 
@@ -199,7 +200,7 @@ def test_the_list_marks_a_failed_answer(page):
     check = at_question(page)
     check.buttons["no"].click()
     page.next_button.click()
-    assert page.steps.item(1).text().startswith("✗")
+    assert page.steps.mark(1) == FAILED
 
 
 def all_done(page):

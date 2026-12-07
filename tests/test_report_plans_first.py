@@ -15,7 +15,7 @@ from okeydocu.campaign.plan import parse_plan
 from okeydocu.model import Quantity, ResultValue, Verdict
 from okeydocu.reporting.context import build_context
 from okeydocu.reporting.language import speaking
-from okeydocu.reporting.nodes import Fields, Heading, Paragraph, plain
+from okeydocu.reporting.nodes import Fields, Footnoted, Heading, Paragraph, plain
 from okeydocu.reporting.template import resolve
 
 SIGHT = parse_plan("""
@@ -79,11 +79,21 @@ def test_a_plan_says_what_it_left_out_and_what_it_lacks(app, campaign):
         ("Besichtigung", 2), ("Ausgelassene Prüffragen mit Begründung", 3),
         ("Nicht gemessen", 3), ("Messungen", 2), ("Nicht gemessen", 3)]
     lists = [node.rows for node in nodes if isinstance(node, Fields)]
-    assert [("Drehfeld gekennzeichnet?", "kein Drehstrom")] in lists
-    assert [("Schaltplan vorhanden?", "ohne Angabe eines Grundes")] in lists
-    assert [("Isolation Motor", "ohne Angabe eines Grundes")] in lists
+    assert [("2 Drehfeld gekennzeichnet?", "kein Drehstrom")] in lists
+    assert [("3 Schaltplan vorhanden?", "ohne Angabe eines Grundes")] in lists
+    assert [("2 Isolation Motor", "ohne Angabe eines Grundes")] in lists
     said = [node.text for node in nodes if isinstance(node, Paragraph)]
     assert "Der Messwert von 1 Messschritt steht unten bei seiner Messgröße." in said
+
+
+def test_answers_and_readings_go_by_the_number_of_their_step(app, campaign):
+    third = app.service.steps(campaign)[2]
+    app.service.answer_step(third["id"], "no", "fehlt")
+    nodes = nodes_of(app, campaign, "function_time")
+    answers = next(node.body for node in nodes if isinstance(node, Footnoted))
+    assert [row[0] for row in answers.rows] == ["1", "3"]
+    lists = [node.rows for node in nodes if isinstance(node, Fields)]
+    assert any(("Prüfpunkt", "1 Schutzleiter Motor") in rows for rows in lists)
 
 
 def test_ordered_by_place_the_plans_stay_with_the_elements(app, campaign):

@@ -1,5 +1,5 @@
 # OkeyDocu - okeydocu/reporting/context_texts.py
-# Small pieces of a report's data: the firm, the instrument clock, the signature, dates.
+# Small pieces of a report's data: the firm, an instrument, its clock, the signature, dates.
 #
 # Producer: thorsten.schnebeck@gmx.net
 # Generator: Claude Opus 5.5
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
+from ..devices import driver_info
 from ..l10n import signed_seconds, tr
 from .language import day, moment
 from .logo import LogoError, decode_logo
@@ -72,3 +73,22 @@ def days_text(first: date, last: date) -> str:
 
 def date_text(value: str | None) -> str:
     return moment(datetime.fromisoformat(value)) if value else "–"
+
+
+def device_fields(identity, last_day, driver: str = "") -> dict:
+    """What a report tells of one instrument: `name` is what its owner calls it, else what
+    its driver calls it; `calibration` says when its readings serve for information only."""
+    info = driver_info(driver) if driver else None
+    return {
+        "name": identity.name or (tr(info.label) if info else ""),
+        "calibration": tr("not calibrated, values for information")
+        if info is not None and not info.calibrated else "",
+        "accuracy": tr(info.accuracy) if info is not None and info.accuracy else "",
+        "manufacturer": identity.manufacturer,
+        "model": identity.model,
+        "serial_no": identity.serial_no,
+        "firmware": identity.firmware,
+        "calibrated_on": day(identity.calibrated_on),
+        "recalibration_due": day(identity.recalibration_due),
+        "overdue": identity.calibration_overdue(last_day),
+    }

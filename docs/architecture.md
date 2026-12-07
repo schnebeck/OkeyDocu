@@ -165,7 +165,11 @@ installation, in the order measured, each row naming its place; the shipped temp
 measured quantity” uses it. In both orders by quantity the test plans of the campaign come first
 (`reporting/plan_sections.py`): each plan under its name with its answers in one table, the
 questions left out with their reason and the steps without a reading, whenever they were worked
-on; the readings of its measuring steps stand with all others under their quantity. The standard
+on; the readings of its measuring steps stand with all others under their quantity. A step goes
+by the number it has in its plan (`step_numbers` in `campaign/plan_blocks.py`): the table of
+answers is numbered by it instead of counted, and a step left out, not measured or named as the
+point of a reading carries it before its title. A gap in the numbers of the table is therefore a
+step listed below it, and a remark can refer to a step by its number. The standard
 template uses `order: place`. With `layout: compact` every element has
 a single table over all measurement types in the order of the measurements, with measurement type, result,
 limit and remark; what the measurements of one measurement type share at the element is stated once above it. The
@@ -1202,6 +1206,13 @@ aside as “Pause plan” does; inside a plan every point can be chosen in the l
 answered again or measured again (“Measure step again”) in place of what it had. “End plan” asks for a reason with which
 every step still open counts as skipped. “Remove” names what goes with it and, after
 asking, deletes the steps with all measurements and answers booked on them.
+
+The list of steps (`ui/step_list.py`) numbers each step by its place in its plan, the same
+number the report uses. A title wraps below its own beginning, not below the number. A step that
+is settled carries its mark at the right edge: a tick, a cross where its answer or the reading
+taken last failed, a dash for one left out, a triangle for one being measured; an open step
+carries none. Steps keep a third of a line apart and take
+turns in their background. The step on show is headed by its number and title.
 
 The wizard (`ui/guided.py`) shows one point after the other with progress, Back and Next.
 The expected answer goes on at once; any other waits for an optional comment.
