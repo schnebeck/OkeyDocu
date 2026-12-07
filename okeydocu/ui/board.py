@@ -185,5 +185,14 @@ class Board(QWidget):
             layout.addWidget(head)
         layout.addWidget(self.splitter, 1)
 
+    def set_top(self, top: bool) -> None:
+        """Whether the board begins the frame or continues the block standing on it."""
+        if top != self.top:
+            self.top = top
+            margins = self.layout().contentsMargins()
+            margins.setTop(LINE if top else 0)
+            self.layout().setContentsMargins(margins)
+            self.update()
+
     def paintEvent(self, event) -> None:
         frame(QPainter(self), self.rect(), rule_colour(self), self.top)

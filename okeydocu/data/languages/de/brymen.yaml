@@ -10,7 +10,7 @@ texts:
   Register: Anlegen
   known: bekannt
   "The instrument tells nothing of itself: type in what its type plate and its calibration certificate say.": "Das Gerät meldet nichts von sich: Geben Sie ein, was Typenschild und Kalibrierschein angeben."
-  "<b>Measure with a guided measurement and type in what the display shows.</b> The instrument of this campaign is read by eye; readings can also be entered by hand.": "<b>Geführt messen und eingeben, was das Display zeigt.</b> Das Messgerät dieser Kampagne wird abgelesen; Messwerte lassen sich auch von Hand eingeben."
+  "Measure with a guided measurement and type in what the display shows; readings can also be entered by hand.": "Geführt messen und eingeben, was das Display zeigt; Messwerte lassen sich auch von Hand eingeben."
   # Read-off station
   Read off: Ablesen
   Keys: Tasten

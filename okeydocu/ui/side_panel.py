@@ -11,6 +11,7 @@ from __future__ import annotations
 from PySide6.QtCore import QEvent, QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QFrame,
+    QHBoxLayout,
     QLabel,
     QScrollArea,
     QSizePolicy,
@@ -53,10 +54,17 @@ class Section(Framed):
         inset.setContentsMargins(TEXT, 0, TEXT, 0)
         inset.addWidget(content)
         inset.addWidget(self.placeholder)
-        self.box.addWidget(self.toggle)
+        self.head = QHBoxLayout()
+        self.head.setSpacing(0)
+        self.head.addWidget(self.toggle, 1)
+        self.box.addLayout(self.head)
         self.box.addWidget(self.body, 1)
         self.set_count(None)
         self._show_arrow()
+
+    def add_action(self, button: QWidget) -> None:
+        """What is done with the whole content stands at the end of the heading."""
+        self.head.addWidget(button)
 
     def set_empty(self, text: str | None) -> None:
         """With nothing to show, a short line instead of the content, and no share of room."""

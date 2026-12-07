@@ -20,7 +20,7 @@ from okeydocu.devices.profitest_prime import panel
 from okeydocu.devices.profitest_prime.guides import GUIDES, guide_for
 from okeydocu.l10n import speaking
 
-from .workspace_helpers import start, with_asset
+from .workspace_helpers import record, start, with_asset
 
 
 @pytest.fixture
@@ -125,35 +125,37 @@ def test_each_measurement_shows_its_dial_marking(qtbot):
     assert dial_icon(panel.DRAWING, 99).isNull()
 
 
-def test_the_guide_choice_shares_the_edges_of_the_actions_above(page, qtbot):
-    from PySide6.QtCore import QPoint
+def test_the_guide_button_leads_on_in_the_highlight_colour(page, qtbot):
+    from PySide6.QtGui import QPalette
 
     page.window().resize(1500, 700)
     qtbot.wait(50)
-    actions, starter = page.header.actions, page.free.starter
-    assert starter.width() == actions.width()
-    assert starter.mapTo(page, QPoint(0, 0)).x() == actions.mapTo(page, QPoint(0, 0)).x()
+    button = page.free.starter.button
+    assert button.palette().color(QPalette.ColorRole.Highlight).name() in button.styleSheet()
+    assert not page.free.manual_button.styleSheet()
+    assert page.free.starter.geometry().right() < page.free.manual_button.geometry().left()
 
 
-def test_the_guide_button_keeps_its_place_for_either_text(page, qtbot):
+def test_the_guide_button_keeps_its_place_for_either_text(page, app, qtbot):
+    page.window().resize(1500, 700)
     starter = page.free.starter
     starter.choice.setCurrentIndex(starter.choice.findData("u"))
     qtbot.wait(50)
     first = (starter.button.text(), starter.button.geometry(), starter.choice.geometry())
     with speaking("de"):
-        starter.show_campaign("simulator", {"u"})
+        record(page.window(), app)  # a reading of this kind: the next one is a repeat
     qtbot.wait(50)
     assert starter.button.text() != first[0]
     assert (starter.button.geometry(), starter.choice.geometry()) == first[1:]
 
 
-def test_what_to_do_now_stays_one_line_in_a_narrow_window(page, qtbot):
+def test_the_measure_row_stays_one_line_in_a_narrow_window(page, qtbot):
     window = page.window()
     window.resize(1500, 700)
     qtbot.wait(50)
     height = page.free.height()
     window.resize(window.minimumSizeHint().width(), 700)
     qtbot.wait(50)
-    assert page.free.guidance.is_cut()
     assert page.free.height() == height
-    assert page.free.guidance.text().startswith("Jetzt am Messgerät")
+    assert page.free.starter.button.isVisibleTo(page)
+    assert page.free.manual_button.geometry().right() < page.free.width()

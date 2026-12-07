@@ -6,7 +6,6 @@
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QFileDialog
 
 from okeydocu.importing.izytron import ImportFailed
@@ -58,8 +57,8 @@ def test_the_running_campaign_is_named_on_screen(window, app, monkeypatch):
     start(window, monkeypatch)
     header = window.campaign.header
     assert header.title.text() == "Prüfung Halle"
-    assert "Halle 1" in header.details.text()
-    assert "A. Prüfer" in header.details.text()
+    assert "Muster AG" in header.text() and "Halle 1" in header.text()
+    assert window.campaign.setup.row("Prüfer").setting.lines == ("A. Prüfer",)
 
 
 def test_a_new_campaign_stays_reachable_during_the_work(window, app, monkeypatch):
@@ -67,17 +66,19 @@ def test_a_new_campaign_stays_reachable_during_the_work(window, app, monkeypatch
     start(window, monkeypatch)
     assert not window.campaign.home.start_button.isVisible()
     assert window.campaign.new_action.isEnabled()
-    window.campaign.drawer.react(QPoint(2, 200))  # the mouse at the left window edge
+    tab = window.campaign.rail.tabs["list"]  # the mouse on the tab of the list
+    window.campaign.drawer.react(tab.mapTo(window.campaign, tab.rect().center()))
     assert window.campaign.list.new_button.isVisible()
 
 
 def test_manual_campaign_says_what_to_do_and_shows_no_connection(window, app, monkeypatch):
     with_asset(window, app)
     start(window, monkeypatch)
-    free = window.campaign.free
-    assert "von Hand" in free.guidance.text()
+    state = window.campaign.instrument_state
+    assert state.said == "Ohne Messgerät"
+    assert "von Hand" in state.toolTip()
+    assert "\u25cf" not in state.text()  # no mark: there is no connection to report on
     assert window.campaign.values.manual_button.isVisible()
-    assert not window.campaign.link.isVisible()
 
 
 def test_plan_campaign_shows_the_steps(window, app, monkeypatch):
@@ -87,7 +88,8 @@ def test_plan_campaign_shows_the_steps(window, app, monkeypatch):
     assert campaign.current_work() is window.guided
     assert window.guided.steps.count() > 0
     assert campaign.plan_section.isVisible()
-    assert campaign.link.kind == GOOD
+    assert campaign.link_state[0] == GOOD
+    assert campaign.instrument_state.said.endswith(": verbunden")
 
 
 def test_imported_campaign_opens_without_an_instrument(window, app):
@@ -95,7 +97,8 @@ def test_imported_campaign_opens_without_an_instrument(window, app):
     campaign = app.service.create(asset, "Import", "P", None, "izytron")
     window.campaign.enter(campaign)
     free = window.campaign.free
-    assert "Importierte Daten" in free.guidance.text()
+    assert window.campaign.instrument_state.said == "Importiert"
+    assert "Importierte Daten" in window.campaign.instrument_state.toolTip()
     assert window.campaign.session is None
     assert window.campaign.current_work() is free
     assert window.campaign.campaign_id == campaign

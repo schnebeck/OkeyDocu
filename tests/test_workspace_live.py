@@ -14,7 +14,7 @@ from okeydocu.devices import Capability, DeviceError, LiveReading
 from okeydocu.devices.profitest_prime import transport
 from okeydocu.devices.simulator import SimulatedMeter
 from okeydocu.ui.live_session import LiveSession
-from okeydocu.ui.status_badges import BAD, ICON_SIZE, MAX_TEXT_WIDTH
+from okeydocu.ui.status_badges import BAD
 
 from .workspace_helpers import plan_title, start, with_asset
 
@@ -85,8 +85,9 @@ def test_lost_connection_tells_the_operator_what_to_do(window, app, monkeypatch)
     start(window, monkeypatch, simulated=True)
     page = window.campaign
     page._link_changed(BAD, "Keine Verbindung")
-    assert page.link.kind == BAD
-    assert "Speichermanager" in page.free.guidance.toolTip()
+    state = page.instrument_state
+    assert state.said.endswith(": nicht verbunden")
+    assert "Keine Verbindung" in state.toolTip() and "Speichermanager" in state.toolTip()
 
 
 # Messages --------------------------------------------------------------------
@@ -116,8 +117,9 @@ def test_long_message_cannot_widen_the_window(window, app, monkeypatch):
     with_asset(window, app)
     start(window, monkeypatch)
     width = window.minimumSizeHint().width()
-    window.campaign.link.show_link(BAD, "sehr lange Meldung " * 40)
-    assert window.minimumSizeHint().width() <= width + MAX_TEXT_WIDTH + ICON_SIZE + 40
+    window.campaign.hints.show_notes(["sehr lange Meldung " * 40])
+    assert window.campaign.hints.isVisible()
+    assert window.minimumSizeHint().width() <= width + 40
 
 
 @pytest.mark.parametrize("error", [OSError(112, "Host is down"), TimeoutError("timed out")])

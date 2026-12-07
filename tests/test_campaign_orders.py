@@ -73,8 +73,9 @@ def test_a_folded_installation_stays_folded_until_one_of_its_orders_is_shown(win
 
 def test_the_header_names_the_order(window, orders):
     window.campaign.show_campaign(orders["first"])
-    details = window.campaign.header.details.text()
-    assert tr("Job") in details and "V-1" in details and "Frau Alt" in details
+    assert "V-1" in window.campaign.header.text() and "Frau Alt" in window.campaign.header.text()
+    job = window.campaign.setup.row(tr("Job"))
+    assert job.setting.lines == ("V-1  \u00b7  Frau Alt",)
 
 
 def test_a_next_order_repeats_the_one_chosen_with_its_contact(app, window, orders):

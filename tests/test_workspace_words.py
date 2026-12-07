@@ -38,26 +38,27 @@ def fail_one(page, app):
 
 
 def test_the_buttons_of_the_head_name_what_they_work_on(page):
-    assert page.header.finish_button.text() == "Kampagne beenden …"
-    assert page.header.draft_button.text() == "Protokoll-Vorschau"
+    assert page.closing.finish_button.text() == "Kampagne beenden …"
+    assert page.closing.draft_button.text() == "Protokoll-Vorschau"
 
 
 def test_the_status_bar_says_whose_state_it_shows(page):
-    assert page.summary.text() == "Kampagne offen"
+    assert page.summary.said == "Kampagne offen"
 
 
 def test_the_head_of_the_table_counts_the_rows_then_says_what_they_share(page):
     assert page.values.count.text() == "2 Messungen"
     shared = page.values.common.text()
     assert "gemeinsam:" in shared and "Datum <b>" in shared
-    row = page.values.head.row
+    row = page.values.actions_row
     assert row.indexOf(page.values.count) < row.indexOf(page.values.common)
+    assert row.indexOf(page.values.common) < row.indexOf(page.values.find)
 
 
 def test_defects_are_said_to_be_the_installations_and_shown_all_at_once(page, app, qtbot):
     assert not page.values.defects_button.isVisible()
     fail_one(page, app)
-    assert "1 Mangel an der Anlage" in page.header.checks.text()
+    assert "1 Mangel an der Anlage" in page.closing.checks.text()
     assert page.values.defects_button.isVisible()
     assert page.values.table.rowCount() == 3
     page._follow_check("failed")
@@ -78,9 +79,9 @@ def test_the_narrowing_to_defects_belongs_to_its_campaign(page, app):
 
 
 def test_a_campaign_with_nothing_in_the_way_can_be_ended(page):
-    assert page.header.finish_button.isEnabled()
-    assert "Beendet und versiegelt die Kampagne" in page.header.finish_button.toolTip()
-    checks = page.header.checks.text()
+    assert page.closing.finish_button.isEnabled()
+    assert "Beendet und versiegelt die Kampagne" in page.closing.finish_button.toolTip()
+    checks = page.closing.checks.text()
     assert "Kampagne kann beendet werden" in checks and "\u2713" in checks
 
 
@@ -90,11 +91,11 @@ def test_ending_waits_for_the_test_plan_and_says_so(window, app, monkeypatch, qt
         start(window, monkeypatch, plan=plan_title(window), simulated=True)
         record(window, app)
         page = window.campaign
-        assert not page.header.finish_button.isEnabled()
+        assert not page.closing.finish_button.isEnabled()
         assert not page.finish_action.isEnabled()
-        tip = page.header.finish_button.toolTip()
+        tip = page.closing.finish_button.toolTip()
         assert tip.startswith("Noch nicht möglich:") and "Messschritt offen" in tip
-        checks = page.header.checks.text()
+        checks = page.closing.checks.text()
         assert "Messplan: " in checks and "Messschritte offen" in checks
         assert "1 Messung ohne Messschritt" in checks  # and without a location: it belongs nowhere
 

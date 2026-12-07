@@ -8,9 +8,10 @@
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QLabel
+from PySide6.QtWidgets import QLabel, QToolButton
 
 from ..l10n import N_, tr
+from .board import GUTTER
 from .common import ROW_ID, selected_id
 from .photo_shared import accept_photo_drops
 from .photo_stack import PhotoStack
@@ -40,6 +41,21 @@ class CampaignPhotos:
         self.stack.changed.connect(self._photos_changed)
         self.timeline.measurement_chosen.connect(self._select_measurement)
         self.timeline.close_requested.connect(lambda: self.timeline_action.setChecked(False))
+
+    def _build_photo_actions(self) -> None:
+        """What is done with the photos of the campaign stands at the heading of their
+        section."""
+        self.photos_button = QToolButton(text=tr("Photos …"), autoRaise=True)
+        self.photos_button.setToolTip(tr("Import photos; they are assigned by the time they"
+                                         " were taken."))
+        self.assign_button = QToolButton(text=tr("Assign photos"), autoRaise=True,
+                                         checkable=True)
+        self.assign_button.setToolTip(tr("Show or hide the photo timeline below the table (F7)."))
+        for button in (self.photos_button, self.assign_button):
+            self.photo_section.add_action(button)
+        self.photos_button.clicked.connect(self.import_photos)
+        self.assign_button.clicked.connect(
+            lambda: self.timeline_action.setChecked(self.assign_button.isChecked()))
 
     def _connect_photos(self) -> None:
         table = self.values.table
@@ -105,11 +121,22 @@ class CampaignPhotos:
         placed = any(row["placement"] != "stack" for row in photos)
         self.timeline.setVisible(placed and self.timeline_action.isChecked())
         self.timeline_action.setEnabled(placed)
-        self.header.assign_button.setVisible(placed)
-        self.header.assign_button.setChecked(self.timeline.isVisibleTo(self))
+        self.assign_button.setVisible(placed)
+        self.assign_button.setChecked(self.timeline.isVisibleTo(self))
         self.photo_tabs.set_loose(self.stack.count)
         self.photo_section.set_alert(self.stack.count > 0)
         self._quiet_photos()
+        self._part_closing()
+
+    def _part_closing(self) -> None:
+        """The row that ends the campaign continues the board. With the photo timeline
+        between the two it is a block of its own, as far from it as the timeline from the
+        board."""
+        apart = not self.timeline.isHidden() and self.middle.currentWidget() is self.work
+        self.closing.set_top(apart)
+        self.closing_gap.changeSize(0, GUTTER if apart else 0)
+        self.closing_gap.invalidate()
+        self.closing.parentWidget().layout().invalidate()
         self._show_checks(self._campaign())
 
     def _refresh_photos(self) -> None:
@@ -148,8 +175,8 @@ class CampaignPhotos:
         ready = self.proxies.ready(self.campaign_id)
         usable = self.draft_open and ready
         self.draft_action.setEnabled(usable)
-        self.header.draft_button.setEnabled(usable)
+        self.closing.draft_button.setEnabled(usable)
         tip = tr(DRAFT_TIP if ready else WAIT_FOR_PROXIES)
         if ready and self.draft_template:
             tip += "\n" + tr(TEMPLATE_TIP, name=self.draft_template)
-        self.header.draft_button.setToolTip(tip)
+        self.closing.draft_button.setToolTip(tip)

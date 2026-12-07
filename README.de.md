@@ -55,13 +55,13 @@ korrigiert sind. Fehlende Angaben am RCD werden benannt, aber nicht bewertet.
 
 ![Ein RCD wurde mit 300 mA und Typ AC geprüft, laut Typenschild hat er 30 mA und Typ A](docs/images/de/settings-check.png)
 
-**Mehrere Messgeräte und Umgebungsbedingungen.** Weitere Messgeräte werden direkt aus dem
-Kampagnenkopf eingebucht und lassen sich wieder ausbuchen, solange sie nicht gemessen haben. Das
+**Mehrere Messgeräte und Umgebungsbedingungen.** Weitere Messgeräte werden direkt in der
+Einrichtung der Kampagne eingebucht und lassen sich wieder ausbuchen, solange sie nicht gemessen haben. Das
 jeweils verwendete Gerät wird über ein Suchfeld gewählt, anhand von Abbildung, Bezeichnung oder
 unterstützter Messung. Jeder Messwert ist seinem Messgerät zugeordnet, und das Protokoll führt
 alle eingesetzten Geräte auf.
 
-![Im Kopf der Kampagne stehen der PROFITEST PRIME und ein Klimasensor; der Sensor ist gewählt, seine Messung wird angeboten](docs/images/de/instruments-head.png)
+![Die Messzeile: Der neben dem PROFITEST PRIME eingebuchte Klimasensor ist gewählt, seine Messung wird angeboten](docs/images/de/instruments-row.png)
 
 Unterstützt werden unter anderem Bluetooth-Klimasensoren wie der LYWSD03MMC mit freier
 pvvx-Firmware sowie das Tempest WEATHERmeter, das zusätzlich Luftdruck und Wind erfasst.

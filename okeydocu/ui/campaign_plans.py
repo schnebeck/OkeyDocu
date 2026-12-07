@@ -55,6 +55,7 @@ class CampaignPlans:
         self.values.in_plan = running is not None
         self.plan_run.hand_button.setEnabled(running is not None)
         self.middle.setCurrentWidget(self.plan_run if running is not None else self.work)
+        self._part_closing()
 
     def run_plan(self, block: PlanBlock) -> None:
         """A plan running already is set aside as by pausing it: its answers stay, its open

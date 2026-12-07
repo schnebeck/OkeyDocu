@@ -29,7 +29,7 @@ PLAIN = {"campaign": "campaign-{lang}", "overview": "overview-{lang}",
          "guide-dial": "guide-dial-{lang}", "guide-leads": "guide-leads-{lang}",
          "photo-marks": "photo-marks-{lang}", "settings-check": "settings-check-{lang}",
          "report": "report-{lang}-1", "languages": "languages", "banner": "banner-{lang}",
-         "instruments-head": "instruments-head-{lang}", "sensor-enrol": "sensor-enrol-{lang}",
+         "instruments-row": "instruments-row-{lang}", "sensor-enrol": "sensor-enrol-{lang}",
          "sensor-settle": "sensor-settle-{lang}", "bm877": "bm877-{lang}"}
 BULLETS = {"en": ("Live readings by Push/Print from the PROFITEST PRIME",
                   "Guided measurements on the instrument's own front panel",

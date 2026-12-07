@@ -113,11 +113,11 @@ def test_the_draft_waits_for_the_proxies_and_the_status_line_counts_them(window,
     page = window.campaign
     page.refresh()
     page.show_campaign(campaign)
-    assert page.draft_action.isEnabled() and page.header.draft_button.isEnabled()
+    assert page.draft_action.isEnabled() and page.closing.draft_button.isEnabled()
     first, second = Future(), Future()
     first.set_result(None)
     page.proxies.follow(campaign, [first, second])
-    assert not page.draft_action.isEnabled() and not page.header.draft_button.isEnabled()
+    assert not page.draft_action.isEnabled() and not page.closing.draft_button.isEnabled()
     assert page.proxy_note.text() == "Bereite Fotos für das Protokoll vor: 1 von 2"
     second.set_result(None)
     page.proxies._poll()

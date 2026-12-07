@@ -100,19 +100,20 @@ def test_the_way_to_the_tester_keeps_a_new_title(qtbot, app, places):
     assert overlay.accepted and overlay.follow_up == TESTER
 
 
-def test_editing_from_the_header_renames_everywhere(window, app, places, monkeypatch):
+def test_editing_from_the_setup_renames_everywhere(window, app, places, monkeypatch):
     campaign = app.service.create(places["press"], "Prüfung", "Prüfer")
     page = window.campaign
     page.refresh()
     page.show_campaign(campaign)
-    assert page.header.edit_button.isVisible()
+    assert page.setup.row("edit").button.isVisibleTo(page.setup)
 
     def rename(overlay):
         overlay.title.setText("Wiederholungsprüfung")
         return 1
 
     monkeypatch.setattr(CampaignEditOverlay, "exec", rename)
-    page.header.edit_button.click()
+    page.setup.row("edit").button.click()
+    assert page.setup.title.text() == "Wiederholungsprüfung"
     assert page.header.title.text() == "Wiederholungsprüfung"
     assert page.list.items[campaign].text(0).startswith("Wiederholungsprüfung")
 
@@ -123,7 +124,7 @@ def test_a_closed_campaign_offers_no_editing(window, app, places):
     page = window.campaign
     page.refresh()
     page.show_campaign(campaign)
-    assert not page.header.edit_button.isVisible()
+    assert not page.setup.row("Kunde und Anlage").button.isVisibleTo(page.setup)
     assert page.edit_action not in page.menu_actions()
     assert page.report_action in page.menu_actions()
 

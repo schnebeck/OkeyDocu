@@ -71,7 +71,7 @@ def test_open_points_stand_in_the_table_and_count_in_the_head(repeat):
     assert len(_point_rows(values)) == 2
     assert values.table.item(_point_rows(values)[0], 0).text() == "offen"
     assert "2 Messpunkte offen" in values.count.text()
-    assert "2 Messpunkte offen" in page.header.checks.text()
+    assert "2 Messpunkte offen" in page.closing.checks.text()
     assert not page.guided.isVisibleTo(page)  # filled in any order, not led through
 
 
@@ -79,7 +79,7 @@ def test_open_steps_of_an_added_test_plan_are_not_a_differing_setting(repeat, ap
     page = repeat["page"]
     app.service.assign_plan(repeat["campaign"], page.guided.plans[0])
     page.show_campaign(repeat["campaign"])
-    checks = page.header.checks.text()
+    checks = page.closing.checks.text()
     assert "Messplan: " in checks and "Messschritte offen" in checks
     assert "Einstellung abweichend" not in checks
 

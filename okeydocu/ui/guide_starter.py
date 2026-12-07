@@ -23,6 +23,7 @@ from .button_width import widest
 from .dial_icons import BADGE, dial_icon
 from .common import function_short
 from .instrument_choice import InstrumentChoice, Offered
+from .primary import primary
 
 LEAST = 16  # characters of a name the choice keeps in view when room is short
 FIRST, REPEAT = N_("Guided measurement …"), N_("Guided repeat …")
@@ -38,17 +39,17 @@ class GuideStarter(QWidget):
         self.measured: set[str] = set()
         self.choice = QComboBox()
         self.choice.setIconSize(BADGE)
-        # The choice fills the room it gets and gives way to a short name; its list stays
-        # as wide as the longest.
+        # The choice is as wide as its longest name and gives way to a short one; its list
+        # stays as wide as the longest.
         self.choice.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
-        self.choice.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.choice.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.choice.setMinimumWidth(BADGE.width() + 40
                                     + self.choice.fontMetrics().averageCharWidth() * LEAST)
         self.choice.currentIndexChanged.connect(lambda _: self._label())
         self.sources: list = []  # slot and DriverInfo of each instrument with guides
         self.chooser = InstrumentChoice()  # placed by the row in front of the starter
         self.chooser.chosen.connect(lambda _: self._fill())
-        self.button = QPushButton()
+        self.button = primary(QPushButton())  # the step to take next in its row
         self.button.clicked.connect(self._request)
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)

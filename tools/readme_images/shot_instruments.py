@@ -6,8 +6,8 @@
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Writes instruments-head (the campaign head naming the PROFITEST PRIME and a climate sensor
-beside it), sensor-enrol (the enrolment card with two sensors in reach, one enrolled) and
+"""Writes instruments-row (the row measuring starts from, with a climate sensor booked beside
+the PROFITEST PRIME chosen), sensor-enrol (the enrolment card with two sensors in reach, one enrolled) and
 sensor-settle (the guided measurement of the ambient conditions while the sensor settles), and
 bm877 (a meter read by eye at the end of an insulation test).
 The sensors and their addresses are invented."""
@@ -49,8 +49,8 @@ def test_instruments(window, app, qtbot, monkeypatch):
     corner = page.header.mapTo(window, page.header.rect().topLeft())
     right = page.header.mapTo(window, page.header.rect().topRight()).x()
     bottom = page.free.mapTo(window, page.free.rect().bottomLeft()).y()
-    save(window, f"instruments-head-{LANG}",
-         QRect(0, corner.y() - 8, right + 8, bottom - corner.y() + 16))
+    save(window, f"instruments-row-{LANG}",
+         QRect(0, corner.y() - 8, right + 8, bottom - corner.y() + 9))  # ends below its line
 
     remember(KnownSensor(HALL, "Climate-01", "bthome"))
     card = SensorEnrolmentOverlay([registry.driver_info("climate")], window)

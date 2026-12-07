@@ -120,7 +120,7 @@ def test_a_reading_still_arrives_behind_an_overlay(window, app, asset):
     assert len(app.service.measurements(campaign)) == 1
 
 
-def test_person_is_changed_from_the_header(window, app, asset, monkeypatch):
+def test_person_is_changed_from_the_setup(window, app, asset, monkeypatch):
     first, second = app.db.add_user("Anna"), app.db.add_user("Berta")
     campaign = app.service.create(asset, "T", "Anna", user_id=first)
     window.campaign.refresh()
@@ -131,9 +131,9 @@ def test_person_is_changed_from_the_header(window, app, asset, monkeypatch):
         return 1
 
     monkeypatch.setattr("okeydocu.ui.campaign_views.TesterOverlay.exec", choose)
-    window.campaign.header.details.linkActivated.emit("tester")
+    window.campaign.setup.row("tester").button.click()
     assert app.service.campaign(campaign)["tester"] == "Berta"
-    assert "Berta" in window.campaign.header.details.text()
+    assert window.campaign.setup.row("tester").setting.lines == ("Berta",)
 
 
 def test_closed_campaign_offers_no_change_of_person(window, app, asset):
@@ -141,7 +141,7 @@ def test_closed_campaign_offers_no_change_of_person(window, app, asset):
     app.service.close(campaign)
     window.campaign.refresh()
     window.campaign.show_campaign(campaign)
-    assert window.campaign.header.details.links() == []
+    assert all(not row.setting.link for row in window.campaign.setup.rows())
     assert not window.campaign.tester_action.isEnabled()
 
 

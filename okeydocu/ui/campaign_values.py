@@ -22,16 +22,17 @@ from PySide6.QtWidgets import (
 from ..l10n import tr
 from ..model import Verdict
 from ..store.search import MeasurementFilter
-from .board import UNIT, Strip
+from .board import UNIT, Strip, control_height
 from .campaign_points import CampaignPoints
 from .common import ROW_ID, RUN_ID, AppContext, row_of, selected_ids
 from .framed import TEXT
 from .measurement_overlays import MeasurementOverlay
 from .measurement_view import ASSET, CAMPAIGN, CUSTOMER, MeasurementView
 from .move_overlay import MoveOverlay
+from .pixel_lines import LINE
 
 
-FIND_WIDTH = 260  # of the filter, while nothing above gives it one
+FIND_WIDTH = 220  # of the filter
 
 
 class CampaignValues(CampaignPoints, MeasurementView):
@@ -53,20 +54,22 @@ class CampaignValues(CampaignPoints, MeasurementView):
         self.manual_action, self.manual_button = self._action(
             tr("Manual measurement …"), tr("Manual measurement …"), self._enter_by_hand
         )
-        # Made after the others, the button came last; it belongs first, always in one place.
+        # Entering by hand is a way of measuring: the row measuring starts from places the
+        # button, the bar of the table goes without it.
         self.actions_row.removeWidget(self.manual_button)
-        self.actions_row.insertWidget(0, self.manual_button)
-        # What all rows share and how many there are: a line across the whole board, so
-        # the board places it (`head`) above the structure and the table alike.
+        # How many rows there are and what all of them share stand in the bar, before the
+        # filter that narrows them. The line gives way to the filter and fades where it
+        # is cut.
         self.actions_row.removeWidget(self.count)
         self.common.setWordWrap(False)
         self.common.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
-        self.head = Strip()
-        self.head.row.setContentsMargins(UNIT + TEXT, UNIT, UNIT + TEXT, UNIT)
-        # The filter sits with what it narrows; in the tools it would push them aside.
-        self.head.row.addWidget(self.count)
-        self.head.row.addWidget(self.common, 1)
-        self.head.row.addStretch(0)  # takes the room while `common` is hidden
+        for index in reversed(range(self.actions_row.count())):
+            if self.actions_row.itemAt(index).spacerItem() is not None:
+                self.actions_row.takeAt(index)  # the stretch that parted tools and count
+        self.actions_row.addSpacing(TEXT)
+        self.actions_row.addWidget(self.count)
+        self.actions_row.addWidget(self.common, 1)
+        self.actions_row.addStretch(0)  # takes the room while `common` is hidden
         # Row actions live in the row's context menu and on keys; the bar keeps entering
         # by hand and a filter, so nothing in it stands grey most of the time.
         for button in (self.edit_measurement, self.delete_measurement, self.add_photo):
@@ -86,12 +89,13 @@ class CampaignValues(CampaignPoints, MeasurementView):
         self.find = QLineEdit(placeholderText=tr("Filter readings …"))
         self.find.setClearButtonEnabled(True)
         self.find.setFixedWidth(FIND_WIDTH)
+        self.find.setFixedHeight(control_height())
         self._typing = QTimer(self, singleShot=True, interval=250)
         self._typing.timeout.connect(self.refresh)
         self.find.textChanged.connect(lambda: self._typing.start())
         self.actions_row.addWidget(self.find)
         self.bar = Strip(self.actions_row)
-        self.bar.even_out()
+        self.bar.setMinimumHeight(control_height() + 2 * UNIT + LINE)
         self.table.setFrameShape(QFrame.Shape.NoFrame)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -103,10 +107,6 @@ class CampaignValues(CampaignPoints, MeasurementView):
         self.table.setDragDropMode(QAbstractItemView.DragDropMode.DragOnly)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.refresh()
-
-    def align_filter(self, width: int | None) -> None:
-        """The filter takes the width of the actions it stands below, if there are any."""
-        self.find.setFixedWidth(width or FIND_WIDTH)
 
     def show_defects(self, count: int) -> None:
         """The button to narrow the table is there while there is something to narrow to."""

@@ -34,8 +34,8 @@ def test_no_photos_no_timeline(window, app, asset):
 def test_the_timeline_waits_to_be_asked_for_once_there_are_photos(window, app, asset, tmp_path):
     photo_campaign(window, app, asset, tmp_path)
     page = window.campaign
-    assert page.header.assign_button.isVisible() and not page.timeline.isVisible()
-    page.header.assign_button.click()
+    assert page.assign_button.isVisible() and not page.timeline.isVisible()
+    page.assign_button.click()
     assert page.timeline.isVisible() and page.timeline_action.isChecked()
 
 
@@ -44,7 +44,7 @@ def test_the_timeline_closes_by_its_own_button(window, app, asset, tmp_path):
     page = window.campaign
     page.timeline_action.setChecked(True)
     page.timeline.close_button.click()
-    assert not page.timeline.isVisible() and not page.header.assign_button.isChecked()
+    assert not page.timeline.isVisible() and not page.assign_button.isChecked()
 
 
 def test_importing_photos_opens_the_timeline(window, app, asset, tmp_path, monkeypatch):
@@ -120,11 +120,11 @@ def test_loose_photos_stand_out_in_the_side_panel_and_the_checks_line(window, ap
                                                                       tmp_path):
     campaign, _ = photo_campaign(window, app, asset, tmp_path)
     page = window.campaign
-    assert "nicht zugeordnet" not in page.header.checks.text()
+    assert "nicht zugeordnet" not in page.closing.checks.text()
     page.timeline._write(app.service.stack_photo, app.service.photos(campaign)[0]["id"])
     assert "#d35400" in page.photo_section.toggle.styleSheet()
     assert page.photo_tabs.tabBar().tabTextColor(1).name() == "#d35400"
-    assert "1 Foto nicht zugeordnet" in page.header.checks.text()
+    assert "1 Foto nicht zugeordnet" in page.closing.checks.text()
     window.side_action.setChecked(False)
     page.photo_section.toggle.setChecked(False)
     page.photo_tabs.setCurrentIndex(0)

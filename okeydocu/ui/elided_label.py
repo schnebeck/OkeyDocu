@@ -14,7 +14,7 @@ tool tip of its own."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QSize, Qt, Signal
-from PySide6.QtGui import QPainter, QPalette
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPalette
 from PySide6.QtWidgets import QLabel, QToolTip
 
 LEAST = 8  # characters that stay readable before the ellipsis
@@ -49,6 +49,34 @@ class ElidedLabel(QLabel):
 
     def colour(self, painter: QPainter) -> None:
         """The pen the text is drawn with; the painter comes with that of plain text."""
+
+
+class FadingLabel(QLabel):
+    """Rich text in one line cannot be cut at a word. Where the label is too narrow for it,
+    its end fades into the ground, and the whole text waits under the mouse."""
+
+    FADE = 28
+
+    def is_cut(self) -> bool:
+        return not self.wordWrap() and self.sizeHint().width() > self.width()
+
+    def event(self, event) -> bool:
+        if event.type() == QEvent.Type.ToolTip and not self.toolTip() and self.is_cut():
+            QToolTip.showText(event.globalPos(), self.text(), self)
+            return True
+        return super().event(event)
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        if not self.is_cut():
+            return
+        ground = self.palette().color(QPalette.ColorRole.Window)
+        clear = QColor(ground)
+        clear.setAlpha(0)
+        fade = QLinearGradient(self.width() - self.FADE, 0, self.width(), 0)
+        fade.setColorAt(0, clear)
+        fade.setColorAt(1, ground)
+        QPainter(self).fillRect(self.width() - self.FADE, 0, self.FADE, self.height(), fade)
 
 
 class ElidedLink(ElidedLabel):

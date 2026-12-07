@@ -18,12 +18,12 @@ def test_status_stays_in_sight_in_the_status_bar(window, app, monkeypatch):
     with_asset(window, app)
     start(window, monkeypatch, simulated=True)
     bar = window.statusBar()
-    assert window.campaign.link.parent() is bar
-    assert window.campaign.clock.parent() is bar
-    assert window.campaign.link.isVisible()
+    assert window.segments.parent() is bar
+    state = window.campaign.instrument_state
+    assert state.isVisible() and state in window.segments.shown()
     assert not window.campaign.clock.isVisible()  # set at the start, so nothing to report
     window.open_page(window.measurements)
-    assert window.campaign.link.isVisible()
+    assert state.isVisible()
 
 
 def test_menus_name_the_work(window):

@@ -18,6 +18,7 @@ from ..l10n import tr
 from .board import UNIT, Board, row_height
 from .framed import TEXT, Framed
 from .guided import GuidedPage
+from .primary import tint
 
 STEPS_WIDTH = 290  # room for a number, a title of some words and the mark
 
@@ -63,7 +64,9 @@ class PlanRun(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        block = Framed(top=False, joined=True)
+        # The plan stands where measuring without one starts, in the same tint.
+        block = Framed(joined=True)
+        tint(block)
         block.box.addLayout(bar)
         layout.addWidget(block)
         layout.addWidget(board, 1)

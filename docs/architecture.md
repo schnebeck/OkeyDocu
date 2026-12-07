@@ -297,8 +297,8 @@ repetition `device` is the campaign's own.
 
 A campaign holds one or more inspection areas, fields with their own measurements and their
 own condition for closing: electrical safety, noise emission (`campaign/areas.py`). They are
-booked like instruments, in the card “Campaign → Inspection areas …” or by the link in the
-head (`ui/area_booking.py`); the head lists them. Booking out leaves no trace and asks for
+booked like instruments, in the card “Campaign → Inspection areas …” or from their row in the
+setup of the campaign (`ui/area_booking.py`); the setup lists them. Booking out leaves no trace and asks for
 nothing. An area booked but not inspected this time is omitted instead: it stays in the record,
 so “Omit …” first asks why in a line below the list. It is taken up again with a click. An area leaves, or is omitted, only
 while nothing of the campaign was measured in it, and a campaign keeps at least one.
@@ -307,7 +307,8 @@ A campaign without a row in `campaign_areas` covers electrical safety alone. The
 with the first change and go again when the campaign is back to that, so such a campaign is
 sealed exactly as before; the rows of a closed campaign are sealed with it and frozen by
 triggers. Closing asks every area that is booked and not omitted: electrical safety its steps,
-points and assignments as before, every other area for what it lacks; the head names each.
+points and assignments as before, every other area for what it lacks; the closing row names
+each.
 Only a campaign that inspected electrical safety starts the interval of its element anew, so a
 campaign for noise alone leaves the next electrical inspection where it was.
 
@@ -417,7 +418,7 @@ shows the test point, it shows the calibrator with 94 dB lit (`ui/test_object_so
 check belongs to the noise emission area (`campaign/areas.py`, `area_of`), whose closing asks
 for a check before and after each series, the two within 0.5 dB, or the series is void
 (`campaign/noise_checks.py`, after EN ISO 11202, 4.2). A calibrator of a class below 1 is named
-as a departure in the head, without blocking.
+as a departure in the status bar, without blocking.
 
 At the workplace the meter takes two guided readings (EN ISO 11202): the background noise
 with the machine off and the level with it running, each giving L_Aeq, L_Cpeak, L_AFmax and the
@@ -435,7 +436,7 @@ A noise measurement needs the site it is taken in, with its equivalent absorptio
 tables `sites` and `site_checks`): size, open faces and every qualification with method, date,
 state and A, the newest counting. The approximate method of EN ISO 3744, A.3.5, takes alpha from
 its table A.1 and counts open faces fully; it holds only where length and width are below three
-times the height. A campaign that measures noise chooses a site from its head and keeps a copy of
+times the height. A campaign that measures noise chooses a site from its setup and keeps a copy of
 it as it stood (`campaign/site_choice.py`, table `campaign_site`), sealed with the campaign, so a
 later change of the site leaves the record as it was. A site may also be measured by the direct
 method of EN ISO 3744, A.3.4: one steady source, a loudspeaker will do, read on a hemisphere of
@@ -447,7 +448,7 @@ operating state the readings are averaged energetically, the background noise gi
 the distances of the workplace and A give K3 after annex A.1, and LpA = L'pA - K1 - K3 with the
 highest LpCpeak. Grade 2 needs a meter of class 1, dL of 6 dB and K3 at the farthest distance of
 4 dB at most, otherwise grade 3; U = 1.6 sigma_tot from sigma_R0 of the grade and the spread of
-the repetitions. The card behind "Result …" in the head (`ui/noise_result.py`) lists every step
+the repetitions. The card behind "Result …" in the closing row (`ui/noise_result.py`) lists every step
 and what the Machinery Regulation asks to be declared. Closing waits for a site with A, a level at
 a workplace, its background noise and its distances.
 
@@ -521,8 +522,8 @@ current. Before measuring, the instructions name the values of the RCD (“RCD t
 rating plate” where it states none, and warn when the chosen place has no RCD; a point of a repeat
 inspection takes them from the element instead of from the measurement back then. A pushed
 measurement with a finding opens a warning window at once (`ui/setting_warning.py`), while further
-readings keep arriving. In the table its row stays orange with the findings as tooltip, the head of
-the campaign counts such measurements with a link to the next one, and an import or fetch names
+readings keep arriving. In the table its row stays orange with the findings as tooltip, the closing
+row of the campaign counts such measurements with a link to the next one, and an import or fetch names
 their number. The check runs on display, so correcting the element's data or the place a reading is
 booked on takes the mark away. The report states the settings as they were and judges nothing about
 them.
@@ -622,13 +623,23 @@ only open sections with content get free height. The sections stand on each othe
 table: the first on show begins the frame, each closes it below for the next. The photo timeline
 below the board is a block of its own in a closed frame.
 
-The list of all campaigns (`ui/campaign_list.py`) does not lie permanently next to the work. It slides
-in as a drawer (`ui/edge_drawer.py`) over the content as soon as the mouse touches the left window edge,
-and disappears again when the mouse leaves it; F9 slides it out as well. In the
-maximised window it is enough to push the mouse to the screen edge. For this the mouse is
-polled at intervals, not tracked, so that no widget has to report its movements. “View →
-Pin campaign list” puts it fixed next to the pages; its width is then kept across
-a restart. The button with the house before the title leads to the overview.
+The list of all campaigns (`ui/campaign_list.py`) does not lie permanently next to the work, and
+neither does the setup of the campaign on screen (`ui/campaign_setup.py`). Each waits behind a
+tab at the left window edge (`ui/edge_rail.py`), its name written upwards, and the page keeps
+the width of the tabs free. Their field slides over the content as a drawer
+(`ui/edge_drawer.py`) while the mouse is on its tab or on the field, and goes when the mouse
+leaves; the bare window edge shows the field shown last, so in the maximised window it is
+enough to push the mouse to the screen edge. A click on the tab, or F9 for the list and
+Shift+F9 for the setup, holds the field until the same click or key or Escape sends it away.
+The mouse is polled at intervals, not tracked, so that no widget has to report its movements.
+“View → Pin campaign list” puts the list fixed next to the pages and takes its tab away; its
+width is then kept across a restart. The tab of the setup is there while a campaign is on
+screen. The button with the house before the title leads to the overview.
+
+The setup names what the campaign is run with, a row each, the name dimmed above its value:
+customer and installation, job and contact person, inspector, inspection areas, the measuring
+site of a noise measurement, the instruments (`ui/campaign_lines.py`). The pencil at the right
+edge of a row opens what changes it; an ended campaign shows its setup without pencils.
 
 A customer's installation exists once, with its structure; every campaign against it is an order
 of its own, with its job number and contact person. The list therefore stands as a tree: customers
@@ -644,39 +655,37 @@ To the left of the measured values is the structure of the installation like fol
 (`ui/structure_tree.py`): dragging rows of the table onto an element rebooks them; context menu, F2,
 Del and Ins work on the tree. Without a mouse, “Move to …” in the context menu of a row rebooks
 (`ui/move_overlay.py`). The number per element is “this inspection / last inspection”. Tree and table
-are in a drawn frame (`ui/board.py`): at the top across the full width the line with what
-all rows have in common, and the count, below it one toolbar of equal height each,
-then the header rows of tree and table on one line. Every line in the frame runs from one line
-to another: the head and the toolbars are ruled off below, and the rule between the panes is a
-bare line from the head's rule to the frame, grabbed a few pixels to either side. The toolbar of the table holds only
-“Manual measurement …” and a filter field; edit, photo, move and delete of a row are in
-its context menu and on F2 and Del, so nothing stands permanently greyed out in the picture. Explanatory
-sentences are tooltips: at the header “Structure” and at the hint above the frame, whose bold part
-stays visible. Between the main blocks of the window lie 8 px of window background; a
-stored splitter position does not change that.
+are in a drawn frame (`ui/board.py`): one toolbar of equal height each, then the header rows
+of tree and table on one line. Every line in the frame runs from one line to another: the
+toolbars are ruled off below, and the rule between the panes is a bare line from the frame
+above to the frame below, grabbed a few pixels to either side. The toolbar of the table says
+how many rows there are and what all of them have in common, a line that fades out where the
+filter field at its end leaves it no room; edit, photo, move and delete of a row are in its
+context menu and on F2 and Del, so nothing stands permanently greyed out in the picture.
+Explanatory sentences are tooltips, such as at the header “Structure”. Between the main blocks
+of the window lie 8 px of window background; a stored splitter position does not change that.
 
-The middle of the workspace is one table (rules in [gui-design.md](gui-design.md)): blocks
-(`ui/framed.py`) standing on each other without room between them, in one frame, a line between
-the rows. The head (`ui/campaign_header.py`) has three rows. The first names the campaign and
-holds the actions at its right end. The second tells about it in two columns of four named
-lines (`ui/detail_grid.py`): left customer, installation, job and inspector, right inspection
-areas, measuring site, instruments and plan, the link that changes a detail at the right edge
-of its line, below the actions. The columns share the width one to two whatever they say, and
-a text that runs out of room is cut, so the head is as high for every campaign. The third row,
-ruled off, says what is left before ending: each entry begins with a mark for its kind, still
-to do, to look at, a defect or done, and an entry that leads to its rows is a link. The row
-below the head says what to do now: measuring without a plan (`FreeRunView` in
-`ui/campaign_views.py`) the sentence about the instrument and the choice of a guided
-measurement, running a plan (`ui/plan_run.py`) the plan and its buttons. The row is always
-there and always as high: a campaign nothing is measured for says why, paused, measured
-elsewhere or completed, so the board below keeps its place. The board, or steps and wizard of
-a plan, continue the table without a line of their own above. One unit (`UNIT` in `ui/board.py`) lies between a frame and
-what stands in it, two between controls in a row, so the contents of all blocks begin and end
-on the same two lines down the window. Two widths follow the actions of the head, so that left
-edges meet as well: the guide choice with its button is as wide as all actions, the filter of
-the table as wide as the last two. A text that may run out of room is one line and ends in an
-ellipsis (`ui/elided_label.py`): the title and the sentence about the instrument never change
-the height of their row. No block touches the border of the window.
+The campaign page is worked from top to bottom (rules in [gui-design.md](gui-design.md)). Its
+head (`ui/campaign_header.py`) stands free: the title and one line with customer, installation,
+job and contact person, cut where the room ends. Below it the middle is one table: blocks
+(`ui/framed.py`) standing on each other without room between them, in one frame, a line
+between the rows. The first row is where measuring starts (`FreeRunView` in
+`ui/campaign_views.py`): the instrument the guides are for, pausing or resuming, the choice of
+a guided measurement with its button, and entering a measurement by hand. The row stands in a
+tint of the highlight colour and its guide button in that colour (`ui/primary.py`); paused,
+the button that brings the instrument back takes that part. Running a plan, the plan and its
+buttons stand in the same place and tint (`ui/plan_run.py`). An ended campaign has no such
+row, and the board begins the frame. The board, or steps and wizard of a plan, continue the
+table, and the row that ends the campaign closes it (`ui/closing_row.py`): left what is left
+before ending, right the result of an inspection area, the preview of the report and the
+button that ends the campaign, or the one that creates the report once it is ended. An entry of
+what is left that leads to its rows is a link; a note carries a triangle, a defect a disc, the
+end reached a tick (`ui/campaign_checks.py`). With the photo timeline shown below the board,
+the closing row is a block of its own below the timeline. One unit (`UNIT` in `ui/board.py`)
+lies between a frame and what stands in it, two between controls in a row, so the contents of
+all rows begin and end on the same two lines down the window. A text that may run out of room
+is one line and ends in an ellipsis or fades out (`ui/elided_label.py`), so no row changes its
+height. No block touches the border of the window.
 
 Frames and rules are laid on the pixels of the screen (`ui/pixel_lines.py`). A window scaled by
 a fraction, 125 % for example, puts the edges of a widget between two pixels; a line drawn in
@@ -732,7 +741,7 @@ Overlays that change something have “Apply” and “Cancel”; only “Apply�
 also holds for the properties of an element, whose form in the master data, in contrast, stores every finished field
 at once. Lists in which every change has its own dialog close with “Back”.
 
-Below the buttons in the header is what remains until confirmation (`ui/campaign_checks.py`):
+Left in the closing row is what remains until confirmation (`ui/campaign_checks.py`):
 measurements without location, defects and open points, or “ready to confirm”. “without location” jumps to
 these measurements, “defects” from defect to defect; the tooltip names the open points.
 
@@ -747,10 +756,14 @@ verdict (`ui/verdict_marks.py`) that differs in shape and colour, even when the 
 “Verdict” is shown above as a common value. For inspection questions the answer stands before the question
 (`ui/measurement_cells.py`), such as “no – Is complete circuit documentation available?”.
 
-With a test plan, connection diagram and instructions of the step are above the measured values; without a plan only the
-hint on what to do next; the guided measurement leads through it, and F1 shows help for the
-place (see Help). Connection, instrument clock and state of the campaign are in
-the status bar, so always in view.
+With a test plan, connection diagram and instructions of the step are above the measured values;
+the guided measurement leads through a measurement, and F1 shows help for the place (see Help).
+The status bar says the state in segments, so it is always in view (`ui/status_segments.py`):
+the campaign, open or ended; the instrument with its state in a word (`ui/instrument_state.py`),
+connected, not connected, paused, measuring for another campaign, read by eye, with a green or
+red mark for the connection and the sentence on what to do in its tool tip; the instrument
+clock while it asks for attention; and notes that depart from a rule without standing in the
+way of ending, each behind a triangle.
 
 Without a chosen campaign the middle shows the overview (`ui/dashboard.py`): open and
 closed measurements separately as cards with their next step, a search over all of them and
@@ -1079,7 +1092,8 @@ A line connects every photo with its measurement. Dragging a photo sideways shif
 upwards onto a measurement assigns only this one firmly. The track under the pointer decides what
 happens on release, and the hint line says so beforehand. Photos can also be dragged onto a table row.
 The timeline is a tool for assigning: it is below the table as long as it is needed.
-“Assign photos” in the header of the campaign (F7) shows it, “Close” in its bar hides it again;
+“Assign photos” at the heading of the section “Photos” (F7) shows it, “Close” in its bar hides it
+again; “Photos …” beside it imports photos;
 after an import it opens by itself. A scroll bar below the tracks follows zoom and panning.
 The stack is in the side panel.
 
@@ -1115,7 +1129,7 @@ the campaign is open: it goes to the unassigned photos; file, marks and role
 are kept. Deleting is possible only there. Both kinds are in the section “Photos” of the side panel
 as tabs “Measurement” and “Unassigned” (`ui/photo_tabs.py`); holding a photo over
 a tab while dragging opens it. Dropped on the tab “Measurement”, it belongs to the chosen measurement. As long as photos belong to no measurement, the section and the
-tab are orange, the check line in the header reports “n photos not assigned” and leads there with a click,
+tab are orange, the closing row reports “n photos not assigned” and leads there with a click,
 and “Confirm” points out that they are missing in the report.
 
 The photo view (`ui/photo_preview.py`, `ui/photo_canvas.py`) takes numbered marks: a

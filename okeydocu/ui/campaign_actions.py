@@ -126,16 +126,7 @@ class CampaignActions(CampaignTasks):
             self._show_link()
 
     def _show_link(self) -> None:
-        if self.link_state is None:
-            self.link.show_link(None)
-            return
-        kind, text = self.link_state
-        if self.live_id == self.campaign_id:
-            self.free.show_link(kind)
-        else:
-            title = self.app.service.campaign(self.live_id)["title"]
-            text = tr("{state}, measuring for “{title}”", state=text, title=title)
-        self.link.show_link(kind, text)
+        self._show_status(self._campaign())
 
     def _received(self, campaign_id: int, reading, slot: int = 0) -> None:
         """Stored first. Everything else can wait, this value exists nowhere else."""
@@ -182,7 +173,6 @@ class CampaignActions(CampaignTasks):
         self.instrument.session = None
         self.live_id = self.list.live_id = None
         self.link_state = None
-        self.link.show_link(None)
         if session is not None:
             run_busy(self, tr("Disconnecting from the instrument …"), session.stop)
             session.deleteLater()

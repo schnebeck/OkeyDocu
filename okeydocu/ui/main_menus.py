@@ -21,6 +21,7 @@ from .instrument_documents_menu import ManualActions
 from .instrument_menu import InstrumentMenu
 from .language_choice import LanguageOverlay
 from .measuring_cards_overlay import MeasuringCardsOverlay
+from .status_segments import Segments
 from .users import UsersOverlay
 
 
@@ -73,7 +74,15 @@ class MainMenus:
         self.drawer_action.setShortcut(QKeySequence("F9"))
         self.drawer_action.setToolTip(tr("Unfolds the list; so does the mouse at the left"
                                          " window edge"))
-        self.drawer_action.triggered.connect(campaign.drawer.toggle)
+        self.drawer_action.triggered.connect(lambda: campaign.drawer.toggle("list"))
+        self.setup_action = menu.addAction(tr("Campaign setup"))
+        self.setup_action.setShortcut(QKeySequence("Shift+F9"))
+        self.setup_action.setToolTip(tr("Unfolds how the campaign on screen is set up; so"
+                                        " does its tab at the left window edge"))
+        self.setup_action.triggered.connect(lambda: campaign.drawer.toggle("setup"))
+        self.setup_action.setEnabled(False)
+        campaign.rail.changed.connect(
+            lambda: self.setup_action.setEnabled("setup" in campaign.rail.keys()))
         self.list_action = menu.addAction(tr("Pin campaign list"))
         self.list_action.setCheckable(True)
         self.list_action.toggled.connect(campaign.pin_list)
@@ -148,7 +157,10 @@ class MainMenus:
     def _build_status_bar(self) -> None:
         bar = self.statusBar()
         bar.setContentsMargins(EDGE, 0, EDGE, 0)
-        for widget in (self.campaign.link, self.campaign.clock, self.campaign.summary):
-            bar.addWidget(widget)
+        self.segments = Segments()
+        for widget in (self.campaign.summary, self.campaign.instrument_state,
+                       self.campaign.clock, self.campaign.hints):
+            self.segments.add(widget)
+        bar.addWidget(self.segments)
         bar.addPermanentWidget(self.campaign.proxy_note)
         bar.addPermanentWidget(self.campaign.notice)

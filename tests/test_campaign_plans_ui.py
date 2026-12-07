@@ -76,11 +76,12 @@ def test_the_running_plan_keeps_its_progress_line_in_a_narrow_list(page, monkeyp
     assert not item.icon().isNull() and item.text().endswith("0 von 1 erledigt")
 
 
-def test_long_names_are_cut_in_the_head_instead_of_widening_the_window(page, app, monkeypatch):
-    for _ in range(4):
-        assign(page, monkeypatch, LOOP)
-    assert len(page.header.details.text()) > 250
-    assert page.header.details.minimumSizeHint().width() < 400
+def test_long_names_are_cut_in_the_head_instead_of_widening_the_window(page, app):
+    app.db.execute("UPDATE campaigns SET contact = ? WHERE id = ?", "Contact " * 40,
+                   page.campaign_id)
+    page.show_campaign(page.campaign_id)
+    assert len(page.header.text()) > 250
+    assert page.header.minimumSizeHint().width() < 400
 
 
 

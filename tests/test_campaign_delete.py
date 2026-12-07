@@ -192,10 +192,10 @@ def test_an_empty_campaign_goes_without_asking_and_offers_no_confirming(window, 
                         lambda *_: asked.append(True) or False)
     empty = app.service.create(asset, "Leer", "Prüfer")
     page = _shown(window, app, empty)
-    assert page.header.delete_button.isVisibleTo(page)
-    assert not page.header.finish_button.isVisibleTo(page)
+    assert page.closing.delete_button.isVisibleTo(page)
+    assert not page.closing.finish_button.isVisibleTo(page)
     assert not page.finish_action.isEnabled()
-    page.header.delete_button.click()
+    page.closing.delete_button.click()
     assert app.service.campaign(empty) is None and asked == []
 
 

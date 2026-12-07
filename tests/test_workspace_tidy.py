@@ -61,7 +61,7 @@ def test_a_pinned_list_does_not_slide(window):
 
 def test_the_head_counts_what_is_left_and_leads_there(shown):
     page = shown["page"]
-    checks = page.header.checks.text()
+    checks = page.closing.checks.text()
     assert "1 Messung ohne Ort" in checks and "1 Mangel an der Anlage" in checks
     page._follow_check(UNPLACED_LINK)
     assert page.structure.current_id() == UNPLACED
@@ -82,7 +82,7 @@ def test_rows_are_moved_by_choosing_an_element(shown, app, monkeypatch):
     monkeypatch.setattr(MoveOverlay, "exec", lambda overlay: 1)
     monkeypatch.setattr(MoveOverlay, "chosen", lambda overlay: shown["cabinet"])
     page.values.move_action.trigger()
-    assert "ohne Ort" not in page.header.checks.text()
+    assert "ohne Ort" not in page.closing.checks.text()
 
 
 def test_the_overlay_offers_the_installation(shown, app):

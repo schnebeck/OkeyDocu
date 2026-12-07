@@ -13,31 +13,30 @@ from ..campaign.point_plans import has_points
 from ..l10n import plural, tr
 from .common import POINT_ID, ROW_ID
 from .dashboard_card import dim_colour
-from .detail_grid import LINK
 from .setting_warning import differing
 from .structure_tree import UNPLACED
 
 UNPLACED_LINK, FAILED_LINK, POINTS_LINK, STACK_LINK = "unplaced", "failed", "points", "stack"
 SETTINGS_LINK = "settings"
 ALERT, DONE, NOTE = "#c0392b", "#27ae60", "#d35400"
-# A mark tells the kind: still to do, to look at, a defect, done.
-OPEN, WARN, FAIL, READY = ("\u25cb", ""), ("\u25b2", NOTE), ("\u25cf", ALERT), ("\u2713", DONE)
-BETWEEN = "&nbsp;" * 5  # the marks part the entries
+# A mark tells the kind: to look at, a defect, done. What is only still to do has none.
+OPEN, WARN, FAIL, READY = ("", ""), ("\u25b2", NOTE), ("\u25cf", ALERT), ("\u2713", DONE)
+BETWEEN = "&nbsp;&nbsp;\u00b7&nbsp;&nbsp;"  # parts two entries
+LINK = '<a href="{link}" style="text-decoration:none">{words}</a>'
 
 
 class CampaignChecks:
     """Places missing, defects found and what stops the confirmation, in one line."""
 
     def _show_checks(self, campaign) -> None:
-        label = self.header.checks
+        label = self.closing.checks
         found = failed_counts(self.app.db, campaign["id"]) if campaign else {}
         failed = found.get(campaign["id"], 0) if campaign else 0
         self.values.show_defects(failed)
-        # Nothing is left of a campaign that is ended: its head goes without the row.
-        label.setVisible(campaign is not None and campaign["status"] == "open")
-        if label.isHidden():
+        # Nothing is left of a campaign that is ended.
+        if campaign is None or campaign["status"] != "open":
             label.setText("")
-            self.header.update()
+            label.setToolTip("")
             return
         unplaced = self._count(campaign["id"], "asset_id IS NULL")
         blockers = self.app.service.blockers(campaign["id"])
@@ -48,10 +47,11 @@ class CampaignChecks:
         faint = dim_colour(label.palette()).name()
 
         def entry(kind, text: str, link: str = "") -> str:
-            """The mark in the colour of its kind; words that lead somewhere are a link."""
+            """What is only open goes without a mark; a defect, a note and the end reached
+            carry theirs in the colour of their kind. Words that lead somewhere are a link."""
             mark, colour = kind
             words = LINK.format(link=link, words=text) if link else text
-            return f'<span style="color:{colour or faint}">{mark}</span>&nbsp;{words}'
+            return f'<span style="color:{colour}">{mark}</span>&nbsp;{words}' if mark else words
 
         if unplaced:
             text = plural(unplaced, "{count} measurement without location",
@@ -90,12 +90,11 @@ class CampaignChecks:
                 parts.append(entry(OPEN, plural(apart, "{count} measurement without a step",
                                                 "{count} measurements without a step")))
         parts += [entry(OPEN, text) for text in areas]
-        parts += [entry(WARN, text) for text in self.app.service.area_departures(campaign["id"])]
         if self.app.service.is_empty(campaign["id"]):
             parts.append(entry(OPEN, tr("nothing recorded yet")))
         elif not blockers:
             parts.append(entry(READY, tr("The campaign can be ended")))
-        label.setText(BETWEEN.join(parts))
+        label.setText(f'<span style="color:{faint}">{BETWEEN}</span>'.join(parts))
         label.setToolTip("\n".join(blockers))
 
     def _count(self, campaign_id: int, condition: str, *parameters) -> int:

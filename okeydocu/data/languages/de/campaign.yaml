@@ -19,7 +19,6 @@ texts:
   Enters a reading by hand into the step shown: Trägt einen Messwert von Hand in den gezeigten Messschritt ein
   "Test plan: {title}": "Messplan: {title}"
   Connecting to the instrument and setting the clock …: Verbinde mit dem Messgerät und stelle die Uhr …
-  "{state}, measuring for “{title}”": "{state}, misst für „{title}“"
   Disconnecting from the instrument …: Trenne vom Messgerät …
   "{matched} photos assigned, {open} open, {duplicates} already there.": "{matched} Fotos zugeordnet, {open} offen, {duplicates} schon vorhanden."
   "{count} measurement without location": "{count} Messung ohne Ort"
@@ -149,14 +148,28 @@ texts:
   Manual measurement …: Manuelle Messung …
   Move to …: Verschieben nach …
   Filter readings …: Messwerte filtern …
-  "<b>Now measure on the instrument and press the share key.</b> Each value appears here at once and is saved.": "<b>Jetzt am Messgerät messen und den Teilen-Knopf drücken.</b> Jeder Wert erscheint sofort hier und ist gespeichert."
-  "<b>The instrument is not connected.</b> Without a connection it shows the memory manager instead of sharing. Save there or wait, the app connects by itself.": "<b>Das Messgerät ist nicht verbunden.</b> Ohne Verbindung zeigt es statt Teilen den Speichermanager. Dort speichern oder warten, die App verbindet sich von selbst."
-  "<b>Connecting to the instrument …</b>": "<b>Verbinde mit dem Messgerät …</b>"
-  "<b>Enter readings by hand or add photos.</b> This campaign runs without an instrument.": "<b>Messwerte von Hand eingeben oder Fotos hinzufügen.</b> Diese Kampagne läuft ohne Messgerät."
-  "<b>Check and revise the imported data.</b> Ending the campaign seals the record, only then is the report created.": "<b>Importierte Daten prüfen und überarbeiten.</b> Beim Beenden der Kampagne wird der Datensatz versiegelt, erst dann entsteht das Protokoll."
-  "<b>Measuring is paused.</b> Resume measuring connects the instrument with this campaign.": "<b>Die Messung ist unterbrochen.</b> „Messung fortsetzen“ verbindet das Messgerät mit dieser Kampagne."
-  "<b>The instrument measures for another campaign.</b> Resume measuring brings it to this one.": "<b>Das Messgerät misst für eine andere Kampagne.</b> „Messung fortsetzen“ holt es zu dieser."
-  "<b>The campaign is ended.</b> Its record is sealed and can only be read.": "<b>Die Kampagne ist beendet.</b> Ihr Datensatz ist versiegelt und lässt sich nur lesen."
+  # The state of the instrument in the status bar, and the sentence behind each word
+  connected: verbunden
+  "Measure on the instrument and press the share key. Each value appears here at once and is saved.": "Am Messgerät messen und den Teilen-Knopf drücken. Jeder Wert erscheint sofort hier und ist gespeichert."
+  not connected: nicht verbunden
+  "Without a connection the instrument shows the memory manager instead of sharing. Save there or wait, the app connects by itself.": "Ohne Verbindung zeigt das Messgerät statt Teilen den Speichermanager. Dort speichern oder warten, die App verbindet sich von selbst."
+  connecting …: verbindet …
+  paused: unterbrochen
+  "Resume measuring connects the instrument with this campaign.": "„Messung fortsetzen“ verbindet das Messgerät mit dieser Kampagne."
+  "measures for “{title}”": "misst für „{title}“"
+  "Resume measuring brings the instrument to this campaign.": "„Messung fortsetzen“ holt das Messgerät zu dieser Kampagne."
+  Without an instrument: Ohne Messgerät
+  "Enter readings by hand or add photos.": "Messwerte von Hand eingeben oder Fotos hinzufügen."
+  Imported: Importiert
+  "Check and revise the imported data. Ending the campaign seals the record, only then is the report created.": "Importierte Daten prüfen und überarbeiten. Beim Beenden der Kampagne wird der Datensatz versiegelt, erst dann entsteht das Protokoll."
+  "Its record is sealed and can only be read.": "Ihr Datensatz ist versiegelt und lässt sich nur lesen."
+  # The fields at the left edge and the row that ends the campaign
+  Campaigns: Kampagnen
+  Setting up: Einrichtung
+  Campaign setup: Einrichtung der Kampagne
+  "Unfolds how the campaign on screen is set up; so does its tab at the left window edge": "Klappt auf, wie die gezeigte Kampagne eingerichtet ist; ebenso ihr Reiter am linken Fensterrand"
+  Customer and installation: Kunde und Anlage
+  "What the noise measurements of the campaign come to.": "Was die Geräuschmessungen der Kampagne ergeben."
   Change inspector: Prüfer ändern
   "Also for the previous {measurements}": "Auch für die bisherigen {measurements}"
   An inspector is still missing.: Es fehlt noch ein Prüfer.

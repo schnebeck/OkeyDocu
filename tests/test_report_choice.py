@@ -96,7 +96,7 @@ def test_the_properties_of_a_campaign_choose_its_template(window, app, monkeypat
     monkeypatch.setattr(CampaignEditOverlay, "exec", choose)
     page.edit_campaign()
     assert app.service.campaign(page.campaign_id)["report_template"] == "Kurz"
-    assert "Protokollvorlage: Kurz" in page.header.draft_button.toolTip()
+    assert "Protokollvorlage: Kurz" in page.closing.draft_button.toolTip()
     shown = []
     monkeypatch.setattr(app.archive, "draft",
                         lambda campaign, body, *rest: shown.append(body) or None)

@@ -26,6 +26,7 @@ from ..campaign.line_conductors import ConductorBook
 from ..campaign.service import LOCATION_SEPARATOR
 from ..l10n import day, moment, plural, tr
 from ..store.search import MeasurementFilter, search_measurements
+from .elided_label import FadingLabel
 from .common import (
     POINT_ID,
     RUN_ID,
@@ -88,7 +89,7 @@ class MeasurementView(RowMenu, MeasurementDetail, QWidget):
         header.sectionResized.connect(self._keep_width)
         self.columns = TableColumns(self.table, type(self).__name__, self.named_columns)
         self.columns.changed.connect(self.refresh)
-        self.common = QLabel()
+        self.common = FadingLabel()
         self.common.setWordWrap(True)
         self.common.setTextFormat(Qt.TextFormat.RichText)
         self.table.currentCellChanged.connect(lambda *_: self._show_detail())

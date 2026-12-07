@@ -26,11 +26,11 @@ def test_interrupting_keeps_the_campaign_and_stays_on_it(window, app, monkeypatc
     start(window, monkeypatch, simulated=True)
     page = window.campaign
     campaign = page.campaign_id
-    page.header.pause_button.click()
+    page.free.pause_button.click()
     assert page.session is None
     assert page.campaign_id == campaign
     assert page.current_work() is None
-    assert page.header.resume_button.isVisible()
+    assert page.free.resume_button.isVisible()
     assert "Prüfung Halle" in page.list.items[campaign].text(0)
 
 
@@ -38,8 +38,8 @@ def test_a_campaign_can_be_resumed(window, app, monkeypatch):
     with_asset(window, app)
     start(window, monkeypatch, simulated=True)
     page = window.campaign
-    page.header.pause_button.click()
-    page.header.resume_button.click()
+    page.free.pause_button.click()
+    page.free.resume_button.click()
     assert page.session is not None
     assert page.current_work() is page.free
 
@@ -63,7 +63,7 @@ def test_looking_at_another_campaign_keeps_the_measurement_running(window, app, 
     click_campaign(window, other)
     assert page.session is session
     assert page.live_id == live
-    assert "Prüfung Halle" in page.link.text.text()
+    assert "misst für „Prüfung Halle“" in page.instrument_state.said
 
 
 def test_reading_lands_in_the_measuring_campaign_not_the_one_on_screen(window, app, monkeypatch):
@@ -101,7 +101,7 @@ def test_resuming_takes_the_instrument_over(window, app, monkeypatch):
     page = window.campaign
     page.list.refresh()
     click_campaign(window, other)
-    page.header.resume_button.click()
+    page.free.resume_button.click()
     assert page.live_id == other
     assert page.session.campaign_id == other
 

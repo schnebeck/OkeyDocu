@@ -12,14 +12,11 @@ from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QMenu, QWidget
 
 from .. import APP_NAME
+from ..campaign.areas import NOISE_EMISSION
 from ..campaign.service import NO_INSTRUMENT
 from ..devices import is_manual
-from ..l10n import tr
-from .campaign_items import SEPARATOR
-from .campaign_views import ELSEWHERE, ENDED, PAUSED
+from .campaign_lines import settings
 from .dashboard_card import MAKE_REPORT, MENU, OPEN_REPORT, RESUME
-from .campaign_lines import areas_line, instruments_line, site_line
-from .detail_grid import Detail
 from .report_signing import open_report
 
 
@@ -45,20 +42,11 @@ class CampaignDisplay:
         customer = self.app.db.customer(asset["customer_id"])
         self.campaign_id = campaign_id
         self.list.select(campaign_id)
-        self.header.title.setText(campaign["title"])
-        is_open = campaign["status"] == "open"
-        job = SEPARATOR.join(part for part in (campaign["job_number"], campaign["contact"])
-                             if part)
-        order = (Detail(tr("Customer"), customer["name"]),
-                 Detail(tr("Installation"), asset["name"]),
-                 Detail(tr("Job") if campaign["job_number"] else tr("Contact person"), job),
-                 Detail(tr("Inspector"), campaign["tester"] or tr("Inspector missing"),
-                        link="tester" if is_open else ""))
-        setup = (areas_line(self.app, campaign), site_line(self.app, campaign),
-                 instruments_line(self.app, campaign),
-                 Detail(tr("Test plan"), campaign["plan_title"] or tr("Without plan")))
-        self.header.details.show_details([line for line in order if line.text],
-                                         [line for line in setup if line and line.text])
+        self.header.show_campaign(campaign["title"], [customer["name"], asset["name"]],
+                                  [campaign["job_number"], campaign["contact"]])
+        self.setup.show_settings(campaign["title"],
+                                 settings(self.app, campaign, customer, asset))
+        self.offer_setup(True)
         self.values.show_campaign(campaign_id)
         self.guided.only = self.plan_runs.get(campaign_id)
         self.guided.show_campaign(campaign_id if self._has_plans(campaign) else None)
@@ -77,6 +65,7 @@ class CampaignDisplay:
         """Whatever is measuring goes on; the start screen only takes the middle."""
         self.values.editor.apply()
         self.campaign_id = None
+        self.offer_setup(False)
         self.list.select(None)
         self.pages.setCurrentWidget(self.home)
         self._refresh_home()
@@ -150,17 +139,17 @@ class CampaignDisplay:
         reachable = instrument and (self.session is None or here)
         guided = bool(campaign) and self.running_block() is not None
         manual = is_open and not instrument and not guided
-        # The row below the head is there whenever no plan is run, so the board keeps its
-        # place; a campaign nothing is measured for says why.
-        self.free.setVisible(bool(campaign) and not guided)
+        # The row measuring starts from is there while the campaign is open and no plan
+        # is run; without it the board begins the frame itself.
+        self.free.setVisible(is_open and not guided)
+        self.board.set_top(not is_open)
         if manual:
             self.free.show_campaign(campaign, None)
         elif here and not guided:
             self.free.show_campaign(campaign, self.session)
         elif campaign:
-            busy = self.session is not None
-            self.free.show_idle(ENDED if not is_open else ELSEWHERE if busy else PAUSED)
-        self._show_link()
+            self.free.show_idle()
+        self.free.show_measuring(resumable=bool(instrument and not here), live=here)
         self.resume_action.setEnabled(instrument and not here)
         self.pause_action.setEnabled(self.session is not None)
         self.instruments_action.setEnabled(is_open)
@@ -169,7 +158,7 @@ class CampaignDisplay:
         # What still stands in the way is said at the button, which waits for it.
         blockers = self.app.service.blockers(campaign["id"]) if is_open else []
         self.finish_action.setEnabled(is_open and not empty and not blockers)
-        self.header.show_blockers(blockers)
+        self.closing.show_blockers(blockers)
         self.draft_open = is_open
         template = self.app.service.report_template(campaign["id"]) if is_open else None
         self.draft_template = template["name"] if template else ""
@@ -179,7 +168,6 @@ class CampaignDisplay:
         self.delete_action.setEnabled(bool(campaign))
         self.template_action.setEnabled(bool(campaign) and
                                         not self.app.service.is_empty(campaign["id"]))
-        self.header.edit_button.setVisible(is_open)
         self.assign_action.setEnabled(is_open)
         self.report_action.setEnabled(bool(campaign) and not is_open)
         self.next_order_action.setEnabled(bool(campaign) and not is_open)
@@ -189,31 +177,19 @@ class CampaignDisplay:
         self.offset_action.setEnabled(reachable)
         self.new_action.setEnabled(bool(self.app.db.assets()))
         self.list.new_button.setEnabled(self.new_action.isEnabled())
-        self.header.resume_button.setVisible(instrument and not here)
-        self.header.pause_button.setVisible(here)
-        self.header.photos_button.setVisible(is_open)
-        self.header.finish_button.setVisible(is_open and not empty)
-        self.header.delete_button.setVisible(empty)
+        self.photos_button.setVisible(is_open)
+        closing = self.closing
+        closing.finish_button.setVisible(is_open and not empty)
+        closing.delete_button.setVisible(empty)
         # Once nothing is left to do, confirming is the next step and looks like it.
         ready = is_open and campaign["plan_key"] and not blockers
-        self.header.finish_button.setStyleSheet("font-weight: bold;" if ready else "")
-        self.header.draft_button.setVisible(is_open)
-        self.header.report_button.setVisible(bool(campaign) and not is_open)
+        closing.finish_button.setStyleSheet("font-weight: bold;" if ready else "")
+        closing.draft_button.setVisible(is_open)
+        closing.report_button.setVisible(bool(campaign) and not is_open)
+        closing.result_button.setVisible(
+            bool(campaign) and self.app.service.performs(campaign["id"], NOISE_EMISSION))
         self._show_checks(campaign)
         self._show_status(campaign)
-        # The guide choice and the filter end with the actions and begin where one begins.
-        self.free.align_starter(self.header.span())
-        self.values.align_filter(self.header.span(2))
-
-    def _show_status(self, campaign) -> None:
-        shown = self.live_id or self.campaign_id
-        status = self.app.service.clock_status(shown) if shown else None
-        self.clock.show_status(status)
-        if campaign is None:
-            self.summary.setText("")
-            return
-        is_open = campaign["status"] == "open"
-        self.summary.setText(tr("Campaign open") if is_open else tr("Campaign ended"))
 
     def current_work(self) -> QWidget | None:
         """What the operator is led by right now, if anything."""

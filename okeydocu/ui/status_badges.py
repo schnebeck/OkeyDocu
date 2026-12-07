@@ -1,5 +1,5 @@
 # OkeyDocu - okeydocu/ui/status_badges.py
-# Show at a glance whether the instrument is connected and its clock is in step.
+# Show at a glance whether the clock of the instrument is in step.
 #
 # Producer: thorsten.schnebeck@gmx.net
 # Generator: Claude Opus 5.5
@@ -64,20 +64,6 @@ def clock_icon(state: ClockState, face: QColor, ratio: float = 1.0) -> QPixmap:
     return pixmap
 
 
-def link_icon(kind: str, face: QColor, ratio: float = 1.0) -> QPixmap:
-    """Radio waves from a point."""
-    pixmap, painter = _canvas(ratio)
-    painter.setPen(QPen(face, 2))
-    painter.setBrush(Qt.BrushStyle.NoBrush)
-    for radius in (6, 11, 16):
-        painter.drawArc(QRectF(3 - radius, 21 - radius, 2 * radius, 2 * radius), 0, 90 * 16)
-    painter.setBrush(face)
-    painter.drawEllipse(QPointF(3, 21), 1.5, 1.5)
-    _mark(painter, kind)
-    painter.end()
-    return pixmap
-
-
 class _Badge(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -100,20 +86,6 @@ class _Badge(QWidget):
         self.text.setText(text)
         width = self.text.fontMetrics().horizontalAdvance(text) + 2
         self.text.setMinimumWidth(min(width, MAX_TEXT_WIDTH))
-
-
-class LinkBadge(_Badge):
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.kind: str | None = None
-
-    def show_link(self, kind: str | None, text: str = "") -> None:
-        """Without an instrument there is no connection to report on."""
-        self.kind = kind
-        self.setVisible(kind is not None)
-        if kind is not None:
-            self.icon.setPixmap(link_icon(kind, self._face(), self.devicePixelRatioF()))
-            self._say(text)
 
 
 class ClockBadge(_Badge):

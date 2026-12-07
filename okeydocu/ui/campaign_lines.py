@@ -1,53 +1,76 @@
 # OkeyDocu - okeydocu/ui/campaign_lines.py
-# Lines of the campaign head that list what is booked into the campaign, with a link to book.
+# How a campaign is set up, as the settings its page shows.
 #
 # Producer: thorsten.schnebeck@gmx.net
-# Generator: Claude Opus 5.5
+# Generator: Claude Fable 5.2
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+"""A campaign is set up in two respects: whom it is for, and how it is tested. Each setting
+names what it is, says what is set in a line or more, and leads to where it is changed while
+the campaign is open; an ended campaign only tells."""
+
 from __future__ import annotations
+
+from dataclasses import dataclass
 
 from ..campaign.areas import NOISE_EMISSION
 from ..l10n import tr
 from .campaign_items import SEPARATOR
-from .detail_grid import Detail
 from .instrument_booking import booked_label
 from .site_overlays import area_text
 
-
-def _booking(campaign, link: str) -> tuple:
-    """A closed campaign only lists; an open one offers to book in or out."""
-    return ((link, tr("Book in or out \u2026")),) if campaign["status"] == "open" else ()
+EDIT, TESTER, AREAS, SITE, INSTRUMENTS = "edit", "tester", "areas", "site", "instruments"
 
 
-def instruments_line(app, campaign) -> Detail:
-    """The instruments booked, each by its name."""
+@dataclass(frozen=True)
+class Setting:
+    name: str
+    lines: tuple[str, ...]
+    link: str = ""  # what changes it; empty where it cannot be changed
+    change: str = ""  # the words for changing it
+
+
+def _instruments(app, campaign) -> tuple[str, ...]:
     names = [booked_label(booked) for booked in app.service.instruments(campaign["id"])]
-    return Detail(tr("Instruments"), SEPARATOR.join(names) or tr("by hand"),
-                  actions=_booking(campaign, "instruments"))
+    return tuple(names) or (tr("by hand"),)
 
 
-def areas_line(app, campaign) -> Detail:
+def _areas(app, campaign) -> tuple[str, ...]:
     """The inspection areas, an omitted one marked."""
-    names = [tr("{area} (omitted)", area=area.title) if area.omitted else area.title
-             for area in app.service.areas(campaign["id"])]
-    return Detail(tr("Inspection areas"), SEPARATOR.join(names),
-                  actions=_booking(campaign, "areas"))
+    return tuple(tr("{area} (omitted)", area=area.title) if area.omitted else area.title
+                 for area in app.service.areas(campaign["id"]))
 
 
-def site_line(app, campaign) -> Detail | None:
-    """Where noise is measured, with its absorption area; none while the campaign measures
-    no noise."""
-    if not app.service.performs(campaign["id"], NOISE_EMISSION):
-        return None
+def _site(app, campaign) -> tuple[str, ...]:
+    """Where noise is measured, with its absorption area."""
     site = app.service.campaign_site(campaign["id"])
     if site is None:
-        text = tr("none chosen")
-    else:
-        check = site["check"]
-        text = site["name"] + SEPARATOR + (
-            area_text(check["absorption_m2"]) if check else tr("not qualified"))
-    choose = (("site", tr("Choose \u2026")),) if campaign["status"] == "open" else ()
-    return Detail(tr("Measuring site"), text,
-                  actions=choose + (("noise_result", tr("Result \u2026")),))
+        return (tr("none chosen"),)
+    check = site["check"]
+    return (site["name"], area_text(check["absorption_m2"]) if check else tr("not qualified"))
+
+
+def settings(app, campaign, customer, asset) -> list[list[Setting]]:
+    """Whom the campaign is for, then how it is tested."""
+    is_open = campaign["status"] == "open"
+
+    def setting(name: str, lines, link: str, change: str) -> Setting:
+        return Setting(name, tuple(lines), link if is_open else "", change)
+
+    edit = tr("Change title, installation and contact person")
+    booking = tr("Book in or out …")
+    job = [part for part in (campaign["job_number"], campaign["contact"]) if part]
+    order = [setting(tr("Customer and installation"), (customer["name"], asset["name"]),
+                     EDIT, edit)]
+    if job:
+        order.append(setting(tr("Job") if campaign["job_number"] else tr("Contact person"),
+                             (SEPARATOR.join(job),), EDIT, edit))
+    test = [setting(tr("Inspector"), (campaign["tester"] or tr("Inspector missing"),),
+                    TESTER, tr("Change inspector")),
+            setting(tr("Inspection areas"), _areas(app, campaign), AREAS, booking)]
+    if app.service.performs(campaign["id"], NOISE_EMISSION):
+        test.append(setting(tr("Measuring site"), _site(app, campaign), SITE,
+                            tr("Choose …")))
+    test.append(setting(tr("Instruments"), _instruments(app, campaign), INSTRUMENTS, booking))
+    return [order, test]

@@ -44,13 +44,13 @@ def test_confirming_closes_and_files_the_protocol(window, app, monkeypatch):
     record(window, app)
     campaign = window.campaign.campaign_id
     confirm(monkeypatch)
-    window.campaign.header.finish_button.click()
+    window.campaign.closing.finish_button.click()
     assert app.service.campaign(campaign)["status"] == "closed"
     assert len(app.archive.reports(campaign)) == 1
     assert window.campaign.reports.list.count() == 1
     assert window.campaign.notice.text().startswith("Protokoll abgelegt. ")
-    assert window.campaign.header.report_button.isVisible()
-    assert not window.campaign.header.finish_button.isVisible()
+    assert window.campaign.closing.report_button.isVisible()
+    assert not window.campaign.closing.finish_button.isVisible()
 
 
 def test_declining_to_confirm_stays_in_the_open_campaign(window, app, monkeypatch):
@@ -58,7 +58,7 @@ def test_declining_to_confirm_stays_in_the_open_campaign(window, app, monkeypatc
     start(window, monkeypatch)
     record(window, app)
     monkeypatch.setattr(ConfirmOverlay, "exec", lambda self: 0)
-    window.campaign.header.finish_button.click()
+    window.campaign.closing.finish_button.click()
     assert app.service.campaign(window.campaign.campaign_id)["status"] == "open"
     assert window.campaign.pages.currentWidget() is window.campaign.running
 
@@ -130,7 +130,7 @@ def test_the_draft_shows_the_open_campaign_without_archiving(window, app, monkey
     start(window, monkeypatch)
     record(window, app)
     campaign = window.campaign.campaign_id
-    window.campaign.header.draft_button.click()
+    window.campaign.closing.draft_button.click()
     assert opened and opened[0].endswith("entwurf.pdf")
     assert app.archive.reports(campaign) == []
     confirm(monkeypatch)
@@ -154,7 +154,7 @@ def finished_campaign(window, app, monkeypatch):
     campaign = window.campaign.campaign_id
     app.service.add_measurement(campaign, "other", [])
     confirm(monkeypatch)
-    window.campaign.header.finish_button.click()
+    window.campaign.closing.finish_button.click()
     return campaign
 
 
@@ -180,7 +180,7 @@ def test_closed_campaign_leads_to_a_report(window, app, monkeypatch):
     campaign = finished_campaign(window, app, monkeypatch)
     wanted = []
     monkeypatch.setattr(window.reports, "generate_for", wanted.append)
-    window.campaign.header.report_button.click()
+    window.campaign.closing.report_button.click()
     assert wanted == [campaign]
 
 

@@ -188,7 +188,7 @@ def test_the_menu_chooses_the_instrument_while_measuring_is_paused_and_the_choic
     beside = app.service.book(created, "climate-simulator", None, beside=True)
     page = window.campaign
     page.show_campaign(created)
-    page.free.show_idle("paused")
+    page.free.show_idle()
     menu = window.instrument_menu
     menu._refresh()
     listed = [action for action in menu.choose_menu.actions() if action.isCheckable()]
