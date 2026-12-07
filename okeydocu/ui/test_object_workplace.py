@@ -15,6 +15,8 @@ No probe goes anywhere, so it names no terminal."""
 
 from __future__ import annotations
 
+from math import atan2, degrees
+
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 
@@ -26,12 +28,11 @@ MACHINE, SOUND, GHOST, TRIPOD = QColor("#cfd4da"), QColor("#e07b39"), QColor("#9
 STANDING_HEIGHT_M = 1.55
 SEAT_M, SEATED_M = 0.45, 0.80  # height of the seat above the floor, microphone above the seat
 SEATED = "seated"
+HOLD = 16  # from the capsule of the microphone along its axis to where the tripod holds it
 
 
 def _arrow_head(painter: QPainter, tip: QPointF, back: QPointF) -> None:
-    direction = tip - back
-    length = max((direction.x() ** 2 + direction.y() ** 2) ** 0.5, 1.0)
-    unit = QPointF(direction.x() / length, direction.y() / length)
+    unit = _towards(back, tip)
     side = QPointF(-unit.y(), unit.x())
     head = QPainterPath(tip)
     head.lineTo(tip - unit * 9 + side * 4.5)
@@ -96,18 +97,35 @@ def _seat(painter: QPainter, x: float, floor: float, seat_y: float) -> None:
         painter.drawLine(QPointF(x + spread * 0.6, seat_y), QPointF(x + spread, floor))
 
 
-def _tripod(painter: QPainter, x: float, floor: float, mic_y: float) -> QPointF:
+def _towards(start: QPointF, end: QPointF) -> QPointF:
+    """The step of length one from `start` to `end`."""
+    direction = end - start
+    length = max((direction.x() ** 2 + direction.y() ** 2) ** 0.5, 1.0)
+    return QPointF(direction.x() / length, direction.y() / length)
+
+
+def _tripod(painter: QPainter, x: float, floor: float, mic_y: float,
+            source: QPointF) -> QPointF:
+    """The microphone points at the source (EN ISO 11202, 10.1): its capsule stands at the
+    height measured, its axis lies on the line from the source, and the tripod holds it
+    where that line passes over the post."""
+    microphone = QPointF(x - HOLD, mic_y)
+    away = _towards(source, microphone)
+    held = microphone + away * HOLD
     painter.setPen(QPen(TRIPOD, 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
     foot = floor - (floor - mic_y) * 0.28
-    painter.drawLine(QPointF(x, mic_y + 10), QPointF(x, foot))
+    painter.drawLine(QPointF(x, held.y() + 6), QPointF(x, foot))
     for spread in (-26, 0, 26):
         painter.drawLine(QPointF(x, foot), QPointF(x + spread, floor))
-    microphone = QPointF(x - 16, mic_y)
+    painter.save()
+    painter.translate(microphone)
+    painter.rotate(degrees(atan2(away.y(), away.x())))
     painter.setPen(QPen(INK, 1.2))
     painter.setBrush(QColor("#b9bec4"))
-    painter.drawRoundedRect(QRectF(microphone.x() - 4, mic_y - 4, 26, 8), 3, 3)
+    painter.drawRoundedRect(QRectF(-4, -4, 26, 8), 3, 3)
     painter.setBrush(QColor("#454a50"))
-    painter.drawEllipse(microphone, 7, 7)  # the windscreen
+    painter.drawEllipse(QPointF(0, 0), 7, 7)  # the windscreen
+    painter.restore()
     return microphone
 
 
@@ -127,10 +145,11 @@ def workplace(painter: QPainter, box: QRectF, lines: list[str], poles: int = 2,
     if seat_y is not None:
         _seat(painter, x + 18, floor, seat_y)
     _operator(painter, x + 10, floor, mic_y, seat_y)
-    microphone = _tripod(painter, x, floor, mic_y)
+    microphone = _tripod(painter, x, floor, mic_y, source)
     painter.setPen(QPen(SOUND, 1.6, Qt.PenStyle.DashLine))
-    painter.drawLine(source + QPointF(12, 0), microphone - QPointF(10, 0))
-    _arrow_head(painter, microphone - QPointF(10, 0), source)
+    reach = _towards(source, microphone)
+    painter.drawLine(source + reach * 12, microphone - reach * 10)
+    _arrow_head(painter, microphone - reach * 10, source)
     painter.setPen(INK)
     painter.setFont(bold_font(painter))
     middle = (source + microphone) / 2
