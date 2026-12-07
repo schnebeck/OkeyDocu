@@ -28,12 +28,18 @@ durchzuführen ist, wird für jede Messgröße interaktiv am Bildschirm illustri
 und erklärt. Jede abgeschlossene Prüfung kann als Vorlage für die nächste dienen und wird von
 Kampagne zu Kampagne präziser.
 
-OkeyDocu ist freie Software unter der GPL. Es läuft unter Linux, hält alle Daten lokal auf dem
-eigenen Rechner und kommuniziert per USB oder Bluetooth mit den Messgeräten. Entwickelt und
-erprobt wird es im Prüfalltag mit dem PROFITEST PRIME von
-[GOSSEN METRAWATT](https://www.gossenmetrawatt.com). Im Push/Print-Betrieb misst der Prüfer wie
-gewohnt am Gerät; das Ergebnis geht jedoch nicht in den Gerätespeicher, sondern direkt an
-OkeyDocu. Messgeräte sind über Treiber angebunden, weitere Geräte lassen sich ergänzen.
+OkeyDocu ist freie Software unter der GPL. Es läuft unter Linux und hält alle Daten lokal auf
+dem eigenen Rechner. Messgeräte sind über eine Hardware-Abstraktion angebunden: Jedes Gerät ist
+ein Treiber, der seine Messungen in ein gemeinsames Vokabular übersetzt; das Programm selbst
+bleibt für alle gleich. Unterstützt werden der PROFITEST PRIME von
+[GOSSEN METRAWATT](https://www.gossenmetrawatt.com) per USB oder Bluetooth, als abgelesene
+Geräte das Brymen BM877 und der Schallpegelmesser PCE-428 mit dem Kalibrator PCE-SC 43 sowie
+per Bluetooth Klimasensoren wie der LYWSD03MMC und das Tempest WEATHERmeter. Ein weiteres Gerät
+kommt als weiterer Treiber hinzu.
+
+Entwickelt und erprobt wird OkeyDocu im Prüfalltag. Beim PROFITEST PRIME nutzt es den
+Push/Print-Betrieb: Der Prüfer misst wie gewohnt am Gerät; das Ergebnis geht jedoch nicht in
+den Gerätespeicher, sondern direkt an OkeyDocu.
 
 ![Die Übersicht: offene und abgeschlossene Kampagnen, Stammdaten, Prüfpläne und Vorlagen](docs/images/de/overview.png)
 
@@ -374,5 +380,6 @@ OkeyDocu wird von Thorsten Schnebeck entwickelt, der sämtliche Rechte daran hä
 wird mit Claude von Anthropic, das unter seiner Leitung als Coding-Agent eingesetzt wird.
 
 GPL-3.0-or-later, siehe [LICENSES](LICENSES/GPL-3.0-or-later.txt). Die Abbildungen zeigen
-erfundene Daten. PROFITEST PRIME, IZYTRONIQ und GOSSEN METRAWATT sind Marken ihres Inhabers;
-OkeyDocu steht in keiner Verbindung zu ihm.
+erfundene Daten. PROFITEST PRIME, IZYTRONIQ und GOSSEN METRAWATT sind Marken ihres Inhabers,
+ebenso die Namen der übrigen Geräte und Hersteller die ihrer Inhaber. OkeyDocu steht mit keinem
+von ihnen in Verbindung.

@@ -29,13 +29,18 @@ rests on and why it is taken. A finished inspection becomes a template for the n
 template learns from every campaign until the order of the points, the hints and the remarks are
 just right.
 
-OkeyDocu is free software under the GPL. It is made for the Linux desktop, keeps all data on the
-inspector's own computer and talks to instruments over USB or Bluetooth. It is built and tried on
-real inspections with the [GOSSEN METRAWATT](https://www.gossenmetrawatt.com) PROFITEST PRIME
-and uses its Push/Print mode: the inspector measures on the instrument as always, and where the
-store key would keep the result in the instrument's memory, the instrument prints it to its
-interface instead, straight to OkeyDocu. Instruments are kept behind a driver interface, so others
-can follow.
+OkeyDocu is free software under the GPL. It is made for the Linux desktop and keeps all data on
+the inspector's own computer. Instruments stand behind a hardware abstraction: each is a driver
+that puts what it measures into one common vocabulary, and the program is the same for all of
+them. Supported are the [GOSSEN METRAWATT](https://www.gossenmetrawatt.com) PROFITEST PRIME over
+USB or Bluetooth, the Brymen BM877 and the PCE-428 sound level meter with its calibrator
+PCE-SC 43 as meters read by eye, and over Bluetooth climate sensors such as the LYWSD03MMC and
+the Tempest WEATHERmeter. A further instrument is a further driver.
+
+OkeyDocu is built and tried on real inspections. With the PROFITEST PRIME it uses the Push/Print
+mode: the inspector measures on the instrument as always, and where the store key would keep the
+result in the instrument's memory, the instrument prints it to its interface instead, straight
+to OkeyDocu.
 
 ![The overview: open and ended campaigns, master data, plans and templates](docs/images/overview.png)
 
@@ -356,5 +361,6 @@ OkeyDocu is written by Thorsten Schnebeck, who holds all rights to it. The code 
 with Claude by Anthropic, used as a coding agent under his direction.
 
 GPL-3.0-or-later, see [LICENSES](LICENSES/GPL-3.0-or-later.txt). The screenshots show invented
-data. PROFITEST PRIME, IZYTRONIQ and GOSSEN METRAWATT are names of their owner. OkeyDocu is
-not affiliated with it.
+data. PROFITEST PRIME, IZYTRONIQ and GOSSEN METRAWATT are names of their owner, and so are the
+names of the other instruments and makers with theirs. OkeyDocu is not affiliated with any of
+them.
