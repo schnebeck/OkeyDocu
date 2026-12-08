@@ -304,6 +304,10 @@ texts:
   Structure kinds: Strukturtypen
   About {name}: Über {name}
   Guided measurements, test reports and archive.: Geführte Messungen, Prüfprotokolle und Archiv.
+  Danger to life: Lebensgefahr
+  "Testing electrical installations and machines is work for electrically skilled persons only, with the training, knowledge and experience the rules of their country ask for. {name} does not stand in for this qualification, for the manual of the instrument or for the safety rules of the workplace.": "Messen und Prüfen an elektrischen Anlagen und Maschinen dürfen nur Elektrofachkräfte mit der dafür nötigen Ausbildung, Kenntnis und Erfahrung. {name} ersetzt weder diese Qualifikation noch die Bedienungsanleitung des Messgeräts oder die Sicherheitsregeln am Arbeitsplatz."
+  No warranty: Keine Gewähr
+  "Standards, limits and test plans are researched with care. They can still be incomplete, out of date or wrong, and they are no legal advice. Whoever signs a report answers for the test. {name} comes without any warranty; liability is excluded as far as the law allows (GPL, sections 15 and 16).": "Normen, Grenzwerte und Prüfpläne sind sorgfältig recherchiert. Sie können trotzdem unvollständig, veraltet oder fehlerhaft sein und sind keine Rechtsberatung. Für die Prüfung ist verantwortlich, wer das Protokoll unterschreibt. {name} wird ohne jede Gewährleistung bereitgestellt; die Haftung ist ausgeschlossen, soweit das Gesetz es zulässt (GPL, Abschnitte 15 und 16)."
   Choose a copy of the IZYTRONIQ database: Kopie der IZYTRONIQ-Datenbank wählen
   "SQLite database (*.sqlite *.db);;All (*)": "SQLite-Datenbank (*.sqlite *.db);;Alle (*)"
   This file is not a readable IZYTRONIQ database.: Diese Datei ist keine lesbare IZYTRONIQ-Datenbank.

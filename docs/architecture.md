@@ -896,6 +896,11 @@ guides and the instruments, so nothing is kept twice; "PDF …" writes every car
 an A4 page, to take along. Where a manual is attached to the instrument measured with, the help
 menu offers it too, opening in the desktop's viewer.
 
+"Help → About OkeyDocu" (`ui/about_card.py`) names the program, its version and its licence, and
+carries the two notices the README opens with: testing electrical installations and machines is
+work for electrically skilled persons only, and the program comes without warranty, its
+standards, limits and plans being researched with care and no legal advice.
+
 ## Guided measurement
 
 Measuring without a plan, the campaign offers the measurements the instrument's driver has a

@@ -4,6 +4,22 @@
 
 # OkeyDocu
 
+> [!CAUTION]
+> ***Messen und Prüfen an elektrischen Anlagen und Maschinen ist lebensgefährlich.** Gefahr geht
+> von spannungsführenden Teilen aus, von Prüfspannungen und von Maschinen, die während der
+> Prüfung laufen. Diese Arbeiten dürfen nur Elektrofachkräfte mit der nötigen Ausbildung,
+> Kenntnis und Erfahrung ausführen (DGUV Vorschrift 3), Prüfungen nur zur Prüfung befähigte
+> Personen (TRBS 1203); außerhalb Deutschlands gelten die Regeln des jeweiligen Landes.
+> OkeyDocu führt und dokumentiert. Es ersetzt weder diese Qualifikation noch die
+> Bedienungsanleitung des Messgeräts oder die Sicherheitsregeln am Arbeitsplatz.*
+>
+> ***Keine Gewähr, Benutzung auf eigene Gefahr.** Normen, Grenzwerte und Prüfpläne in OkeyDocu
+> sind sorgfältig recherchiert. Sie können trotzdem unvollständig, veraltet oder fehlerhaft
+> sein und sind keine Rechtsberatung. Für die Prüfung und ihre Grundlagen ist verantwortlich,
+> wer das Protokoll unterschreibt. OkeyDocu ist freie Software und wird ohne jede
+> Gewährleistung bereitgestellt; die Haftung ist ausgeschlossen, soweit das Gesetz es zulässt,
+> siehe Abschnitte 15 und 16 der [GPL](LICENSES/GPL-3.0-or-later.txt).*
+
 OkeyDocu unterstützt alle, die Maschinen und elektrische Anlagen prüfen und das nachweisen
 müssen: Hersteller, die eine Maschine in Verkehr bringen, Elektrofachkräfte, Prüfer und
 Servicetechniker, deren Arbeitsplatz zwischen Schaltschrank, Motor und RCD liegt. Die Messgeräte
@@ -379,7 +395,8 @@ Englisch in `docs/images` und auf Deutsch in `docs/images/de`.
 OkeyDocu wird von Thorsten Schnebeck entwickelt, der sämtliche Rechte daran hält. Programmiert
 wird mit Claude von Anthropic, das unter seiner Leitung als Coding-Agent eingesetzt wird.
 
-GPL-3.0-or-later, siehe [LICENSES](LICENSES/GPL-3.0-or-later.txt). Die Abbildungen zeigen
-erfundene Daten. PROFITEST PRIME, IZYTRONIQ und GOSSEN METRAWATT sind Marken ihres Inhabers,
-ebenso die Namen der übrigen Geräte und Hersteller die ihrer Inhaber. OkeyDocu steht mit keinem
-von ihnen in Verbindung.
+GPL-3.0-or-later, siehe [LICENSES](LICENSES/GPL-3.0-or-later.txt). Das Programm wird ohne
+jede Gewährleistung bereitgestellt, wie es die Abschnitte 15 und 16 der Lizenz festhalten. Die
+Abbildungen zeigen erfundene Daten. PROFITEST PRIME, IZYTRONIQ und GOSSEN METRAWATT sind Marken
+ihres Inhabers, ebenso die Namen der übrigen Geräte und Hersteller die ihrer Inhaber. OkeyDocu
+steht mit keinem von ihnen in Verbindung.

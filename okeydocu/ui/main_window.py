@@ -14,11 +14,12 @@ import tempfile
 from pathlib import Path
 
 from PySide6.QtCore import QEvent
-from PySide6.QtWidgets import QFileDialog, QMainWindow, QMessageBox, QWidget
+from PySide6.QtWidgets import QFileDialog, QMainWindow, QWidget
 
-from .. import APP_NAME, TAGLINE, __version__
+from .. import APP_NAME
 from ..importing.izytron import ImportFailed, import_day
 from ..l10n import tr
+from .about_card import AboutCard
 from .campaign_page import CampaignPage
 from .common import AppContext, show_error
 from .dashboard_tiles import ARCHIVE, INSTRUMENT, MASTER_DATA, PLANS, TEMPLATES, USERS
@@ -143,12 +144,7 @@ class MainWindow(MainMenus, QMainWindow):
         SettingsOverlay(self, self.app).exec()
 
     def _about(self) -> None:
-        QMessageBox.about(
-            self, tr("About {name}", name=APP_NAME),
-            f"<b>{APP_NAME} {__version__}</b><br><i>{TAGLINE}</i><br><br>"
-            + tr("Guided measurements, test reports and archive.")
-            + "<br><br>© 2026 Thorsten Schnebeck<br>GPL-3.0-or-later",
-        )
+        AboutCard(self).exec()
 
     # Actions -------------------------------------------------------------
 

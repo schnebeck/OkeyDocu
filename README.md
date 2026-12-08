@@ -4,6 +4,20 @@
 
 # OkeyDocu
 
+> [!CAUTION]
+> ***Testing electrical installations and machines can kill.** Live parts, test voltages and
+> machines that run during a test are a danger to life. This work is for electrically skilled
+> persons only, with the training, knowledge and experience the rules of their country ask for;
+> in Germany that is the Elektrofachkraft of DGUV Vorschrift 3 and, for tests, the person
+> qualified to test of TRBS 1203. OkeyDocu guides and documents. It does not stand in for this
+> qualification, for the manual of the instrument or for the safety rules of the workplace.*
+>
+> ***No warranty, use at your own risk.** The standards, limits and test plans in OkeyDocu are
+> researched with care. They can still be incomplete, out of date or wrong, and they are no
+> legal advice. Whoever signs a report answers for the test and for what it rests on. OkeyDocu
+> is free software and comes without any warranty; liability is excluded as far as the law
+> allows, see sections 15 and 16 of the [GPL](LICENSES/GPL-3.0-or-later.txt).*
+
 OkeyDocu is for the people who test machines and electrical installations and have to show that
 they did: the maker who places a machine on the market, electricians, inspectors and service
 engineers who spend their day between control cabinets, motors and RCDs. They carry the measuring
@@ -360,7 +374,8 @@ writes them to `docs/images` (English) and `docs/images/de` (German).
 OkeyDocu is written by Thorsten Schnebeck, who holds all rights to it. The code is programmed
 with Claude by Anthropic, used as a coding agent under his direction.
 
-GPL-3.0-or-later, see [LICENSES](LICENSES/GPL-3.0-or-later.txt). The screenshots show invented
+GPL-3.0-or-later, see [LICENSES](LICENSES/GPL-3.0-or-later.txt). The program comes without any
+warranty, as sections 15 and 16 of the licence say. The screenshots show invented
 data. PROFITEST PRIME, IZYTRONIQ and GOSSEN METRAWATT are names of their owner, and so are the
 names of the other instruments and makers with theirs. OkeyDocu is not affiliated with any of
 them.
