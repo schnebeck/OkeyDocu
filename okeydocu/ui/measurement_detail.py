@@ -20,7 +20,7 @@ from ..campaign.service import MANUAL
 from ..l10n import moment, tr
 from .common import AppContext, function_short, selected_id, selected_ids
 from .photo_gallery import PHOTO_ID, PHOTO_PATH
-from .photo_preview import PhotoPreview
+from .photo_browse import browse
 from .photo_shared import shared_thumbs
 
 THUMB = 150
@@ -95,8 +95,7 @@ class MeasurementDetail:
         self.gallery.setVisible(self.gallery.count() > 0 or not self.hide_empty_gallery)
 
     def _preview_photo(self, item: QListWidgetItem) -> None:
-        PhotoPreview(item.text(), item.toolTip(), Path(item.data(PHOTO_PATH)), self, self.app,
-                     item.data(PHOTO_ID)).exec()
+        browse(self, self.app, item.data(PHOTO_ID))
         self._show_detail()  # a role changed shows in the gallery
 
     def _unpin_photo(self, photo_id: int) -> None:

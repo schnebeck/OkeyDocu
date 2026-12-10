@@ -13,7 +13,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QMessageBox
 
-from okeydocu.ui import photo_stack
+from okeydocu.ui import photo_browse, photo_stack
 
 from .photo_ui_helpers import make_campaign, open_stack, owners, photo_ids, write_photo
 
@@ -154,13 +154,15 @@ def test_double_click_shows_the_photo_large(monkeypatch, stack):
     shown = []
 
     class Fake:
+        wanted = None
+
         def __init__(self, title, caption, path, parent, *notes):
             shown.append(title)
 
         def exec(self):
             return 0
 
-    monkeypatch.setattr(photo_stack, "PhotoPreview", Fake)
+    monkeypatch.setattr(photo_browse, "PhotoPreview", Fake)
     stack.list.itemDoubleClicked.emit(stack.list.item(0))
     assert shown == ["p1.jpg"]
 

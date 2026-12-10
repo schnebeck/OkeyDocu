@@ -1212,6 +1212,14 @@ and role (`photos.role`) are stored only with “Apply”. The report draws the
 frames with their numbers into the photo and puts the role and the texts below the image; a defect
 is shown there in red. In the seal both appear only where they exist, so that older seals stay valid.
 
+The photo view leads through the photos of the campaign in the order they were taken
+(`ui/photo_browse.py`, `ui/photo_paging.py`): an arrow on each side of the photo, also Page Up and
+Page Down, opens the photo taken before or after it, and the line below counts “Photo n of m”. A photo
+without a capture time comes last, a photo whose file is gone is passed over, and at either end the
+arrow is off. Wherever the view was opened from, timeline, unassigned photos or the photos of a
+measurement, the order is that of the whole campaign. An arrow stores changed marks, role, rotation
+and crop like “Apply”; the cross beside the heading and Esc leave without storing.
+
 Attachments (`attachments`) are comments, images and PDFs on a measurement or a location. They always belong
 to a campaign, so that a record stays complete in itself. Removing detaches them from measurement
 and location; deleting ends them together with the file. Photos, gaps, attachments and their files are part of the seal.

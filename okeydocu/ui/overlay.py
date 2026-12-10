@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QEventLoop, QRect, Qt
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..l10n import tr
 from .footer_bar import FooterBar
@@ -60,7 +60,9 @@ class Overlay(QWidget):
         column = QVBoxLayout(self.card)
         column.setContentsMargins(20, 16, 20, 16)
         column.setSpacing(12)
-        column.addWidget(heading)
+        self.head = QHBoxLayout()  # a card may add its own controls right of the heading
+        self.head.addWidget(heading, 1)
+        column.addLayout(self.head)
         column.addLayout(self.body, 1)
         column.addWidget(self.footer)
         if self.host is None:  # no window to lie over

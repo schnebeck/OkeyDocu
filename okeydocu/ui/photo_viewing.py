@@ -11,12 +11,41 @@ photo, in the report, the gallery and here, is shown through it. Marks move alon
 view, so they keep pointing at the same spot."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import QRect, QRectF, QSize, Qt
-from PySide6.QtGui import QIcon, QImage, QPixmap, QTransform
+from PySide6.QtGui import QIcon, QImage, QImageIOHandler, QImageReader, QPixmap, QTransform
 from PySide6.QtWidgets import QHBoxLayout, QToolButton
 
 from ..campaign.photo_view import PhotoView, move_mark
 from ..l10n import tr
+
+SMALL_FOR_PRINT = 1000  # pixels along the long side; below, a photo prints coarse
+
+
+def read_upright(path: Path, room: QSize) -> QImage:
+    """The picture upright and about as large as `room` needs, without enlarging it."""
+    reader = QImageReader(str(path))
+    reader.setAutoTransform(True)
+    raw = reader.size()
+    if raw.isValid():
+        # Decoding at about the size shown spares reading every pixel of a large photo.
+        turned = reader.transformation() & QImageIOHandler.Transformation.TransformationRotate90
+        upright = raw.transposed() if turned else raw
+        factor = min(room.width() / upright.width(), room.height() / upright.height())
+        if factor < 0.5:
+            reader.setScaledSize(raw * (2 * factor))
+    return reader.read()
+
+
+def size_words(path: Path) -> str:
+    size = QImageReader(str(path)).size()
+    if not size.isValid():
+        return ""
+    words = f"{size.width()} \u00d7 {size.height()} px"
+    if max(size.width(), size.height()) < SMALL_FOR_PRINT:
+        words += tr(", small for the report")
+    return words
 
 
 def viewed(image: QImage, view: PhotoView | None) -> QImage:

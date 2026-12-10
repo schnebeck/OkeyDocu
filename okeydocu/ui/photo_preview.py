@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QRectF, QSize, Qt
-from PySide6.QtGui import QIcon, QImage, QImageIOHandler, QImageReader, QPixmap
+from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -31,47 +31,24 @@ from .common import AppContext
 from .growing_edit import GrowingEdit
 from .overlay import Overlay
 from .photo_canvas import MarkCanvas
+from .photo_paging import PAGING_PX, Paging, PhotoPaging
 from .photo_shared import shared_thumbs
-from .photo_viewing import PhotoViewing, fitted, viewed
+from .photo_viewing import PhotoViewing, fitted, read_upright, size_words, viewed
 
 LARGE_MARGIN_PX = 200  # the card's own heading and button row
 SIDE_PX = 320  # the column for role and marks
-SMALL_FOR_PRINT = 1000  # pixels along the long side; below, a photo prints coarse
 
 
-def read_upright(path: Path, room: QSize) -> QImage:
-    """The picture upright and about as large as `room` needs, without enlarging it."""
-    reader = QImageReader(str(path))
-    reader.setAutoTransform(True)
-    raw = reader.size()
-    if raw.isValid():
-        # Decoding at about the size shown spares reading every pixel of a large photo.
-        turned = reader.transformation() & QImageIOHandler.Transformation.TransformationRotate90
-        upright = raw.transposed() if turned else raw
-        factor = min(room.width() / upright.width(), room.height() / upright.height())
-        if factor < 0.5:
-            reader.setScaledSize(raw * (2 * factor))
-    return reader.read()
-
-
-def _size_words(path: Path) -> str:
-    size = QImageReader(str(path)).size()
-    if not size.isValid():
-        return ""
-    words = f"{size.width()} × {size.height()} px"
-    if max(size.width(), size.height()) < SMALL_FOR_PRINT:
-        words += tr(", small for the report")
-    return words
-
-
-class PhotoPreview(PhotoViewing, Overlay):
-    """With the photo's id, marks, role and view can be set while its campaign is open."""
+class PhotoPreview(PhotoViewing, PhotoPaging, Overlay):
+    """With the photo's id, marks, role and view can be set while its campaign is open.
+    With `paging` it stands between the photos taken before and after it."""
 
     def __init__(self, title: str, caption: str, path: Path, parent: QWidget,
-                 app: AppContext | None = None, photo_id: int | None = None):
+                 app: AppContext | None = None, photo_id: int | None = None,
+                 paging: Paging | None = None):
         host = parent.window()
         notes = app is not None and photo_id is not None
-        side = SIDE_PX if notes else 0
+        side = (SIDE_PX if notes else 0) + (PAGING_PX if paging else 0)
         room = QSize(max(host.width() - 120 - side, 240),
                      max(host.height() - LARGE_MARGIN_PX, 180))
         super().__init__(title, parent, width=room.width() + 40 + side)
@@ -90,7 +67,7 @@ class PhotoPreview(PhotoViewing, Overlay):
         self.rows: dict[int, GrowingEdit] = {}
         row = QHBoxLayout()
         picture = QVBoxLayout()
-        picture.addWidget(self.canvas, 1)
+        picture.addLayout(self._beside(self.canvas, paging), 1)
         row.addLayout(picture, 1)
         if notes:
             row.addWidget(self._side(), 0)
@@ -99,9 +76,11 @@ class PhotoPreview(PhotoViewing, Overlay):
             if self.editable:
                 picture.addLayout(self._view_tools())
         self.body.addLayout(row, 1)
-        self.hint.setText("  ·  ".join(part for part in (caption, _size_words(path)) if part))
+        words = (self.place_words if paging else "", caption, size_words(path))
+        self.hint.setText("  \u00b7  ".join(part for part in words if part))
         self.ok_button.setText(tr("Apply") if self.editable else tr("Back"))
         self.cancel_button.setVisible(self.editable)
+        self._remember()
 
     def _side(self) -> QWidget:
         side = QWidget()

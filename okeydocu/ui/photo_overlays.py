@@ -19,7 +19,7 @@ from ..model import Verdict
 from ..reporting.context import VERDICT_TEXT
 from .common import function_text, value_line
 from .overlay import Overlay
-from .photo_preview import PhotoPreview
+from .photo_browse import browse
 from .photo_timeline_events import Hit
 from .photo_timeline_model import duration_text, to_moment
 
@@ -68,11 +68,13 @@ class TimelineAsking:
                 self._shift(shift)
 
     def open_photo(self, photo_id: int) -> None:
+        if self.view.data.photo(photo_id) is not None:
+            browse(self, self.app, photo_id, self._words_of)
+
+    def _words_of(self, photo_id: int) -> str | None:
+        """What the timeline knows about a photo; of one it does not show, nothing."""
         photo = self.view.data.photo(photo_id)
-        if photo is not None:
-            path = self.app.service.photo_path(self.campaign_id, photo.file_name)
-            PhotoPreview(photo.name, self._photo_words(photo), path, self, self.app,
-                         photo_id).exec()
+        return self._photo_words(photo) if photo is not None else None
 
     def _photo_words(self, photo) -> str:
         taken = moment(photo.taken, seconds=True) if photo.taken else tr("without time taken")

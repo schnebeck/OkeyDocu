@@ -45,6 +45,10 @@ texts:
   "Delete {count} photos for good?\n\nThe image files are removed. This cannot be undone.": "{count} Fotos endgültig löschen?\n\nDie Bilddatei wird entfernt. Das lässt sich nicht rückgängig machen."
   Delete photo: Foto löschen
   "Taken {taken}": "Aufgenommen {taken}"
+  "Photo {number} of {count}": "Foto {number} von {count}"
+  Photo taken before (Page Up): Früheres Foto (Bild ↑)
+  Photo taken after (Page Down): Späteres Foto (Bild ↓)
+  Close (Esc): Schließen (Esc)
   Unassigned: Nicht zugeordnet
   Measurement: Messung
   The photos of the chosen measurement. A photo dragged here then belongs to it.: Die Fotos der gewählten Messung. Ein Foto hierher gezogen gehört dann zu ihr.

@@ -17,7 +17,8 @@ from PySide6.QtGui import QContextMenuEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from okeydocu.ui import photo_overlays
+from okeydocu.ui import photo_browse, photo_overlays
+from okeydocu.ui.photo_preview import PhotoPreview
 from okeydocu.ui.photo_timeline_events import Hit
 from okeydocu.l10n import tr
 from okeydocu.ui.photo_timeline_mouse import IDLE_HINT
@@ -120,13 +121,15 @@ def test_double_click_shows_the_photo_large(monkeypatch, app, timeline, case):
     shown = []
 
     class Fake:
+        wanted = None
+
         def __init__(self, title, caption, path, parent, *notes):
             shown.append((title, path.name))
 
         def exec(self):
             return 0
 
-    monkeypatch.setattr(photo_overlays, "PhotoPreview", Fake)
+    monkeypatch.setattr(photo_browse, "PhotoPreview", Fake)
     view = timeline.view
     photo = photo_ids(app, case[0])[0]
     QTest.mouseDClick(view.viewport(), Qt.MouseButton.LeftButton, pos=centre_of(view, photo))
@@ -136,7 +139,7 @@ def test_double_click_shows_the_photo_large(monkeypatch, app, timeline, case):
 def test_the_large_photo_opens_as_a_card(qtbot, window, app, tmp_path):
     source = tmp_path / "big.jpg"
     Image.new("RGB", (640, 480), (20, 120, 60)).save(source)
-    card = photo_overlays.PhotoPreview("big.jpg", "Aufgenommen", source, window)
+    card = PhotoPreview("big.jpg", "Aufgenommen", source, window)
     pixmap = card.canvas.pixmap
     assert not pixmap.isNull()
     assert pixmap.width() <= 640
@@ -168,7 +171,7 @@ def test_keeping_the_start_is_no_change(monkeypatch, app, timeline, case):
 def test_the_cards_really_open_and_close(qtbot, window, tmp_path):
     source = tmp_path / "big.jpg"
     Image.new("RGB", (640, 480), (20, 120, 60)).save(source)
-    card = photo_overlays.PhotoPreview("big.jpg", "Aufgenommen", source, window)
+    card = PhotoPreview("big.jpg", "Aufgenommen", source, window)
     QTimer.singleShot(0, card.ok_button.click)
     assert card.exec() == 1
     card = photo_overlays.PhotoStartOverlay(T0, T0, window)

@@ -169,7 +169,7 @@ def test_a_remark_stands_in_the_row_of_its_measurement(app, asset):
 
 
 def test_a_photo_of_the_measurement_opens_large(shown, image, monkeypatch):
-    from okeydocu.ui.photo_overlays import PhotoPreview
+    from okeydocu.ui.photo_preview import PhotoPreview
 
     page = shown[0]
     page.values.editor.attachments.add_files([image])

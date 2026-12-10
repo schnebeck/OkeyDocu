@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 from ..l10n import N_, plural, tr
 from ..store import CampaignClosed
 from .common import AppContext, ROW_ID, show_error
-from .photo_preview import PhotoPreview
+from .photo_browse import browse
 from .photo_shared import accept_photo_drops, shared_thumbs, start_photo_drag
 
 ICON = QSize(96, 72)
@@ -215,11 +215,7 @@ class PhotoStack(QWidget):
             self._write(self.app.service.stack_photo, [photo_id])
 
     def _open(self, item: QListWidgetItem) -> None:
-        row = self.rows[item.data(ROW_ID)]
-        path = self.app.service.photo_path(self.campaign_id, row["file_name"])
-        taken = row["taken_at"].replace("T", " ") if row["taken_at"] else tr("without time taken")
-        PhotoPreview(row["original_name"], tr("Taken {taken}", taken=taken), path, self, self.app,
-                     item.data(ROW_ID)).exec()
+        browse(self, self.app, item.data(ROW_ID))
 
     def keyPressEvent(self, event) -> None:
         if event.key() == Qt.Key.Key_Delete:
