@@ -10,10 +10,11 @@ from datetime import datetime
 
 import pytest
 
-from okeydocu.devices.profitest_prime.mapping import FUNCTIONS
+from okeydocu.devices.profitest_prime.mapping import FUNCTIONS, RESULTS, result_key
 from okeydocu.devices.profitest_prime.parser import parse_database
+from okeydocu.l10n import speaking
 from okeydocu.model import Quantity, Verdict, conductor_of
-from okeydocu.vocabulary import function_keys
+from okeydocu.vocabulary import function_keys, result_label, result_name, vocabulary
 
 from .prime_helpers import DATABASE
 
@@ -32,6 +33,17 @@ def test_informational_value_with_passed_false_is_not_a_failure():
     zloop = measurements[1]
     assert zloop.verdict is Verdict.PASSED
     assert zloop.result("u_ln").verdict is Verdict.NOT_EVALUATED
+
+
+def test_every_result_the_driver_maps_is_a_result_of_the_vocabulary():
+    assert set(RESULTS.values()) <= set(vocabulary().results)
+
+
+def test_residual_voltage_names_its_discharge_time_and_its_voltage():
+    assert [result_key(code) for code in ("TS1385", "TS1291")] == ["tu", "ures"]
+    assert [result_label(key) for key in ("tu", "ures")] == ["tU", "URES"]
+    with speaking("de"):
+        assert [result_name(key) for key in ("tu", "ures")] == ["Entladezeit", "Restspannung"]
 
 
 def test_limit_violation_and_unknown_codes_survive():

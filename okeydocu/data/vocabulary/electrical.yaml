@@ -66,6 +66,8 @@ results:
   i_f: {symbol: I_Δ, quantity: current, name: Tripping current}
   ik: {symbol: I_K, quantity: current, name: Prospective short-circuit current}
   ta: {symbol: t_a, quantity: time, name: Tripping time}
+  tu: {symbol: t_U, quantity: time, name: Discharge time}
+  ures: {symbol: U_RES, quantity: voltage, name: Residual voltage}
   zlpe: {symbol: Z_L-PE, quantity: impedance, name: Loop impedance L-PE}
   zln: {symbol: Z_L-N, quantity: impedance, name: Line impedance L-N}
   zloop: {symbol: Z_AC, quantity: impedance, name: Loop impedance}
