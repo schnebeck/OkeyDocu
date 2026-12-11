@@ -1610,8 +1610,9 @@ with the Breeze style, the PySide base application of Flathub the Python binding
 that Qt, and `python-deps.yaml` every other package as a wheel with address and checksum, so the
 build needs no network. `tools/flatpak-deps.py` writes that file from the dependencies of
 `pyproject.toml` in the versions `requirements.txt` pins; `tests/test_flatpak.py` fails when the
-two drift apart. `tools/flatpak-build.sh` builds the application and packs it into one file,
-`dist/OkeyDocu.flatpak`.
+two drift apart. `tools/flatpak-build.sh` builds the application and packs it into one file in
+`dist`, named by version and architecture as in `OkeyDocu-0.9.2-x86_64.flatpak`; a release carries that
+file under that name.
 
 Inside the sandbox the windows belong to the desktop entry named after the application id
 (`desktop_name` in `__main__.py`), and the data lies below `XDG_DATA_HOME`, which the sandbox

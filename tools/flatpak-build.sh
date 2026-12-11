@@ -1,6 +1,7 @@
 #!/bin/sh
 # OkeyDocu - tools/flatpak-build.sh
-# Builds the Flatpak from packaging/flatpak and packs it into one file, dist/OkeyDocu.flatpak.
+# Builds the Flatpak from packaging/flatpak and packs it into one file,
+# dist/OkeyDocu-<version>-<architecture>.flatpak.
 # Runtime, SDK and base application come from Flathub into the user's own Flatpak folder;
 # --install puts the built program there as well.
 #
@@ -14,7 +15,8 @@ cd "$(dirname "$0")/.."
 id=io.github.schnebeck.OkeyDocu
 flathub=https://dl.flathub.org/repo/flathub.flatpakrepo
 work=build/flatpak
-bundle=dist/OkeyDocu.flatpak
+version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' okeydocu/__init__.py)
+bundle="dist/OkeyDocu-$version-$(timeout 20 flatpak --default-arch).flatpak"
 
 if command -v flatpak-builder >/dev/null 2>&1; then
     builder=flatpak-builder

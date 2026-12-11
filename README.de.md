@@ -413,11 +413,11 @@ Projekt bleibt über Programmstarts hinweg erhalten; `--fresh` setzt es zurück.
 Ein Flatpak läuft auf jeder Distribution mit Flatpak, gleich welches Python und welches Qt sie
 mitbringt: Die KDE-Laufzeit liefert Qt samt Plasma-Stil, das Paket alles Übrige.
 
-Jede veröffentlichte Version bringt das Paket mit;
-[OkeyDocu.flatpak](https://github.com/schnebeck/OkeyDocu/releases/latest/download/OkeyDocu.flatpak)
-ist das der aktuellen. Nach dem Herunterladen wird es so installiert und gestartet:
+Jede veröffentlichte Version bringt das Paket mit, benannt nach Version und Architektur wie
+`OkeyDocu-0.9.2-x86_64.flatpak`; das aktuelle hängt an der [aktuellen Version](https://github.com/schnebeck/OkeyDocu/releases/latest).
+Nach dem Herunterladen wird es so installiert und gestartet:
 
-    flatpak install --user OkeyDocu.flatpak
+    flatpak install --user OkeyDocu-*.flatpak
     flatpak run io.github.schnebeck.OkeyDocu --testproject prime
 
 Die KDE-Laufzeit holt Flatpak von Flathub. Der Starter bietet beide Beispielprojekte in seinem
@@ -425,8 +425,8 @@ Menü an. Wer das Paket lieber selbst aus dem Quelltext baut:
 
     tools/flatpak-build.sh --install
 
-Das Skript braucht `flatpak-builder`, holt Laufzeit und SDK von Flathub und legt das Paket in
-`dist/OkeyDocu.flatpak` ab.
+Das Skript braucht `flatpak-builder`, holt Laufzeit und SDK von Flathub und legt das Paket
+unter demselben Namen in `dist` ab.
 
 Die Sandbox dieses Pakets erreicht nur die Anzeige und den Schlüsselbund: kein Messgerät über
 USB oder Bluetooth und keinen Zertifikatsspeicher zum Signieren eines Protokolls. Es ist das

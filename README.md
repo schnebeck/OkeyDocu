@@ -390,11 +390,11 @@ project is kept from start to start; `--fresh` begins it anew.
 A Flatpak runs on any distribution that has Flatpak, whatever Python and Qt it ships: the KDE
 runtime brings Qt with the Plasma style, the package the rest.
 
-Every release carries the package;
-[OkeyDocu.flatpak](https://github.com/schnebeck/OkeyDocu/releases/latest/download/OkeyDocu.flatpak)
-is that of the latest one. Downloaded, it is installed and started with
+Every release carries the package, named by version and architecture as in
+`OkeyDocu-0.9.2-x86_64.flatpak`; the [latest release](https://github.com/schnebeck/OkeyDocu/releases/latest) has the current one.
+Downloaded, it is installed and started with
 
-    flatpak install --user OkeyDocu.flatpak
+    flatpak install --user OkeyDocu-*.flatpak
     flatpak run io.github.schnebeck.OkeyDocu --testproject prime
 
 Flatpak fetches the KDE runtime from Flathub. The launcher offers both example projects in its
@@ -403,7 +403,7 @@ menu. To build the package from the source instead:
     tools/flatpak-build.sh --install
 
 The script needs `flatpak-builder`, takes runtime and SDK from Flathub and leaves the package in
-`dist/OkeyDocu.flatpak`.
+`dist`, named the same way.
 
 The sandbox of this package reaches the display and the key ring, nothing else: no measuring
 instrument over USB or Bluetooth and no certificate store for signing a report. It is the
