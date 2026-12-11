@@ -46,8 +46,8 @@ texts:
   Delete photo: Foto löschen
   "Taken {taken}": "Aufgenommen {taken}"
   "Photo {number} of {count}": "Foto {number} von {count}"
-  Photo taken before (Page Up): Früheres Foto (Bild ↑)
-  Photo taken after (Page Down): Späteres Foto (Bild ↓)
+  Photo taken before (Left, Page Up): Früheres Foto (←, Bild ↑)
+  Photo taken after (Right, Page Down): Späteres Foto (→, Bild ↓)
   Close (Esc): Schließen (Esc)
   Unassigned: Nicht zugeordnet
   Measurement: Messung

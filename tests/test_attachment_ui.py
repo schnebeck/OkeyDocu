@@ -177,3 +177,4 @@ def test_a_photo_of_the_measurement_opens_large(shown, image, monkeypatch):
     monkeypatch.setattr(PhotoPreview, "exec", lambda overlay: opened.append(overlay) or 0)
     page.values.gallery.itemActivated.emit(page.values.gallery.item(0))
     assert len(opened) == 1
+    assert page.values.gallery.currentRow() == 0  # the photo shown last is the chosen one

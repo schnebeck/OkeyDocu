@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import astuple, dataclass
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QEvent, QSize, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QStyle, QToolButton, QWidget
 
@@ -19,6 +19,14 @@ from ..l10n import tr
 ARROW_PX = 40
 ARROW_ICON_PX = 28
 PAGING_PX = 2 * ARROW_PX + 12  # both arrows and the room between them and the picture
+PAGE_KEYS = {
+    Qt.Key.Key_Left: "before_button",
+    Qt.Key.Key_PageUp: "before_button",
+    Qt.Key.Key_Right: "after_button",
+    Qt.Key.Key_PageDown: "after_button",
+}
+CURSOR_KEYS = (Qt.Key.Key_Left, Qt.Key.Key_Right)
+OWN_MODIFIERS = (Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.KeypadModifier)
 
 
 @dataclass(frozen=True)
@@ -35,7 +43,8 @@ class PhotoPaging:
     """Needs `head`, `hint`, `editable`, `role()`, `marks()` and `view` of the photo card.
 
     An arrow leaves the card for another photo: `wanted` names it, and what was changed on
-    this one is kept, as "Apply" keeps it. The cross leaves like Esc does."""
+    this one is kept, as "Apply" keeps it. The cross leaves like Esc does. Left, Right, Page Up
+    and Page Down press the arrows."""
 
     wanted: int | None = None
 
@@ -51,9 +60,9 @@ class PhotoPaging:
             row.addWidget(canvas, 1)
             return row
         self.before_button = self._arrow("go-previous", QStyle.StandardPixmap.SP_ArrowLeft,
-                                         tr("Photo taken before (Page Up)"), paging.before)
+                                         tr("Photo taken before (Left, Page Up)"), paging.before)
         self.after_button = self._arrow("go-next", QStyle.StandardPixmap.SP_ArrowRight,
-                                        tr("Photo taken after (Page Down)"), paging.after)
+                                        tr("Photo taken after (Right, Page Down)"), paging.after)
         row.addWidget(self.before_button)
         row.addWidget(canvas, 1)
         row.addWidget(self.after_button)
@@ -96,9 +105,21 @@ class PhotoPaging:
         else:
             self.reject()
 
+    def event(self, event) -> bool:
+        """Left and Right page unless a text moves its cursor with them. A key no text claims
+        is offered to the card before it is pressed; the card then takes the focus, so the
+        press arrives here instead of moving the focus from button to button."""
+        if event.type() == QEvent.Type.ShortcutOverride and self._pages_by_cursor(event):
+            self.setFocus()
+        return super().event(event)
+
+    def _pages_by_cursor(self, event) -> bool:
+        if event.key() not in CURSOR_KEYS or event.modifiers() not in OWN_MODIFIERS:
+            return False
+        return hasattr(self, "before_button")
+
     def keyPressEvent(self, event) -> None:
-        arrows = {Qt.Key.Key_PageUp: "before_button", Qt.Key.Key_PageDown: "after_button"}
-        button = getattr(self, arrows.get(event.key(), ""), None)
+        button = getattr(self, PAGE_KEYS.get(event.key(), ""), None)
         if button is not None:
             button.click()
         else:

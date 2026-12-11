@@ -125,6 +125,17 @@ class TrackPlacing:
             self.selection_changed.emit()
         self.place_photos()
 
+    def centre_on(self, photo_id: int | None) -> None:
+        """Chooses the photo and pans the time until it stands in the middle of the tracks;
+        the zoom stays. A photo the tracks do not show changes nothing."""
+        place = self.data.places().get(photo_id)
+        item = self.photo_items.get(photo_id)
+        if place is None or item is None:
+            return
+        self.set_selected(photo_id)
+        middle = self.axis.x_of(place) + self.fan.get(photo_id, 0.0) + item.width / 2
+        self.pan_by((self.axis.left + self.axis.width) / 2 - middle)
+
     def set_hovered(self, photo_id: int | None) -> None:
         if photo_id == self.hovered:
             return

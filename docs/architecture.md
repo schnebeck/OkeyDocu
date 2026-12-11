@@ -1213,12 +1213,20 @@ frames with their numbers into the photo and puts the role and the texts below t
 is shown there in red. In the seal both appear only where they exist, so that older seals stay valid.
 
 The photo view leads through the photos of the campaign in the order they were taken
-(`ui/photo_browse.py`, `ui/photo_paging.py`): an arrow on each side of the photo, also Page Up and
-Page Down, opens the photo taken before or after it, and the line below counts “Photo n of m”. A photo
+(`ui/photo_browse.py`, `ui/photo_paging.py`): an arrow on each side of the photo, also Left and Right
+or Page Up and Page Down, opens the photo taken before or after it, and the line below counts
+“Photo n of m”. Left and Right stay with a text that moves its cursor with them; from any other
+control the card takes the focus before the key is pressed, so the key reaches the arrows. A photo
 without a capture time comes last, a photo whose file is gone is passed over, and at either end the
 arrow is off. Wherever the view was opened from, timeline, unassigned photos or the photos of a
 measurement, the order is that of the whole campaign. An arrow stores changed marks, role, rotation
 and crop like “Apply”; the cross beside the heading and Esc leave without storing.
+
+When the view is left on another photo than the one it was opened with, the place it was opened
+from goes there: the timeline chooses that photo and pans it to the middle of the tracks at the
+zoom it has (`centre_on` in `ui/photo_timeline_placing.py`), the unassigned photos and the photos
+of a measurement choose its entry and scroll it to the middle. A list that does not hold the photo
+stays as it is.
 
 Attachments (`attachments`) are comments, images and PDFs on a measurement or a location. They always belong
 to a campaign, so that a record stays complete in itself. Removing detaches them from measurement

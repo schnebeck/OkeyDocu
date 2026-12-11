@@ -69,7 +69,9 @@ class TimelineAsking:
 
     def open_photo(self, photo_id: int) -> None:
         if self.view.data.photo(photo_id) is not None:
-            browse(self, self.app, photo_id, self._words_of)
+            last = browse(self, self.app, photo_id, self._words_of)
+            if last != photo_id:
+                self.view.centre_on(last)
 
     def _words_of(self, photo_id: int) -> str | None:
         """What the timeline knows about a photo; of one it does not show, nothing."""
