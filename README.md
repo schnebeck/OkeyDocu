@@ -335,8 +335,10 @@ applies to an inspection and checks the edition in force.
 
 ## Status
 
-OkeyDocu is in active development and has not had its first release. The test plans and limits
-it ships are drafts for technical review; the inspector decides what applies to an inspection.
+OkeyDocu is in active development. Its releases are on
+[GitHub](https://github.com/schnebeck/OkeyDocu/releases), each with the Flatpak package to
+install. The test plans and limits it ships are drafts for technical review; the inspector
+decides what applies to an inspection.
 
 ## Running
 

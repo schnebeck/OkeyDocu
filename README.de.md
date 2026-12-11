@@ -354,9 +354,10 @@ entscheidet der Prüfer.
 
 ## Entwicklungsstand
 
-OkeyDocu befindet sich in aktiver Entwicklung; eine erste Version ist noch nicht veröffentlicht.
-Die mitgelieferten Prüfpläne und Grenzwerte sind Entwürfe und noch fachlich zu prüfen. Welche
-Anforderungen für eine Prüfung gelten, entscheidet der Prüfer.
+OkeyDocu befindet sich in aktiver Entwicklung. Die veröffentlichten Versionen stehen auf
+[GitHub](https://github.com/schnebeck/OkeyDocu/releases), jeweils mit dem Flatpak-Paket zum
+Installieren. Die mitgelieferten Prüfpläne und Grenzwerte sind Entwürfe und noch fachlich zu
+prüfen. Welche Anforderungen für eine Prüfung gelten, entscheidet der Prüfer.
 
 ## Installation und Start
 

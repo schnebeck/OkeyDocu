@@ -9,7 +9,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "okeydocu"
-version = "0.1.0"
+dynamic = ["version"]  # the program names it
 description = "Field testing and documentation on the go"
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
@@ -33,6 +33,9 @@ dev = ["pytest>=8", "pytest-qt>=4.4"]
 
 [project.gui-scripts]
 okeydocu = "okeydocu.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "okeydocu.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["okeydocu*"]

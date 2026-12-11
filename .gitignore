@@ -28,6 +28,7 @@ for_Linux/
 *.sqlite3
 *.sqlite-wal
 *.sqlite-shm
+okeydocu-backup-*.zip
 *.vor-version-*
 
 # Working papers that evaluate real device data stay local
