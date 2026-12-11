@@ -104,6 +104,9 @@ def _extras(db, campaign) -> dict:
     }
     for photo in tables["photos"]:
         _photo_notes(db, photo)
+    for attachment in tables["attachments"]:
+        if not attachment["role"]:  # counts where there is one, so older seals still hold
+            del attachment["role"]
     extras = {
         name: [_without(row, "id", "campaign_id", "measurement_id") for row in rows]
         for name, rows in tables.items() if rows

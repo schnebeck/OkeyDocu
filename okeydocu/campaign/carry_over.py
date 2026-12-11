@@ -46,5 +46,8 @@ class CarryOverMixin:
         if row["kind"] == "comment":
             return self.add_comment(campaign_id, row["text"], asset_id=asset_id)
         source = self.attachment_path(row["campaign_id"], row["file_name"])
-        return self.add_attachment(campaign_id, source, asset_id=asset_id, text=row["text"],
-                                   name=row["original_name"])
+        taken = self.add_attachment(campaign_id, source, asset_id=asset_id, text=row["text"],
+                                    name=row["original_name"])
+        if row["role"] and self.head_picture(campaign_id) is None:
+            self.set_head_picture(campaign_id, taken)  # it heads this report as it did the last
+        return taken

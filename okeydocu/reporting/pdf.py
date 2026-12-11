@@ -50,6 +50,7 @@ from .pdf_pages import page_painters, running_head
 from .pdf_parts import _NumberedCanvas, _register_fonts, _reserved_space
 from .pdf_photos import Footnoted as FootnotedFlowable
 from .pdf_photos import PageBudget, photo_cells, photo_rows
+from .pdf_picture import beside_picture
 
 _INK = colors.HexColor("#1f2933")
 _RULE = colors.HexColor("#c8ced6")
@@ -89,9 +90,9 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
     def field_rows(node: Fields) -> list[list[Paragraph]]:
         return [[text(k, head_cell), text(v, cell)] for k, v in node.rows if v.strip()]
 
-    def fields(node: Fields, rows: list | None = None) -> PdfTable:
+    def fields(node: Fields, rows: list | None = None, width: float = usable) -> PdfTable:
         rows = field_rows(node) if rows is None else rows
-        table = PdfTable(rows, colWidths=[usable * 0.3, usable * 0.7])
+        table = PdfTable(rows, colWidths=[usable * 0.3, width - usable * 0.3])
         table.setStyle(TableStyle([
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ("LINEBELOW", (0, 0), (-1, -1), 0.3, _RULE),
@@ -100,6 +101,13 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
             ("LEFTPADDING", (0, 0), (0, -1), 0),
         ]))
         return table
+
+    def placed(node: Fields) -> list:
+        """The fields as they are set: beside the picture of what they describe, if any."""
+        if node.picture is None:
+            return [fields(node)]
+        return beside_picture(field_rows(node), lambda rows, width: fields(node, rows, width),
+                              node.picture, usable)
 
     def table(node: Table, body: list | None = None, last: bool = True) -> PdfTable:
         rows = [[text(h, head_cell) for h in node.headers]]
@@ -158,14 +166,14 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
         following = next((n for n in nodes[index + 1:] if not isinstance(n, (Heading, Fields))),
                          None)
         if isinstance(node, Fields) and isinstance(following, (Table, Footnoted)):
-            headings.append(fields(node))  # what a block or an element says stays with its table
+            headings.extend(placed(node))  # what a block or an element says stays with its table
             continue
         if isinstance(node, TextNode):
             flowable = text(node.text)
         elif isinstance(node, Notice):
             flowable = text(node.text, alert)
         elif isinstance(node, Fields):
-            flowable = fields(node)
+            flowable = KeepTogether(placed(node)) if node.picture else fields(node)
         elif isinstance(node, Table):
             flowable = table(node)
             flowable.caption = caption_of(title, heading[3]) if title else None

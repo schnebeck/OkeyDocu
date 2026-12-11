@@ -12,8 +12,9 @@ from datetime import datetime
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QFont, QPalette
-from PySide6.QtWidgets import QListWidgetItem, QPushButton
+from PySide6.QtWidgets import QListWidgetItem, QMenu, QPushButton
 
+from ..campaign.attachments import HEAD
 from ..l10n import day, tr
 from .attachment_list import SHOWN_ROWS, AttachmentList
 from .common import ROW_ID, AppContext
@@ -24,7 +25,9 @@ EARLIER = Qt.ItemDataRole.UserRole + 40  # set on an entry of the last inspectio
 
 
 class PlaceFiles(AttachmentList):
-    """Entries of the last inspection stand greyed below the own ones until taken over."""
+    """Entries of the last inspection stand greyed below the own ones until taken over. One
+    picture of the campaign can be chosen for the head of the report, from the menu of its
+    entry; the entry then says so."""
 
     photo_taken = Signal()  # a photo of the campaign lies here now and left the photos
 
@@ -35,10 +38,17 @@ class PlaceFiles(AttachmentList):
                                        " campaign. The ended campaign stays unchanged."))
         self.take_button.clicked.connect(self._take_over)
         self.layout().itemAt(self.layout().count() - 1).layout().insertWidget(1, self.take_button)
+        self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.list.customContextMenuRequested.connect(self._show_menu)
         self._update()
 
     def show_target(self, campaign_id: int | None, editable: bool = False, **target) -> None:
         super().show_target(campaign_id, editable, **target)
+        head = self.app.service.head_picture(campaign_id) if campaign_id else None
+        for index in range(self.list.count()):
+            item = self.list.item(index)
+            if head is not None and item.data(ROW_ID) == head["id"]:
+                item.setText(f"{item.text()}  \u00b7  {tr('Report head')}")
         asset_id = target.get("asset_id")
         if not (campaign_id and editable and asset_id is not None):
             self._update()
@@ -93,6 +103,31 @@ class PlaceFiles(AttachmentList):
         """An entry of the sealed inspection is never removed from here."""
         if self._chosen_earlier() is None:
             super()._remove()
+
+    # The picture in the head of the report ----------------------------------
+
+    def entry_menu(self, item: QListWidgetItem | None) -> QMenu | None:
+        """The menu of an own picture, where the campaign is open."""
+        if not self.editable or item is None or item.data(EARLIER):
+            return None
+        row = self.app.db.one("SELECT * FROM attachments WHERE id=?", item.data(ROW_ID))
+        if row["kind"] != "image":
+            return None
+        menu = QMenu(self)
+        action = menu.addAction(tr("Show in the report head"))
+        action.setCheckable(True)
+        action.setChecked(row["role"] == HEAD)
+        action.triggered.connect(lambda on: self.choose_head(row["id"] if on else None))
+        return menu
+
+    def choose_head(self, attachment_id: int | None) -> None:
+        self.app.service.set_head_picture(self.campaign_id, attachment_id)
+        self._after_change()
+
+    def _show_menu(self, position) -> None:
+        menu = self.entry_menu(self.list.itemAt(position))
+        if menu is not None:
+            menu.exec(self.list.viewport().mapToGlobal(position))
 
     # A photo of the campaign ------------------------------------------------
 

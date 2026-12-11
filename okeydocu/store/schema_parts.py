@@ -201,7 +201,9 @@ CREATE TABLE attachments (
     file_name TEXT NOT NULL DEFAULT '',
     original_name TEXT NOT NULL DEFAULT '',
     sha256 TEXT NOT NULL DEFAULT '',
-    added_at TEXT NOT NULL
+    added_at TEXT NOT NULL,
+    -- 'head': the picture of the tested object that stands in the head of the report
+    role TEXT NOT NULL DEFAULT '' CHECK (role IN ('', 'head'))
 );
 
 CREATE INDEX attachments_measurement ON attachments(measurement_id);

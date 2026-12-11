@@ -16,6 +16,7 @@ from pathlib import Path
 from ..l10n import tr
 from .records import _iso
 
+HEAD = "head"  # the role of the picture that stands in the head of the report
 ATTACHMENT_KINDS = {
     ".pdf": "pdf", ".jpg": "image", ".jpeg": "image", ".png": "image", ".heic": "image",
 }
@@ -86,8 +87,25 @@ class AttachmentMixin:
 
     def remove_attachment(self, attachment_id: int) -> None:
         self.db.execute(
-            "UPDATE attachments SET measurement_id=NULL, asset_id=NULL WHERE id=?", attachment_id
+            "UPDATE attachments SET measurement_id=NULL, asset_id=NULL, role='' WHERE id=?",
+            attachment_id,
         )
+
+    def head_picture(self, campaign_id: int):
+        """The picture of the tested object that stands in the head of the report, if any."""
+        return self.db.one(
+            "SELECT * FROM attachments WHERE campaign_id=? AND role=? ORDER BY id",
+            campaign_id, HEAD)
+
+    def set_head_picture(self, campaign_id: int, attachment_id: int | None) -> None:
+        """One picture at an element of the campaign stands in the head of its report, or
+        none: choosing one takes the place from the one chosen before."""
+        self.db.execute("UPDATE attachments SET role='' WHERE campaign_id=? AND role=?",
+                        campaign_id, HEAD)
+        if attachment_id is not None:
+            self.db.execute(
+                "UPDATE attachments SET role=? WHERE id=? AND campaign_id=? AND kind='image'"
+                " AND asset_id IS NOT NULL", HEAD, attachment_id, campaign_id)
 
     def delete_attachment(self, attachment_id: int) -> None:
         """The file goes with the last attachment that uses it."""

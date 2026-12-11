@@ -118,9 +118,9 @@ def _resolve_blocks(blocks: list[dict], values: dict, nodes: list[Node]) -> None
         elif kind == "fields":
             rows = [(_render(label, values), _render(value, values))
                     for label, value in block.get("rows", [])]
-            if block.get("features"):  # what is noted on the asset or another element
-                rows += list(values.get(block["features"], {}).get("features", []))
-            nodes.append(Fields(rows))
+            described = values.get(block.get("features") or "", {})
+            rows += list(described.get("features", []))  # what is noted on the element
+            nodes.append(Fields(rows, described.get("picture")))
         elif kind == "steps":
             for step in values["steps"]:
                 _resolve_blocks(block.get("blocks", []), {**values, "step": step}, nodes)

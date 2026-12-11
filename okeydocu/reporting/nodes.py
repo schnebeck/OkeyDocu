@@ -52,6 +52,7 @@ class Notice:
 @dataclass
 class Fields:
     rows: list[tuple[str, str]]
+    picture: Path | None = None  # stands beside the rows, such as the tested object
 
 
 @dataclass

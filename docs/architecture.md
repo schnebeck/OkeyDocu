@@ -1264,7 +1264,19 @@ A photo belongs to a measurement, an image attachment to a location. A photo dro
 the structure tree or onto the files of the chosen element becomes such an attachment
 (`campaign/photo_places.py`, `ui/photo_to_place.py`): the file is written as the photo was turned and cut,
 and the photo leaves timeline and stack. Marks and the role of a hint or a defect exist only on photos, so
-a photo carrying them is laid there only after a question.
+a photo carrying them is laid there only after a question. Pictures and PDFs dragged from the file
+manager onto an element of the structure tree lie at that element as well (`ui/structure_drop.py`), the
+installation itself included.
+
+One picture at an element of a campaign can stand in the head of its report: the column `role` of the
+attachment says `head`, chosen from the menu of the entry in the files of the element, which then names
+it (`campaign/attachments.py`, `ui/place_files.py`). Choosing another picture takes the place from the
+first, and a picture taken off its element leaves the head. The report sets it at the right of the fields
+that describe the tested object, flush with their top and the right of the printed area
+(`reporting/pdf_picture.py`): the fields beside it are narrower, those below it take the full width again.
+The block `attachments` leaves it out, so it is not printed twice. The seal names the role only where
+there is one, so a campaign without such a picture is sealed as it would be without the column. Taking
+the picture over into the next inspection keeps its role, unless that campaign already has such a picture.
 
 Files and notes of the last ended inspection of the same installation appear in a new campaign
 grey with date at the respective element (`campaign/carry_over.py`, `ui/place_files.py`). What was then attached to

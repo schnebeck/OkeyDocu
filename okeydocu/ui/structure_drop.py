@@ -8,28 +8,41 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, QTimer
+from pathlib import Path
+
+from PySide6.QtCore import QMimeData, Qt, QTimer
 from PySide6.QtWidgets import QAbstractItemView
 
+from ..campaign.attachments import ATTACHMENT_KINDS
 from .common import ROW_ID, selected_ids
 from .photo_shared import PHOTO_MIME, dropped_photo
 from .photo_to_place import place_photo
 
 Position = QAbstractItemView.DropIndicatorPosition
 UNPLACED = -1  # the item for measurements booked onto no element
+FILES_MIME = "text/uri-list"
+
+
+def dropped_files(mime: QMimeData) -> list[Path]:
+    """The pictures and PDFs among the local files a drop carries."""
+    paths = [Path(url.toLocalFile()) for url in mime.urls() if url.isLocalFile()]
+    return [path for path in paths if path.suffix.lower() in ATTACHMENT_KINDS]
 
 
 class StructureDrop:
     """Drag and drop of the structure tree; the tree supplies items, selection and `_apply`."""
 
     def mimeTypes(self) -> list[str]:
-        """A photo counts as droppable, so the tree marks the element it is carried over."""
-        return [*super().mimeTypes(), PHOTO_MIME]
+        """A photo and a file count as droppable, so the tree marks the element they are
+        carried over."""
+        return [*super().mimeTypes(), PHOTO_MIME, FILES_MIME]
 
     def _carries(self, event) -> bool:
-        """Something of an open campaign: rows of its table or one of its photos."""
+        """Something for an open campaign: rows of its table, one of its photos, or pictures
+        and PDFs from outside that are to lie at an element."""
         return self.bookable and (event.source() is self.measurement_source
-                                  or dropped_photo(event.mimeData()) is not None)
+                                  or dropped_photo(event.mimeData()) is not None
+                                  or bool(dropped_files(event.mimeData())))
 
     def dragEnterEvent(self, event) -> None:
         if event.source() is self or self._carries(event):
@@ -60,6 +73,13 @@ class StructureDrop:
             QTimer.singleShot(0, lambda: self._apply(
                 lambda: place_photo(self, self.app.service, photo, target_id)))
             event.setDropAction(Qt.DropAction.MoveAction)
+            event.accept()
+            return
+        files = dropped_files(event.mimeData())
+        if files and event.source() is not self and self.campaign_id is not None:
+            self._apply(lambda: [self.app.service.add_attachment(
+                self.campaign_id, path, asset_id=target_id) for path in files])
+            event.setDropAction(Qt.DropAction.CopyAction)
             event.accept()
             return
         if event.source() is self:

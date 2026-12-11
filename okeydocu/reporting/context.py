@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 
 from ..campaign.line_conductors import ConductorBook
@@ -25,7 +25,7 @@ from ..model import (
     conductor_of,
 )
 from ..vocabulary import function_markup
-from .attached import Attached, places, sort_attached
+from .attached import Attached, head_picture, places, sort_attached
 from .conditions import conditions_text
 from .context_texts import (
     campaign_signature,
@@ -182,7 +182,8 @@ def build_context(service: CampaignService, campaign_id: int) -> dict:
         "customer": dict(customer),
         "asset": {**dict(asset), "kind_text": service.db.kind_labels().get(asset["kind"], ""),
                   "basis": service.db.test_basis(asset["id"])[1],
-                  "features": asset_features(service.db, asset)},
+                  "features": asset_features(service.db, asset),
+                  "picture": head_picture(service, campaign_id)},
         "campaign": {
             "title": campaign["title"],
             "tester": campaign["tester"],

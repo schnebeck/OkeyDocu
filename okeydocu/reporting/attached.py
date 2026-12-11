@@ -36,16 +36,22 @@ def sort_attached(service, rows) -> Attached:
             attached.notes.append(row["text"])
         elif row["kind"] == "pdf":
             attached.documents.append(row["original_name"])
-        else:
+        elif not row["role"]:  # the picture in the head of the report is not shown twice
             attached.images.append(service.attachment_path(row["campaign_id"], row["file_name"]))
     return attached
+
+
+def head_picture(service, campaign_id: int) -> Path | None:
+    """The file of the picture of the tested object, where one is chosen for the head."""
+    row = service.head_picture(campaign_id)
+    return service.attachment_path(campaign_id, row["file_name"]) if row else None
 
 
 def places(service, campaign_id: int) -> list[ReportPlace]:
     """What lies on a place or on the campaign itself, not on a single measurement."""
     by_place: dict[int | None, list] = {}
     for row in service.attachments(campaign_id):
-        if row["measurement_id"] is None:
+        if row["measurement_id"] is None and not row["role"]:  # the head has its own place
             by_place.setdefault(row["asset_id"], []).append(row)
     return [
         ReportPlace(

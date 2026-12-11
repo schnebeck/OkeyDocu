@@ -21,7 +21,7 @@ from .master_data import MasterDataMixin
 from .schema import _SCHEMA
 from .sites import SitesMixin
 
-SCHEMA_VERSION = 31
+SCHEMA_VERSION = 32
 
 
 class SchemaMismatch(Exception):
