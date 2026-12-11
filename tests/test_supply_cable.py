@@ -79,7 +79,8 @@ def test_the_reckoning_says_whose_cable_it_is():
         text = limit_text("rlo", lambda key: CABLE.get(key, ""), "Schrank",
                           cable_of="M1 Presse")
     assert "Vorgeschlagener Grenzwert für Schrank: <b>0,14 Ω</b>" in text
-    assert "Anschlussleitung von M1 Presse, 5 m Kupfer mit 2,5 mm²: 0,04 Ω" in text
+    assert "Gemessen vom Schutzkontakt des Steckers aus. Anschlussleitung von M1 Presse, 5 m" in text
+    assert "5 m Kupfer mit 2,5 mm²: 0,04 Ω" in text
 
 
 def test_mode_and_limits_propose_the_limit_at_an_element_below_the_machine(qtbot, app):

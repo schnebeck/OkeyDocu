@@ -99,6 +99,7 @@ def _conductor_text(stated, element: str, cable_of: str) -> str:
         how = tr("{cable}: {conductor} for the conductor plus {contacts} for the contacts.",
                  cable=cable, conductor=_ohms(found.conductor), contacts=_ohms(CONTACTS))
     if found.binding:
+        how = tr("Measured from the PE contact of the plug.") + " " + how
         head = tr("Proposed limit for {element}: {value}", element=element, value="§")
         how += " " + tr("Limit of the appliance tests (EN 50678 and EN 50699, 5.3). For a"
                         " machine they are a supplement the inspector decides on; EN 60204-1"
@@ -106,6 +107,7 @@ def _conductor_text(stated, element: str, cable_of: str) -> str:
     else:
         head = tr("No fixed limit for {element}; to be expected: up to {value}",
                   element=element, value="§")
+        how = tr("Holds where the reading is taken over the supply cable.") + " " + how
         how += " " + tr("EN 60204-1, 18.2.2, sets no limit: the reading has to fit length,"
                         " cross-section and material.")
     head = escape(head).replace("§", f"<b>{escape(_ohms(found.value))}</b>")

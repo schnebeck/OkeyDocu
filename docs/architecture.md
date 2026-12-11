@@ -1041,10 +1041,12 @@ translated by the catalogues.
 Where the element states what a limit follows from, the station proposes one and shows the
 reckoning (`ui/limit_text.py`). For the protective conductor (`campaign/conductor_limit.py`) that
 is the cable length and the cross-section: the resistance of the copper conductor plus a tenth of
-an ohm for the contacts. On a plug this is the limit of the appliance tests, which give a cord of
+an ohm for the contacts. On a plug this is the limit of the appliance tests, measured from the PE
+contact of the plug, as the proposal says; these tests give a cord of
 up to 1.5 mm² a fixed limit by its length instead and are a supplement where a machine is tested;
-at a fixed connection no standard sets a
-limit, and the sum is shown as what to expect. A reading from the plug to any point of a machine
+where the connection is not stated the sum is shown as what to expect. At a fixed connection
+the protective conductor is measured from the PE bar of the machine, behind the supply cable,
+so nothing is reckoned from the cable there. A reading from the plug to any point of a machine
 runs over the supply cable of the machine, so an element that states no cable of its own is
 reckoned with the cable of the nearest element above that states one
 (`campaign/supply_cable.py`), and the reckoning names that element; length, cross-section and

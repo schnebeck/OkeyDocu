@@ -35,7 +35,7 @@ from .guide_parts import (
     flow,
 )
 
-OFFSET = Action((), N_("With an extension lead: compensate it first (ROFFSET)."), screens.OFFSET)
+OFFSET = Action((), N_("With a measuring adapter or an extension lead: compensate it first (ROFFSET)."), screens.OFFSET)
 PROTECTIVE_CONDUCTOR = Guide(
     "rlo", N_("Protective conductor resistance"), 13, "cee_plug",
     N_("CEE plug and housing of the machine"),

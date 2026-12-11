@@ -141,7 +141,9 @@ texts:
   Find a bare metal spot: Blanke Metallstelle suchen
   Paint and rust falsify the result.: Lack und Rost verfälschen das Ergebnis.
   "Polarity: both directions, the larger value counts.": "Polarität: beide Richtungen, der größere Wert zählt."
-  "With an extension lead: compensate it first (ROFFSET).": "Mit Verlängerungsleitung: diese zuerst kompensieren (ROFFSET)."
+  "With a measuring adapter or an extension lead: compensate it first (ROFFSET).": "Mit Messadapter oder Verlängerungsleitung: zuerst kompensieren (ROFFSET)."
+  "Measured from the PE contact of the plug.": "Gemessen vom Schutzkontakt des Steckers aus."
+  Holds where the reading is taken over the supply cable.: Gilt, wenn über die Anschlussleitung gemessen wird.
   Press ON/START and hold the probes until the result stands.: ON/START drücken und die Prüfspitzen halten, bis das Ergebnis steht.
   Guided measurement …: Geführt messen …
   Leads through the first measurement of this kind step by step.: Führt Schritt für Schritt durch die erste Messung dieser Art.

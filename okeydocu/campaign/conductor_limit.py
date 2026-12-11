@@ -9,8 +9,10 @@
 """A copper conductor of the stated length and cross-section has a resistance of its own; a
 tenth of an ohm on top covers the contacts. On a plug that sum is the limit of the appliance
 tests (EN 50678 and EN 50699, 5.3), which give a cord of up to 1.5 mm2 a fixed limit by its
-length instead; a machine is not tested to them, the inspector may add them. A fixed connection
-has no limit (EN 60204-1, 18.2.2; VDE 0100-600, 6.4.3.2): there the sum says what to expect."""
+length instead; a machine is not tested to them, the inspector may add them. Where the
+connection is not stated the sum says what to expect from the plug. At a fixed connection the
+protective conductor is measured from the PE bar of the machine, behind the supply cable: the
+cable is not in the reading, and nothing is reckoned from it."""
 
 from __future__ import annotations
 
@@ -45,12 +47,16 @@ def _number(text: str) -> float | None:
 
 def conductor_limit(stated: Callable[[str], str]) -> ConductorLimit | None:
     """`stated` tells what the element states for a feature key, empty where it states
-    nothing. None where length or cross-section are missing or the conductor is not copper."""
+    nothing. None where length or cross-section are missing, the conductor is not copper or
+    the connection is fixed."""
     length, section = _number(stated(LENGTH)), _number(stated(CROSS_SECTION))
+    connection = stated(CONNECTION).strip().lower()
     if not length or not section or stated(MATERIAL).strip().lower().startswith("al"):
         return None
+    if connection == FIXED:
+        return None
     conductor = COPPER * length / section
-    plugged = stated(CONNECTION).strip().lower() not in ("", FIXED)
+    plugged = bool(connection)
     if plugged and section <= SMALL:
         steps = math.ceil(max(length - SHORT, 0) / FURTHER)
         value = min(SHORT_LIMIT + STEP * steps, HIGHEST)

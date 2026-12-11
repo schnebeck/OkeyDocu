@@ -35,12 +35,16 @@ def test_a_cord_up_to_1_5_mm2_on_a_plug_has_its_limit_by_its_length(length, limi
     assert found.value == pytest.approx(limit) and found.by_length and found.binding
 
 
-@pytest.mark.parametrize("connection", ["fixed", ""])
-def test_a_fixed_connection_has_no_limit_only_what_to_expect(connection):
-    found = conductor_limit(stating(cable_length="20", cross_section="1,5",
-                                    supply_connection=connection))
+def test_a_connection_not_stated_has_no_limit_only_what_to_expect():
+    found = conductor_limit(stating(cable_length="20", cross_section="1,5"))
     assert not found.binding and not found.by_length
     assert found.value == pytest.approx(0.0189 * 20 / 1.5 + 0.1)
+
+
+def test_at_a_fixed_connection_nothing_is_reckoned_from_the_supply_cable():
+    stated = stating(cable_length="20", cross_section="1,5", supply_connection="fixed")
+    assert conductor_limit(stated) is None
+    assert limit_text("rlo", stated, "Presse") == ""
 
 
 @pytest.mark.parametrize("features", [
@@ -62,6 +66,9 @@ def test_the_proposal_shows_its_reckoning():
         fixed = limit_text("rlo_25a", stating(cable_length="5", cross_section="2,5"), "Presse")
         assert "Kein fester Grenzwert für Presse; zu erwarten: bis <b>0,14 Ω</b>" in fixed
         assert "EN 60204-1, 18.2.2" in fixed
+        assert "Gemessen vom Schutzkontakt des Steckers aus." in text
+        assert "Schutzkontakt" not in fixed
+        assert "Gilt, wenn über die Anschlussleitung gemessen wird." in fixed
 
 
 def test_only_the_protective_conductor_gets_this_proposal():
