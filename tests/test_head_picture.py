@@ -36,6 +36,7 @@ def case(app, tmp_path):
     cabinet = app.db.add_asset(customer, "distribution_board", "Cabinet", parent_id=press)
     campaign = app.service.create(press, "Check", "Tester")
     front = app.service.add_attachment(campaign, picture(tmp_path, "front.png"), asset_id=press)
+    app.service.set_head_picture(campaign, None)  # the tests choose the head picture themselves
     side = app.service.add_attachment(campaign, picture(tmp_path, "side.jpg", (60, 80)),
                                       asset_id=cabinet)
     return {"press": press, "cabinet": cabinet, "campaign": campaign, "front": front,
@@ -54,8 +55,46 @@ def head_of(app, campaign):
 # Choosing ------------------------------------------------------------------
 
 
-def test_a_campaign_has_no_head_picture_until_one_is_chosen(app, case):
-    assert head_of(app, case["campaign"]) is None
+@pytest.fixture
+def bare(app):
+    customer = app.db.add_customer("Sample Ltd")
+    saw = app.db.add_asset(customer, "machine", "Saw")
+    drive = app.db.add_asset(customer, "distribution_board", "Drive", parent_id=saw)
+    return {"saw": saw, "drive": drive, "campaign": app.service.create(saw, "Check", "Tester")}
+
+
+def test_the_first_picture_at_the_installation_heads_the_report(app, bare, tmp_path):
+    campaign = bare["campaign"]
+    plan = tmp_path / "plan.pdf"
+    plan.write_bytes(b"%PDF-1.4 test")
+    app.service.add_attachment(campaign, plan, asset_id=bare["saw"])
+    app.service.add_attachment(campaign, picture(tmp_path, "drive.png"), asset_id=bare["drive"])
+    app.service.add_attachment(campaign, picture(tmp_path, "loose.png", (9, 9)))
+    assert head_of(app, campaign) is None
+    first = app.service.add_attachment(campaign, picture(tmp_path, "saw.png"),
+                                       asset_id=bare["saw"])
+    assert head_of(app, campaign) == first
+    app.service.add_attachment(campaign, picture(tmp_path, "back.png", (70, 50)),
+                               asset_id=bare["saw"])
+    assert head_of(app, campaign) == first
+
+
+def test_a_later_picture_does_not_come_back_into_a_head_left_empty(app, bare, tmp_path):
+    campaign = bare["campaign"]
+    app.service.add_attachment(campaign, picture(tmp_path, "saw.png"), asset_id=bare["saw"])
+    app.service.set_head_picture(campaign, None)
+    app.service.add_attachment(campaign, picture(tmp_path, "back.png", (70, 50)),
+                               asset_id=bare["saw"])
+    assert head_of(app, campaign) is None
+
+
+def test_a_chosen_picture_stays_when_the_installation_gets_its_first(app, bare, tmp_path):
+    campaign = bare["campaign"]
+    chosen = app.service.add_attachment(campaign, picture(tmp_path, "drive.png"),
+                                        asset_id=bare["drive"])
+    app.service.set_head_picture(campaign, chosen)
+    app.service.add_attachment(campaign, picture(tmp_path, "saw.png"), asset_id=bare["saw"])
+    assert head_of(app, campaign) == chosen
 
 
 def test_choosing_another_picture_takes_the_place_from_the_first(app, case):

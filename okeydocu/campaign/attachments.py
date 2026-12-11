@@ -83,7 +83,20 @@ class AttachmentMixin:
         target = self.attachment_path(campaign_id, file_name)
         target.parent.mkdir(exist_ok=True)
         shutil.copy2(source, target)
+        if kind == "image" and self._first_of_installation(campaign_id, asset_id, attachment):
+            self.set_head_picture(campaign_id, attachment)
         return attachment
+
+    def _first_of_installation(self, campaign_id: int, asset_id: int | None, added: int) -> bool:
+        """The first picture at the installation the campaign tests heads its report, unless
+        one is chosen already. A later one leaves the choice to the menu of the entry."""
+        if asset_id is None or asset_id != self.campaign(campaign_id)["asset_id"]:
+            return False
+        if self.head_picture(campaign_id) is not None:
+            return False
+        return self.db.one(
+            "SELECT 1 FROM attachments WHERE campaign_id=? AND asset_id=? AND kind='image'"
+            " AND id<>?", campaign_id, asset_id, added) is None
 
     def remove_attachment(self, attachment_id: int) -> None:
         self.db.execute(

@@ -1286,7 +1286,9 @@ installation itself included.
 
 One picture at an element of a campaign can stand in the head of its report: the column `role` of the
 attachment says `head`, chosen from the menu of the entry in the files of the element, which then names
-it (`campaign/attachments.py`, `ui/place_files.py`). Choosing another picture takes the place from the
+it (`campaign/attachments.py`, `ui/place_files.py`). The first picture attached to the installation the
+campaign tests takes that place by itself, unless one is chosen already; a later one leaves the choice to
+the menu, so a head left empty stays empty. Choosing another picture takes the place from the
 first, and a picture taken off its element leaves the head. The report sets it at the right of the fields
 that describe the tested object, flush with their top and the right of the printed area
 (`reporting/pdf_picture.py`): the fields beside it are narrower, those below it take the full width again.
