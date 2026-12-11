@@ -88,6 +88,9 @@ renaming and moving rewrite this path in open campaigns (`campaign/structure.py`
 sealed measurements stay where they are, and an element they are attached to cannot be
 deleted. A push of the instrument brings no location; it lands at the element chosen in the tree. A fetch
 from the instrument memory brings the instrument path; missing elements are created as measuring points.
+What is booked onto no element stands in the row “No location” below the structure; rows of the table
+are dragged from there onto an element, and in an open campaign the row itself is dragged onto one to
+book all it holds there (`ui/structure_drop.py`).
 
 An inspection becomes due when, since the closing of the last campaign at an element, its
 interval (its own or that of the kind) has run out, 30 days in advance. A closed campaign

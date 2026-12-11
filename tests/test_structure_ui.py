@@ -9,7 +9,7 @@
 from datetime import datetime
 
 import pytest
-from PySide6.QtCore import QPoint
+from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt
 
 from okeydocu.model import Quantity, ResultValue, Verdict
 from okeydocu.ui.campaign_dialog import CampaignDialog
@@ -45,6 +45,55 @@ def test_the_tree_shows_kinds_counts_and_what_has_no_place(shown):
     assert press.text(1) == "2" and press.toolTip(1) == "2 in diesem Zweig: 0 hier, 2 darunter"
     tree.select(UNPLACED)
     assert shown["page"].values.table.rowCount() == 1
+
+
+class Dropped:
+    """A drop that comes from the tree itself, at the middle of one of its items."""
+
+    def __init__(self, tree, item):
+        self.tree, self.point = tree, QPointF(tree.visualItemRect(item).center())
+
+    def position(self):
+        return self.point
+
+    def source(self):
+        return self.tree
+
+    def mimeData(self):
+        return QMimeData()
+
+    def setDropAction(self, action) -> None:
+        pass
+
+    def accept(self) -> None:
+        pass
+
+    def ignore(self) -> None:
+        pass
+
+
+def test_the_row_without_a_place_is_dragged_onto_an_element_with_all_it_holds(shown, app, qtbot):
+    tree = shown["page"].structure
+    tree.select(UNPLACED)
+    loose = tree.currentItem()
+    assert loose.flags() & Qt.ItemFlag.ItemIsDragEnabled
+    assert loose.toolTip(0).endswith("Diese Zeile auf ein Element ziehen, um alle dort zu buchen.")
+    tree.dropEvent(Dropped(tree, tree.items[shown["cabinet"]]))
+    qtbot.wait(50)
+    assert app.service.unplaced_measurements(shown["campaign"]) == []
+    assert tree.items[shown["cabinet"]].text(1) == "3"
+    assert all(tree.topLevelItem(i).data(0, 0x0100) != UNPLACED
+               for i in range(tree.topLevelItemCount()))
+
+
+def test_the_row_without_a_place_stays_where_nothing_can_be_booked(shown):
+    tree = shown["page"].structure
+    tree.bookable = False
+    tree.reload()
+    tree.select(UNPLACED)
+    loose = tree.currentItem()
+    assert not loose.flags() & Qt.ItemFlag.ItemIsDragEnabled
+    assert loose.toolTip(0) == "Messungen ohne Element."
 
 
 def test_a_measurement_on_the_installation_itself_names_it_as_its_place(shown, app):

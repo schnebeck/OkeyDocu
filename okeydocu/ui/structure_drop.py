@@ -82,7 +82,11 @@ class StructureDrop:
             event.setDropAction(Qt.DropAction.CopyAction)
             event.accept()
             return
-        if event.source() is self:
+        if event.source() is self and self._loose_dragged():
+            if self.bookable and target_id is not None:
+                ids = self.app.service.unplaced_measurements(self.campaign_id)
+                self._apply(lambda: self.app.service.move_measurements(ids, target_id))
+        elif event.source() is self:
             moving = [i for i in self.selected_ids() if i != self.root_id]
             beside = self._beside(target_id)
             if beside is None:
@@ -95,6 +99,12 @@ class StructureDrop:
         # Copy, not move: the views rebuild from the database, nothing is to be removed.
         event.setDropAction(Qt.DropAction.CopyAction)
         event.accept()
+
+    def _loose_dragged(self) -> bool:
+        """The row of what has no location is dragged, and no element with it: all its
+        measurements go to the element it is dropped on."""
+        chosen = [item.data(0, ROW_ID) for item in self.selectedItems()]
+        return chosen == [UNPLACED]
 
     def _beside(self, target_id) -> bool | None:
         """Dropped on the line above or below an element: True after it, False before it;

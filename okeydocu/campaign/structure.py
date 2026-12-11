@@ -45,6 +45,12 @@ class StructureMixin:
         )
         return {row["asset_id"]: row["n"] for row in rows}
 
+    def unplaced_measurements(self, campaign_id: int) -> list[int]:
+        """The measurements of a campaign that are booked onto no element."""
+        rows = self.db.query("SELECT id FROM measurements WHERE campaign_id=?"
+                             " AND asset_id IS NULL ORDER BY id", campaign_id)
+        return [row["id"] for row in rows]
+
     def previous_counts(self, campaign_id: int) -> dict[int | None, int]:
         """What the last closed campaign on the same installation measured where."""
         campaign = self.campaign(campaign_id)

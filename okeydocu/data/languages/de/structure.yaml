@@ -25,7 +25,8 @@ texts:
   Structure: Struktur
   Count: Anzahl
   No location: Ohne Ort
-  Measurements not yet assigned to an element. Drag them onto an element to assign them.: Messungen, die noch keinem Element zugeordnet sind. Auf ein Element ziehen, um sie zuzuordnen.
+  Measurements booked onto no element.: Messungen ohne Element.
+  Drag this row onto an element to book them all there.: Diese Zeile auf ein Element ziehen, um alle dort zu buchen.
   "Identifier: {identifier}": "Kennung: {identifier}"
   "Last inspection: {before} measurements here, this inspection: {now}": "Letzte Prüfung: {before} Messungen hier, diese Prüfung: {now}"
   "{total} in this branch: {here} here, {below} below": "{total} in diesem Zweig: {here} hier, {below} darunter"

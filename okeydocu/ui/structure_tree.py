@@ -116,9 +116,13 @@ class StructureTree(StructureDrop, QTreeWidget):
             loose = QTreeWidgetItem([tr("No location"), str(counts[None])])
             loose.setIcon(0, element_icon(UNPLACED_ICON))
             loose.setData(0, ROW_ID, UNPLACED)
-            loose.setToolTip(0, tr("Measurements not yet assigned to an element."
-                                   " Drag them onto an element to assign them."))
-            loose.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
+            tip = tr("Measurements booked onto no element.")
+            flags = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
+            if self.bookable:  # the row takes all of them along
+                tip += " " + tr("Drag this row onto an element to book them all there.")
+                flags |= Qt.ItemFlag.ItemIsDragEnabled
+            loose.setToolTip(0, tip)
+            loose.setFlags(flags)
             self.addTopLevelItem(loose)
         for asset_id, item in self.items.items():
             item.setExpanded(asset_id not in self.collapsed)
