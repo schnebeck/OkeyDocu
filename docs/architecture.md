@@ -1168,6 +1168,14 @@ again; “Photos …” beside it imports photos;
 after an import it opens by itself. A scroll bar below the tracks follows zoom and panning.
 The stack is in the side panel.
 
+Table and timeline follow each other. A click on a mark chooses its row. A row chosen in the table
+marks its measurement on the tracks and takes them to its photo, the earliest when it has several
+(`select_measurement` in `ui/photo_timeline.py`, `first_photo_of` in `ui/photo_timeline_data.py`):
+the photo is chosen and panned to the middle at the zoom the tracks have. A hidden timeline only
+chooses the photo and stays fitted. A measurement without a photo moves nothing, and neither does
+the measurement that is chosen already, so a click on a mark and a table that is read again leave
+the tracks where they are.
+
 The image files are not in the database but unchanged in the folder of the campaign
 (`campaigns/<uuid>/photos/`), named after the beginning of their SHA-256 checksum. The table `photos`
 keeps file name, checksum, capture time and assignment; through the checksum the seal also covers the

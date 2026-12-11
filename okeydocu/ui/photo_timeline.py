@@ -139,8 +139,20 @@ class PhotoTimeline(TimelineAsking, Framed):
         self._apply_lock()
 
     def select_measurement(self, measurement_id: int | None) -> None:
-        """Show the links of a measurement chosen elsewhere, for example in the table."""
-        self.view.choose_mark(measurement_id)
+        """Show the links of a measurement chosen elsewhere, for example in the table, and
+        go to its first photo: chosen, and in the middle of the tracks while they are in
+        view. A measurement that is chosen already moves nothing, so a click on its mark
+        or a table read again leaves the tracks where they are."""
+        view = self.view
+        again = measurement_id == view.chosen_mark
+        view.choose_mark(measurement_id)
+        photo = view.data.first_photo_of(measurement_id)
+        if again or photo is None:
+            return
+        if self.isVisible():
+            view.centre_on(photo)
+        else:
+            view.set_selected(photo)
 
     @property
     def read_only(self) -> bool:

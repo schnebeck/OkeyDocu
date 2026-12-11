@@ -132,6 +132,14 @@ class TimelineData:
                     found[photo.id] = photo.owner
         return found
 
+    def first_photo_of(self, mark_id: int | None) -> int | None:
+        """The earliest placed photo of a measurement at the present shift, if it has one."""
+        if mark_id is None:
+            return None
+        places = self.places()
+        own = [photo for photo, owner in self.owners(places).items() if owner == mark_id]
+        return min(own, key=lambda photo: (places[photo], photo), default=None)
+
     def changed_owners(self) -> int:
         """How many photos would change their measurement if this were stored."""
         owners = self.owners(self.places())
