@@ -11,7 +11,7 @@ texts:
   Release …: Freigeben …
   Release test plan: Messplan freigeben
   "Release “{title}”? It loses its mark as a draft, in this campaign and among the test plans.": "„{title}“ freigeben? Die Kennzeichnung als Entwurf entfällt, in dieser Kampagne und bei den Messplänen."
-  "The stored test plan stays as it is: no draft of this name has these points.": "Der gespeicherte Messplan bleibt, wie er ist: Kein Entwurf dieses Namens hat diese Schritte."
+  "The stored test plan stays as it is: no draft of this name has these points.": "Der gespeicherte Messplan bleibt, wie er ist: Kein Entwurf dieses Namens hat diese Messschritte."
   "{count} measurement or answer booked on them is deleted.": "{count} darauf gebuchte Messung oder Antwort wird gelöscht."
   "{count} measurements and answers booked on them are deleted.": "{count} darauf gebuchte Messungen und Antworten werden gelöscht."
   This cannot be undone.: Das lässt sich nicht rückgängig machen.
