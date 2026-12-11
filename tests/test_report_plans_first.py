@@ -96,7 +96,29 @@ def test_answers_and_readings_go_by_the_number_of_their_step(app, campaign):
     assert any(("Prüfpunkt", "1 Schutzleiter Motor") in rows for rows in lists)
 
 
-def test_ordered_by_place_the_plans_stay_with_the_elements(app, campaign):
-    found = [text for text, level in headings(nodes_of(app, campaign, "place")) if level == 2]
-    assert found[0] != "Besichtigung"
-    assert found[-2:] == ["Ausgelassene Prüffragen mit Begründung", "Nicht gemessen"]
+def test_ordered_by_place_a_plan_stands_at_its_element_with_what_it_left_open(app, campaign):
+    found = headings(nodes_of(app, campaign, "place"))
+    at = found.index(("Besichtigung", 3))
+    assert found[at + 1:at + 3] == [("Ausgelassene Prüffragen mit Begründung", 3),
+                                    ("Nicht gemessen", 3)]
+    assert found[:2] == [("Messungen", 2), ("Nicht gemessen", 3)]  # it has no answer anywhere
+    assert [text for text, level in found if level == 2][1:] == [found[2][0]]  # the element
+
+
+def test_ordered_by_place_the_answers_carry_the_numbers_of_their_steps(app, campaign):
+    service = app.service
+    third = service.steps(campaign)[2]
+    service.answer_step(third["id"], "yes")
+    nodes = nodes_of(app, campaign, "place")
+    at = next(index for index, node in enumerate(nodes)
+              if isinstance(node, Heading) and plain(node.text) == "Besichtigung")
+    table = next(node for node in nodes[at:] if isinstance(node, Footnoted)).body
+    assert [row[0] for row in table.rows] == ["1", "3"]
+
+
+def test_in_the_compact_layout_what_a_plan_left_open_names_the_plan(app, campaign):
+    with speaking("de"):
+        block = {"type": "structure", "order": "place", "layout": "compact"}
+        found = headings(resolve({"blocks": [block]}, build_context(app.service, campaign)))
+    assert ("Besichtigung: Ausgelassene Prüffragen mit Begründung", 3) in found
+    assert found[-1][1] == 3  # nothing of a plan follows the elements

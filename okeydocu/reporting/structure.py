@@ -16,8 +16,9 @@ all measurements of an element into one table:
 
 Each function at a level is a block of its own, which states first what its measurements
 share. Ordered by function, the test plans of the campaign come first, each with its answers
-and what it left open; ordered by place, steps of a plan that found no measurement follow at
-the end with their reasons."""
+and what it left open; ordered by place, the answers of a plan stand at their element under
+the name of the plan, and what it left open right below them. Only a point outside any plan
+that found no measurement follows at the end with its reason."""
 from __future__ import annotations
 
 from ..l10n import N_, tr
@@ -54,6 +55,45 @@ def _heading(level: Level, depth: int) -> Heading:
     return Heading(f"{level.title} ({level.kind})" if level.kind else level.title, depth)
 
 
+def _by_place(block: dict, levels: list[Level], parts: dict, options: dict, notes) -> list[Node]:
+    """Each level with what was measured there. The answers of a test plan form a table of
+    their own under its name, numbered by its steps, and what the plan left open follows at
+    the first level it has answers at. A plan without any answer stands ahead of the levels."""
+    plan_of = {id(m): title for title, part in parts.items() for m in part.answers}
+    answered = {plan_of.get(id(m)) for level in levels for m in level.measurements}
+    nodes: list[Node] = []
+    for title, part in parts.items():
+        if title not in answered and part.ends(3):
+            nodes += [Heading(title, 2), *part.ends(3)]
+    said = set()  # the plans whose open ends are listed
+
+    def ends(title: str, named: bool) -> list[Node]:
+        if not title or title in said:
+            return []
+        said.add(title)
+        return parts[title].ends(3, "" if named else title)
+
+    for level in levels:
+        nodes.append(_heading(level, 2))
+        if level.card and block.get("features", True):
+            nodes.append(Fields(level.card))
+        if block.get("layout") == "compact":
+            nodes.extend(compact_nodes(level.measurements, notes))
+            for title in dict.fromkeys(plan_of.get(id(m), "") for m in level.measurements):
+                nodes.extend(ends(title, False))
+            continue
+        for function, group in _by_function(level.measurements).items():
+            plans: dict[str, list[ReportMeasurement]] = {}
+            for measurement in group:
+                plans.setdefault(plan_of.get(id(measurement), ""), []).append(measurement)
+            for title, mine in plans.items():
+                nodes.append(Heading(title or Markup(function_markup(function)), 3))
+                nodes.extend(group_nodes(mine, options, notes, points=True,
+                                         numbered=bool(title)))
+                nodes.extend(ends(title, True))
+    return nodes
+
+
 def structure_nodes(block: dict, values: dict) -> list[Node]:
     levels = report_levels(values)
     notes = values["_footnotes"]
@@ -87,14 +127,6 @@ def structure_nodes(block: dict, values: dict) -> list[Node]:
                         nodes.append(Fields([(tr(REMARK), level.remark)]))
                     nodes.extend(group_nodes(group, options, notes, shared.stated(), points=True))
     else:
-        for level in levels:
-            nodes.append(_heading(level, 2))
-            if level.card and block.get("features", True):
-                nodes.append(Fields(level.card))
-            if block.get("layout") == "compact":
-                nodes.extend(compact_nodes(level.measurements, notes))
-                continue
-            for function, group in _by_function(level.measurements).items():
-                nodes.append(Heading(Markup(function_markup(function)), 3))
-                nodes.extend(group_nodes(group, options, notes, points=True))
+        nodes.extend(_by_place(block, levels, plan_parts(steps), options, notes))
+        steps = [step for step in steps if not step.plan]
     return nodes + open_ends(*loose_ends(steps), 2)

@@ -176,8 +176,7 @@ list of notices below: at most three side by side and two rows per page
 The block `structure` orders the measurements along the structure tree of the installation. With `order: place`
 every element with measurements is a section with its features and within it one block per measured
 quantity; with `order: function` every measured quantity appears once, with what all its elements share,
-and below it per element only what differs from that. Steps of a plan without a measurement follow with
-their reason. With `order: function_time` every measured quantity has one table for the whole
+and below it per element only what differs from that. With `order: function_time` every measured quantity has one table for the whole
 installation, in the order measured, each row naming its place; the shipped template “Report by
 measured quantity” uses it. In both orders by quantity the test plans of the campaign come first
 (`reporting/plan_sections.py`): each plan under its name with its answers in one table, the
@@ -187,9 +186,15 @@ by the number it has in its plan (`step_numbers` in `campaign/plan_blocks.py`): 
 answers is numbered by it instead of counted, and a step left out, not measured or named as the
 point of a reading carries it before its title. A gap in the numbers of the table is therefore a
 step listed below it, and a remark can refer to a step by its number. The standard
-template uses `order: place`. With `layout: compact` every element has
+template uses `order: place`. There the answers of a plan stand at the element they are booked at, in a
+table of their own under the name of the plan and numbered by its steps; what the plan left open follows
+right below, at the first element it has answers at (`_by_place` in `reporting/structure.py`). A plan
+without any answer stands ahead of the elements with what it left open. In no order does a step of a plan
+follow at the end of the block: only a point outside any plan that found no measurement is listed there
+with its reason. With `layout: compact` every element has
 a single table over all measurement types in the order of the measurements, with measurement type, result,
-limit and remark; what the measurements of one measurement type share at the element is stated once above it. The
+limit and remark; what the measurements of one measurement type share at the element is stated once above it.
+What a plan left open follows the table of the element and names its plan. The
 template “Standard report, compact” uses it. Every element shows below its heading what
 it is as a test object: identifier, manufacturer, type, features and its remark.
 

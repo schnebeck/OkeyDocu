@@ -9,7 +9,9 @@
 """A test plan is not a measured quantity. A report ordered by quantity therefore states
 first what each plan of the campaign asked and found: its answers in one table, the questions
 left out with their reason and the steps without a reading. The readings of its measuring
-steps stand with all others, under their quantity.
+steps stand with all others, under their quantity. A report ordered by element lists the
+answers of a plan at the element they are booked at, in a table of their own, and what the
+plan left open right below it.
 
 A step goes by the number it has in its plan: the answers are numbered by it, not counted,
 and a step left out or not measured is named with it. So a gap in the numbers of the table
@@ -45,24 +47,29 @@ class PlanPart:
         nodes: list[Node] = [Heading(title, 2)]
         if self.answers:
             nodes.extend(group_nodes(self.answers, options, notes, points=True, numbered=True))
-        nodes.extend(open_ends(self.left_out, self.missing, 3))
+        nodes.extend(self.ends(3))
         if self.measured:
             nodes.append(Paragraph(plural(self.measured, *READINGS_BELOW)))
         return nodes
+
+    def ends(self, depth: int, plan: str = "") -> list[Node]:
+        """What the plan left open; `plan` names it where no heading above does."""
+        return open_ends(self.left_out, self.missing, depth, plan)
 
 
 def left_out_of(step: ReportStep) -> bool:
     return step.question and step.left_out
 
 
-def open_ends(left_out: list, missing: list, depth: int) -> list[Node]:
+def open_ends(left_out: list, missing: list, depth: int, plan: str = "") -> list[Node]:
     """A question left out with its reason was not measured in any sense; it is listed apart
     from the steps that only lack their reading."""
+    lead = f"{plan}: " if plan else ""
     nodes: list[Node] = []
     if left_out:
-        nodes += [Heading(tr(LEFT_OUT), depth), Fields(left_out)]
+        nodes += [Heading(lead + tr(LEFT_OUT), depth), Fields(left_out)]
     if missing:
-        nodes += [Heading(tr(NOT_MEASURED), depth), Fields(missing)]
+        nodes += [Heading(lead + tr(NOT_MEASURED), depth), Fields(missing)]
     return nodes
 
 
