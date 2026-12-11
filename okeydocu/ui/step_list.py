@@ -106,8 +106,11 @@ class StepList(QListWidget):
         super().__init__()
         self.setItemDelegate(_Delegate(self))
         self.setAlternatingRowColors(True)
-        # A step is as high as its title needs at the width the list has just now.
+        # A step is as high as its title needs at the width the list has just now. Only a
+        # list that wraps its words lays its steps out again when its width changes, as it
+        # does when the scroll bar comes or goes.
         self.setResizeMode(QListView.ResizeMode.Adjust)
+        self.setWordWrap(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
     def add_step(self, row_id: int, number: int, title: str, mark: str = "") -> None:

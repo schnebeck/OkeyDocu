@@ -91,6 +91,47 @@ def test_a_long_title_takes_more_lines_and_fewer_in_a_wider_list(qtbot):
     assert height_of(steps, 1) == short
 
 
+def laid_out(steps: StepList) -> list[int]:
+    """The room the list has given each step on screen: from its top to the top of the
+    next one."""
+    tops = [steps.visualRect(steps.model().index(row, 0)).top() for row in range(steps.count())]
+    return [below - top for top, below in zip(tops, tops[1:])]
+
+
+def needed(steps: StepList) -> list[int]:
+    return [height_of(steps, row) for row in range(steps.count() - 1)]
+
+
+def filled(qtbot, titles) -> StepList:
+    steps = StepList()
+    qtbot.addWidget(steps)
+    steps.resize(260, 200)
+    steps.show()
+    qtbot.waitExposed(steps)
+    for number, title in enumerate(titles, 1):
+        steps.add_step(number, number, title)
+    return steps
+
+
+def test_steps_keep_their_room_when_the_scroll_bar_takes_width(qtbot):
+    """Many steps bring the scroll bar, which narrows the titles: one that just fitted on a
+    line then needs two, and the list gives it the room."""
+    for letters in range(8, 40):
+        title = "Kennzeichnung des " + "n" * letters
+        steps = filled(qtbot, [title] * 30)
+        qtbot.wait(250)
+        assert steps.verticalScrollBar().isVisible()
+        assert laid_out(steps) == needed(steps), letters
+
+
+def test_steps_follow_the_width_of_the_list(qtbot):
+    steps = filled(qtbot, ["Warnschilder", LONG, "Kennzeichnung des Gehäuses"])
+    for width in (180, 600, 140, 261):
+        steps.resize(width, 200)
+        qtbot.wait(250)
+        assert laid_out(steps) == needed(steps), width
+
+
 def test_steps_keep_a_third_of_a_line_apart(qtbot):
     steps = StepList()
     qtbot.addWidget(steps)
