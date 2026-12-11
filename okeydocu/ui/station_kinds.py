@@ -19,7 +19,7 @@ from ..l10n import tr
 from ..model import CONDUCTOR, conductor_of
 from ..reporting.language import value_text
 from ..vocabulary import setting_name
-from .limit_text import limit_text
+from .limit_text import limit_text, loop_text
 from .station_texts import actions_text, basis_text, conductors_text, fits, leads_text, \
     mode_text, prepared_text, unsuited_text
 
@@ -130,6 +130,8 @@ class StationKinds:
         advice += unsuited_text(self.guide.function, self.place.stated)
         advice += limit_text(self.guide.function, self.place.stated, self.place.title,
                              self._curve_of, self.place.cable_of)
+        advice += loop_text(self.guide.function, self.place.protection, self.place.title,
+                            self._curve_of)
         self.step_text.setText(mode_text([action for action, _ in to_set], station.actions,
                                          self._settings(), self.place.title, advice,
                                          self._list_links())

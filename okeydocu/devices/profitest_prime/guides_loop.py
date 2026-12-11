@@ -50,8 +50,8 @@ BEHIND = (
 DEVICE = Action((), N_("Protective device: rated current and characteristic of the fuse or"
                        " breaker in front; cross-section, cable and cores are for the record."),
                 screens.DEVICE)
-JUDGED = Action((), N_("Limits: the touch voltage and how the short-circuit current is judged."),
-                screens.Z_LIMITS)
+JUDGED = Action((), N_("Limits: the touch voltage and how the short-circuit current is judged;"
+                       " for a machine by 2/3 Z (EN 60204-1, A.1.2)."), screens.Z_LIMITS)
 RCD_DATA = Action((), N_("RCD: its rated residual current and type, or it trips while"
                          " measuring."), screens.RCD)
 NEXT_LINE = Action(("key-idn",), N_(

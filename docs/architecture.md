@@ -1055,6 +1055,20 @@ divided by the current that trips the device, taken as the upper end of the inst
 range its curve in the list of characteristics names; a fuse has no such range and gives no
 value. Nothing is proposed from what the element does not state.
 
+For the loop impedance the station tells what the protective device in front asks for
+(`campaign/loop_limit.py`, EN 60204-1, A.1.2): the short-circuit current of the loop measured
+cold has to reach one and a half times the current that trips the device, and the loop may have
+two thirds of the voltage to earth divided by that current. The device is the nearest one stated
+at or above the element the readings go to (`campaign/protection.py`), taken whole and named
+where another element states it; what an RCD states as its own characteristic is no overcurrent
+device, the breaker part of an RCBO is. The voltage to earth follows from a usual nominal
+voltage, and without one only the current is told. A fuse, a TT and an IT system give no value.
+The instrument reckons its own limit from the device set on it, so the value is also the check
+of that setting.
+
+The words of a station stand in a scroll area (`ui/station_words.py`): on a low window nothing
+is cut off, and the keys below keep their place.
+
 The PROFITEST PRIME's views (`devices/profitest_prime/screens.py`) are kept per rotary switch
 position; [profitest-prime-display.md](profitest-prime-display.md) tells what was read from the
 instrument. Its guides stand with their kind (`guides_voltage.py`, `guides_rcd.py`,

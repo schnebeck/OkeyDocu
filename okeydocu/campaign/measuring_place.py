@@ -23,6 +23,7 @@ from .upstream_rcd import IN_FRONT, OWNER, RCD_PLACE, UPSTREAM, holder, stated_i
     units_in_front
 from .line_conductors import ABSENT, LINE_CONDUCTORS, N_CONDUCTOR, PRESENT, ConductorBook, \
     neutral_of
+from .protection import Protection, protection_at
 from .supply_cable import cable_above, states_cable
 
 SUPPLY_CONNECTION = "supply_connection"  # fixed, or the plug the element is supplied through
@@ -39,6 +40,7 @@ class MeasuringPlace:
     inherited: dict[str, str] = field(default_factory=dict)  # stated above, not at the element
     holder_id: int | None = None  # the element that states the RCD in front, where one is meant
     cable_of: str = ""  # the element above whose supply cable is reckoned with, where one is
+    protection: Protection | None = None  # the protective device in front of the readings
 
     @property
     def is_new(self) -> bool:
@@ -165,7 +167,8 @@ def measuring_place(service, guide: Guide, asset_id: int | None,
     db = service.db
     found = _measured_at(db, guide, asset_id)
     if found is not None:
-        return _place_at(db, found, root_id)
+        return replace(_place_at(db, found, root_id),
+                       protection=protection_at(db, asset_id, found))
     if guide.owner_feature == OWNER and stated_in_front(db, asset_id):
         return in_front_place(service, asset_id, root_id)
     return MeasuringPlace(None)
@@ -197,7 +200,8 @@ def in_front_place(service, asset_id: int, root_id: int) -> MeasuringPlace | Non
     held = json.loads(db.asset(found)["features_json"] or "{}")
     in_front = {key: str(held.get(key) or "") for key in UPSTREAM.values()}
     return replace(place, features={**place.features, **in_front},
-                   units={**place.units, **units_in_front(db, found)}, holder_id=found)
+                   units={**place.units, **units_in_front(db, found)}, holder_id=found,
+                   protection=protection_at(db, asset_id))
 
 
 def _owner_kind(db, guide: Guide) -> str:

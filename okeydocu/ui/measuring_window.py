@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from html import escape
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, \
     QStackedWidget, QVBoxLayout
 
@@ -40,9 +40,9 @@ from .station_bar import StationBar
 from .station_kinds import StationKinds
 from .station_read import ReadStation
 from .station_sensor import SensorStations
+from .station_words import StationWords
 
 
-RIGHT, GAP = 1, 2  # rows of the side column: what the station shows, and the room below
 NEXT_TEXTS = (N_("Prepared – next ▶"), N_("Turned – next ▶"), N_("Connected – next ▶"),
               N_("Set – next ▶"), N_("Next ▶"), N_("Done ▶"))
 
@@ -112,10 +112,7 @@ class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, R
             lambda: self._choose(self.form.panel.tree.current_id()))
         self.form.edited.connect(self._preview)
         self.form.rcd_where.chosen.connect(self._rcd_place)
-        self.step_text = QLabel()
-        self.step_text.setWordWrap(True)
-        self.step_text.setTextFormat(Qt.TextFormat.RichText)
-        self.step_text.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        self.step_text = StationWords()
         self.step_text.linkActivated.connect(self._follow_list)
         self.right = QStackedWidget()
         self.right.addWidget(self.form)
@@ -149,10 +146,9 @@ class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, R
         side = QFrame()
         side.setFrameShape(QFrame.Shape.StyledPanel)
         side.setMinimumWidth(360)
-        column = self.column = QVBoxLayout(side)
+        column = QVBoxLayout(side)
         column.addWidget(self.step_title)
-        column.addWidget(self.right)
-        column.addStretch(1)
+        column.addWidget(self.right, 1)  # the station's words or form take the room there is
         column.addWidget(self.simulate)
         column.addWidget(self.show_button)
         column.addWidget(self.take_button)
@@ -227,8 +223,7 @@ class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, R
         self.left.setCurrentWidget(self.scene if here else self.bench)
         self.right.setCurrentWidget(self.form if self.kind == PLACE else
                                     self.read_panel if self.kind == READ else self.step_text)
-        self.column.setStretch(RIGHT, int(self.kind == PLACE))  # the tree takes what is left
-        self.column.setStretch(GAP, int(self.kind != PLACE))
+        self.step_text.to_top()
         self.back.setEnabled(self.index > 0)
         self.bench.panel.zoom_dial(self.kind == SELECT and self.has_dial)
         self.bench.leads_layer.setVisible(self.kind != CONFIGURE)  # no room in a close view

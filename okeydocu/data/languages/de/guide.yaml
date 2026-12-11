@@ -195,7 +195,12 @@ texts:
   "Protective device: rated current and characteristic of the fuse or breaker in front; cross-section, cable and cores are for the record.": "Schutzeinrichtung: Nennstrom und Charakteristik der vorgeschalteten Sicherung oder des Schalters; Querschnitt, Kabeltyp und Adern dienen nur dem Protokoll."
   "DC variant: DC-L measures faster, DC-H is safer against tripping the RCD.": "DC-Variante: DC-L misst schneller, DC-H ist sicherer gegen ein Auslösen des FI."
   "RCD: its rated residual current and type, or it trips while measuring.": "RCD: Bemessungsdifferenzstrom und Typ einstellen, sonst löst er beim Messen aus."
-  "Limits: the touch voltage and how the short-circuit current is judged.": "Grenzwerte: die Berührungsspannung und wie der Kurzschlussstrom bewertet wird."
+  "Limits: the touch voltage and how the short-circuit current is judged; for a machine by 2/3 Z (EN 60204-1, A.1.2).": "Grenzwerte: die Berührungsspannung und wie der Kurzschlussstrom bewertet wird; bei einer Maschine mit „2/3 Z“ (EN 60204-1, A.1.2)."
+  "Short-circuit current for {element}: at least {value}": "Kurzschlussstrom für {element}: mindestens {value}"
+  "Protective device of {element}, {device}": "Schutzeinrichtung von {element}, {device}"
+  "{device} trips at {current} A at the latest. A fault warms the conductors, so a loop measured cold has to carry one and a half times that current (EN 60204-1, A.1.2).": "{device} löst spätestens bei {current} A aus. Im Fehlerfall erwärmen sich die Leiter; deshalb muss die kalt gemessene Schleife das Anderthalbfache dieses Stroms führen (EN 60204-1, A.1.2)."
+  "The loop may have at most {value}: 2/3 x {volts} V / {current} A.": "Die Schleife darf dazu höchstens {value} haben: 2/3 × {volts} V / {current} A."
+  "The instrument reckons its limit from the protective device set on it, here {device}: it should show this value.": "Das Gerät rechnet seinen Grenzwert aus der eingestellten Schutzeinrichtung, hier {device}; es sollte diesen Wert zeigen."
   Residual voltage: Restspannung
   "Main switch, outgoing terminals": "Hauptschalter, Klemmen des Abgangs"
   Place probe L (L1) on the outgoing terminal of line conductor L1.: Spitze L (L1) an die Abgangsklemme des Außenleiters L1 setzen.
