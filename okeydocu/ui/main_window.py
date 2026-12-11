@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 from PySide6.QtCore import QEvent
-from PySide6.QtWidgets import QFileDialog, QMainWindow, QWidget
+from PySide6.QtWidgets import QMainWindow, QWidget
 
 from .. import APP_NAME
 from ..importing.izytron import ImportFailed, import_day
@@ -35,6 +35,7 @@ from .photo_shared import shared_thumbs
 from .plan_editor import PlanEditorPage
 from .reports import ReportsPage
 from .setting_warning import campaign_note
+from .file_dialogs import open_file
 from .settings_dialog import SettingsOverlay
 from .templates import TemplatesPage
 from .users import UsersOverlay
@@ -153,7 +154,7 @@ class MainWindow(MainMenus, QMainWindow):
         self.campaign.reports_changed()
 
     def _import_izytron(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(
+        path = open_file(
             self, tr("Choose a copy of the IZYTRONIQ database"), "",
             tr("SQLite database (*.sqlite *.db);;All (*)")
         )

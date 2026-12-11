@@ -15,7 +15,6 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
-    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -31,6 +30,7 @@ from ..store.choice_lists import ChoiceValue, Method
 from ..vocabulary import function_keys, function_label
 from .choice_table import stored_item, stored_text
 from .curve_picture import parse_curve
+from .file_dialogs import open_file
 
 PREVIEW_PX = 120
 PICTURES = "*.png *.jpg *.jpeg *.svg"
@@ -121,7 +121,7 @@ class ValueForm(QWidget):
             self._changed()
 
     def _load(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, tr("Picture"), "", PICTURES)
+        path = open_file(self, tr("Picture"), "", PICTURES)
         if path and self.entry is not None:
             self.entry = replace(self.entry, picture=Path(path).read_bytes())
             self._preview(self.entry.picture)

@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
-    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -37,6 +36,7 @@ from ..reporting.logo import (
     prepare_logo,
 )
 from .common import show_error
+from .file_dialogs import open_file
 from .logo_placer import LogoPlacer
 
 _SVG_PIXELS = 1000
@@ -84,7 +84,7 @@ class TemplateLogoForm:
         return True
 
     def _choose_logo(self) -> None:
-        name, _ = QFileDialog.getOpenFileName(
+        name = open_file(
             self, tr("Choose logo"), "",
             tr("Images ({patterns})", patterns="*.png *.jpg *.jpeg *.webp *.bmp *.svg")
         )

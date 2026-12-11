@@ -13,12 +13,13 @@ from pathlib import Path
 
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QColor, QIcon, QPixmap
-from PySide6.QtWidgets import QFileDialog, QListWidgetItem, QMessageBox
+from PySide6.QtWidgets import QListWidgetItem, QMessageBox
 
 from ..campaign.photo_marks import ROLES
 from ..campaign.service import MANUAL
 from ..l10n import moment, tr
 from .common import AppContext, function_short, selected_id, selected_ids
+from .file_dialogs import open_files
 from .photo_gallery import PHOTO_ID, PHOTO_PATH
 from .photo_browse import browse, choose
 from .photo_shared import shared_thumbs
@@ -39,7 +40,7 @@ def row_is_open(app: AppContext, row) -> bool:
 
 
 def pick_images(parent) -> list[Path]:
-    files, _ = QFileDialog.getOpenFileNames(
+    files = open_files(
         parent, tr("Choose photos"), "",
         tr("Images ({patterns})", patterns="*.jpg *.jpeg *.png *.heic *.JPG *.JPEG *.PNG"),
     )

@@ -16,11 +16,12 @@ from pathlib import Path
 from PySide6.QtCore import QMarginsF, Qt
 from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
 from PySide6.QtWidgets import (
-    QFileDialog, QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
+    QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
     QTextBrowser, QVBoxLayout,
 )
 
 from ..l10n import tr
+from .file_dialogs import save_file
 from .measuring_cards import card, card_functions, card_html
 from .overlay import Overlay
 
@@ -86,8 +87,6 @@ class MeasuringCardsOverlay(Overlay):
             item.setHidden(not all(word in item.text().casefold() for word in words))
 
     def _pdf(self) -> None:
-        name, _ = QFileDialog.getSaveFileName(self, tr("Measuring cards"),
-                                              tr("measuring-cards") + ".pdf", "PDF (*.pdf)")
-        if name:
-            write_cards(Path(name), [self.functions.item(row).data(KEY)
-                                     for row in range(self.functions.count())])
+        keys = [self.functions.item(row).data(KEY) for row in range(self.functions.count())]
+        save_file(self, tr("Measuring cards"), tr("measuring-cards") + ".pdf", "PDF (*.pdf)",
+                  lambda target: write_cards(target, keys))

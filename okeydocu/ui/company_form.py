@@ -13,7 +13,6 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
-    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -26,6 +25,7 @@ from PySide6.QtWidgets import (
 from ..l10n import N_, tr
 from ..reporting.logo import LogoError, decode_logo, prepare_logo
 from .common import AppContext
+from .file_dialogs import open_file
 from .overlay import Overlay
 from .template_logo_form import read_image_file
 
@@ -122,7 +122,7 @@ class CompanyForm(Overlay):
         return True
 
     def _choose(self) -> None:
-        name, _ = QFileDialog.getOpenFileName(
+        name = open_file(
             self, tr("Choose logo"), "",
             tr("Images ({patterns})", patterns="*.png *.jpg *.jpeg *.webp *.bmp *.svg"))
         if name:

@@ -16,10 +16,11 @@ from pathlib import Path
 
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QAction, QDesktopServices, QIcon
-from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox
+from PySide6.QtWidgets import QApplication, QMenu, QMessageBox
 
 from ..devices import instrument_documents as store
 from ..l10n import N_, stored_day, tr
+from .file_dialogs import open_file
 
 KIND_TEXT = {store.MANUAL: N_("Manual"), store.CALIBRATION: N_("Calibration certificate"),
              store.OTHER: N_("Document")}
@@ -103,7 +104,7 @@ class DocumentsMenu(QMenu):
         open_document(document)
 
     def _attach(self, kind: str) -> None:
-        name, _ = QFileDialog.getOpenFileName(
+        name = open_file(
             QApplication.activeWindow(), tr(ATTACH_TEXT[kind]).rstrip(" \u2026"), "",
             tr("PDF and images") + " (*.pdf *.jpg *.jpeg *.png)")
         if not name:

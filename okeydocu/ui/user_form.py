@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 from ..l10n import day, tr
 from ..reporting.sign import SigningError, certificate_info
 from . import pinentry
+from .file_dialogs import open_file
 from .key_password import password_for
 from .nss_chooser import NssChooser
 from .common import AppContext
@@ -126,7 +127,7 @@ class UserForm(Overlay):
         self.clear_button.setEnabled(not self.pad.empty)
 
     def _load_signature(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(
+        path = open_file(
             self, tr("Choose signature"), "",
             tr("Images ({patterns})", patterns="*.png *.jpg *.jpeg *.PNG *.JPG *.JPEG")
         )

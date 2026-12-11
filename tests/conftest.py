@@ -48,6 +48,14 @@ def own_thumbnails(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_remote_places(monkeypatch):
+    """A file dialog asks for local files, whatever tools the desktop of this computer has."""
+    from okeydocu.ui import file_dialogs
+
+    monkeypatch.setattr(file_dialogs, "remote_tool", lambda: None)
+
+
+@pytest.fixture(autouse=True)
 def no_real_pinentry(monkeypatch):
     """No test may open the desktop's password dialog; passwords are typed into the form."""
     from okeydocu.ui import pinentry

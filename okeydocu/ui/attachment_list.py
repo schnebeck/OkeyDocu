@@ -13,7 +13,6 @@ from pathlib import Path
 from PySide6.QtCore import QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import (
-    QFileDialog,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -27,6 +26,7 @@ from PySide6.QtWidgets import (
 from ..campaign.attachments import ATTACHMENT_KINDS, AttachmentError
 from ..l10n import N_, tr
 from .common import ROW_ID, AppContext, show_error
+from .file_dialogs import open_files
 from .growing_edit import GrowingEdit
 from .overlay import Overlay
 
@@ -135,7 +135,7 @@ class AttachmentList(QWidget):
             self._after_change()
 
     def _pick_files(self) -> None:
-        files, _ = QFileDialog.getOpenFileNames(
+        files = open_files(
             self, tr("Attach file"), "", tr(FILE_FILTER, patterns=FILE_PATTERNS)
         )
         self.add_files([Path(f) for f in files])

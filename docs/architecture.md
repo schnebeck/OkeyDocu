@@ -1289,6 +1289,16 @@ a photo carrying them is laid there only after a question. Pictures and PDFs dra
 manager onto an element of the structure tree lie at that element as well (`ui/structure_drop.py`), the
 installation itself included.
 
+The program reads and writes local files, and a dialog that asks for a local file hides every place
+the desktop reaches by a protocol of its own: a network share, a paired phone. Where a file is read at
+once or written once, the dialog comes from `ui/file_dialogs.py`: with KDE's `kioclient` on the path it
+offers those places as well. A file chosen there is fetched into a folder of its own, which lasts as
+long as the program runs, and read from there; a file to save is written locally and handed over. A
+transfer is one call of the tool with a time limit, and what it reports is shown as it is. Without the
+tool, as on another desktop or in a sandbox, the dialogs ask for local files only. A path the program
+keeps and opens again later, such as that of a certificate or of the NSS database, is asked for with the
+plain dialog, since a fetched copy would not stay.
+
 One picture at an element of a campaign can stand in the head of its report: the column `role` of the
 attachment says `head`, chosen from the menu of the entry in the files of the element, which then names
 it (`campaign/attachments.py`, `ui/place_files.py`). The first picture attached to the installation the
