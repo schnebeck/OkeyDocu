@@ -47,4 +47,4 @@ class CampaignDetail:
         files = editor.attachments.list.count()
         self.files_section.set_count(files)
         # An open campaign offers to attach files, so the section stays open for that.
-        self.files_section.set_empty(None if files or editor.editable else tr("No files."))
+        self.files_section.set_empty(None if files or editor.editable else tr("No attachments."))

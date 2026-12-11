@@ -691,7 +691,7 @@ the app asks beforehand and first fetches the measurements from the instrument t
 
 The main window is ordered by the work, not by kinds of data. In the middle is the
 chosen campaign (`ui/campaign_page.py`) with its measured values, on the right, collapsible, the measuring
-task with the test plans, location, chosen measurement, its readings, its files, photos and reports
+task with the test plans, location, chosen measurement, its readings, its attachments, photos and reports
 (`ui/side_panel.py`). The editor of the
 measurement hands its table of readings and its attachments to sections of their own
 (`ui/campaign_detail.py`), whose headings count what they hold; for an open point, a run or no row they

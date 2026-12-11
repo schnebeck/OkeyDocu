@@ -86,7 +86,8 @@ class CampaignPage(CampaignDisplay, CampaignStatus, CampaignEdge, CampaignAction
         self.loose_section = self.side.add(tr("Without a step"), self.guided.open_box)
         self.detail_section = self.side.add(tr("Measurement"), self.values.detail, grows=False)
         self.readings_section = self.side.add(tr("Readings"), self.values.readings, grows=False)
-        self.files_section = self.side.add(tr("Files"), self.values.files, grows=False)
+        self.files_section = self.side.add(tr("Attachments of the measurement"), self.values.files,
+                                           grows=False)
         self._build_photos()
         self.photo_tabs = PhotoTabs(self.values.gallery, self.stack)
         self.photo_section = self.side.add(tr("Photos"), self.photo_tabs)
