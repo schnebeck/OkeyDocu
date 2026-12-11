@@ -441,6 +441,21 @@ with Claude by Anthropic, used as a coding agent under his direction.
 
 GPL-3.0-or-later, see [LICENSES](LICENSES/GPL-3.0-or-later.txt). The program comes without any
 warranty, as sections 15 and 16 of the licence say. The screenshots show invented
-data. PROFITEST PRIME, IZYTRONIQ and GOSSEN METRAWATT are names of their owner, and so are the
-names of the other instruments and makers with theirs. OkeyDocu is not affiliated with any of
-them.
+data.
+
+The names of instruments, makers and programs mentioned here and in the program are names and
+trademarks of their owners. OkeyDocu is not affiliated with any of them, and none of them
+endorses it.
+
+- GOSSEN METRAWATT, PROFITEST, IZYTRONIQ: GMC-Instruments GmbH, Gossen Metrawatt GmbH
+- Brymen, BM877: Brymen Technology Corporation
+- PCE Instruments, PCE-428, PCE-SC 43: PCE Instruments SE, PCE Deutschland GmbH
+- Xiaomi, LYWSD03MMC: Xiaomi Inc.
+- Tempest, WeatherFlow, WEATHERmeter: WeatherFlow-Tempest, Inc.
+- Bluetooth: Bluetooth SIG, Inc.
+- KDE, Plasma: KDE e.V.
+- Qt, PySide: The Qt Company Ltd.
+- Python: Python Software Foundation
+- Flatpak, Flathub: GNOME Foundation, Inc.
+- GitHub: GitHub, Inc.
+- Linux: Linus Torvalds

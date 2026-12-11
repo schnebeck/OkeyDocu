@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QLabel
 
 from .. import APP_NAME, TAGLINE, __version__
 from ..l10n import N_, tr
+from ..names import OWNERS
 from .campaign_checks import ALERT
 from .overlay import Overlay
 
@@ -33,13 +34,20 @@ NO_WARRANTY = (
        "report answers for the test. {name} comes without any warranty; liability is "
        "excluded as far as the law allows (GPL, sections 15 and 16)."),
 )
+NAMES = (
+    N_("Names and trademarks"),
+    N_("The names of instruments, makers and programs are names and trademarks of their "
+       "owners. {name} is not affiliated with any of them, and none of them endorses it."),
+)
+ROW = '<tr><td width="48%" style="padding-right:12px">{names}</td><td>{owner}</td></tr>'
 PLAIN = "<b>{heading}</b>"
 WARNING = '<b style="color:{colour}">\u26a0\u2002{{heading}}</b>'.format(colour=ALERT)
 
 
 class AboutCard(Overlay):
-    """Name and version head the card. The two notices stand between what the program does
-    and whose it is: who may measure at all, and what the program does not answer for."""
+    """Name and version head the card. The notices stand between what the program does and
+    whose it is: who may measure at all, what the program does not answer for, and whose the
+    names are that it mentions."""
 
     def __init__(self, parent=None):
         super().__init__(f"{APP_NAME} {__version__}", parent, width=WIDTH)
@@ -52,6 +60,12 @@ class AboutCard(Overlay):
         self.body.addSpacing(8)
         self.danger = self._notice(DANGER, WARNING)
         self.no_warranty = self._notice(NO_WARRANTY, PLAIN)
+        self.names = self._notice(NAMES, PLAIN)
+        self.owners = QLabel('<table width="100%">' + "".join(
+            ROW.format(names=names, owner=owner) for names, owner in OWNERS) + "</table>")
+        self.owners.setTextFormat(Qt.TextFormat.RichText)
+        self.owners.setWordWrap(True)
+        self.body.addWidget(self.owners)
         self.body.addSpacing(8)
         rights = QLabel(RIGHTS)
         rights.setEnabled(False)

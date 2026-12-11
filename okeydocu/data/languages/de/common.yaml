@@ -32,4 +32,6 @@ texts:
   "The backup was made without these files:": "Der Sicherung fehlten schon diese Dateien:"
   The data are as they were.: Die Daten sind unverändert.
   The program starts again now.: Das Programm startet jetzt neu.
+  Names and trademarks: Namen und Marken
+  "The names of instruments, makers and programs are names and trademarks of their owners. {name} is not affiliated with any of them, and none of them endorses it.": "Die Namen der Geräte, Hersteller und Programme sind Namen und Marken ihrer Inhaber. {name} steht mit keinem von ihnen in Verbindung und wird von keinem von ihnen empfohlen."
   "The database fails its own check: {state}": "Die Datenbank besteht ihre eigene Prüfung nicht: {state}"
