@@ -1337,14 +1337,19 @@ element is where it belongs. Only one with neither a step nor an element counts 
 names it, and in a campaign with plans it stands against ending.
 Without an instrument, values are entered by hand; they land in the step shown.
 
-Four drafts are supplied (`released: false`, `data/plans/`). “Machine – electrical inspection”
+Five drafts are supplied (`released: false`, `data/plans/`). “Machine – electrical inspection”
 measures; its connection data come from the operating instructions, limits and order are
 proposals. “Machine – inspection to EN 60204-1” and “Machine – functional tests to EN 60204-1”
 ask what clauses 18.1 and 18.6 want looked at and tried. “Visual inspection to DIN VDE 0100-600”
 asks for the items of inspection (6.4.2.2 and 6.4.2.3 a–p). The questions are worded in the
 program's own words and checked per item against at least two independent sources; every
-question names its clause. The three plans for a machine are what the manufacturer's measuring
-tasks bring (`data/tasks.yaml`). Yes means in order, No is a defect, skipping needs a reason, as with
+question names its clause. These three plans for a machine are what the manufacturer's measuring
+tasks bring (`data/tasks.yaml`); they ask nothing that depends on where the machine will stand.
+“Machine – inspection at the place of installation” asks that part: the supply with its voltage,
+short-circuit current and impedance, the connection of the supply and its protective conductor,
+extraneous conductive parts, cables laid on site and the surroundings. It belongs to no measuring
+task and is assigned as a plan by whoever is in charge at the place. Its questions on supply,
+connection, bonding and cables follow the clauses they name as read in the text of the standard. Yes means in order, No is a defect, skipping needs a reason, as with
 a sequence of the instrument.
 
 An imported sequence, for example a visual inspection from IZYTRONIQ, becomes a draft plan in the own database

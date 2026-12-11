@@ -4,6 +4,7 @@
 # which asks to verify that the equipment agrees with its technical documentation (18.1 a); each
 # step names the clause its question comes from. How a point is checked is practice, not the
 # wording of the standard.
+# What can only be settled where the machine stands is asked by the plan `machine_tests_site`.
 key: machine_inspection
 title: Machine – inspection to EN 60204-1
 released: false
@@ -19,7 +20,7 @@ steps:
   title: "Documentation: connection to the supply"
   question: "Does it describe installation and connection, and state for every supply connection the rated short-circuit current, nominal voltage, number of line conductors, frequency, type of system (TT, TN, IT) and full-load current, with further demands on the supply such as its highest impedance or the leakage current?"
   text: "EN 60204-1, 17.2 c)"
-  instructions: ["Look in the installation instructions and on the first sheets of the circuit diagram. Compare voltage, frequency and full-load current with the marking on the enclosure and with the supply on site.", "Kinds of document for this, after Annex I: instructions for installation, erection and assembly on site (IEC 82079-1), circuit diagrams and connection diagrams (IEC 61082-1)."]
+  instructions: ["Look in the installation instructions and on the first sheets of the circuit diagram. Compare voltage, frequency and full-load current with the marking on the enclosure.", "Kinds of document for this, after Annex I: instructions for installation, erection and assembly on site (IEC 82079-1), circuit diagrams and connection diagrams (IEC 61082-1)."]
 - key: documentation_site
   kind: check
   title: "Documentation: place of installation"
@@ -31,7 +32,7 @@ steps:
   title: "Documentation: extraneous conductive parts"
   question: "Does it say how extraneous conductive parts that can be touched together with the machine, for example within 2.5 m, are connected to its protective bonding: metal pipes, fences, ladders, handrails?"
   text: "EN 60204-1, 17.2 d)"
-  instructions: ["Look around the machine for metal pipes, fences, ladders and handrails within reach, about 2.5 m, and for what the instructions say about bonding them.", "Kind of document for this, after Annex I: instructions for installation and erection (IEC 82079-1)."]
+  instructions: ["Look in the installation instructions for what they say about bonding metal pipes, fences, ladders and handrails within reach of the machine, about 2.5 m.", "Kind of document for this, after Annex I: instructions for installation and erection (IEC 82079-1)."]
 - key: documentation_operation
   kind: check
   title: "Documentation: function and operation"
@@ -140,12 +141,6 @@ steps:
   question: "Are live parts inside enclosures protected to at least IP2X or IPXXB, and can an enclosure be opened only with a key or tool, or once its live parts are disconnected?"
   text: "EN 60204-1, 6.2.2"
   instructions: ["Try doors and covers: they open only with a key or tool, or the main switch interlocks the door. With the door open, dead: what can be touched while resetting or adjusting is covered finger-safe."]
-- key: public_access
-  kind: check
-  title: "Equipment within reach of the public"
-  question: "Where the equipment is accessible to the general public, children included: are live parts protected to at least IP4X or IPXXD, or fully covered with insulation?"
-  text: "EN 60204-1, 6.2.1"
-  instructions: ["A machine in a workshop is not accessible to the public: leave the step out with that reason."]
 - key: degree_of_protection
   kind: check
   title: "Degree of protection"
@@ -167,9 +162,9 @@ steps:
 - key: short_circuit_rating
   kind: check
   title: "Short-circuit current rating"
-  question: "Is the short-circuit current rating of the equipment stated, and is it at least as high as the short-circuit current to be expected at the place of installation?"
-  text: "EN 60204-1, 7.2.9, 7.10"
-  instructions: ["Read the rating from the documentation. The short-circuit current depends on the place: before delivery only the statement can be checked; at the place of installation it is compared with the current the operator or the network operator states for the supply, or with a loop impedance measured there after connecting.", "How the rating comes about (EN IEC 61439-1, 9.3.2 and 10.11.2): it is the highest prospective short-circuit current at the incoming terminals the equipment is verified for. Up to 10 kA, or behind a current-limiting device that lets through at most 17 kA, no verification by test is asked; every protective device then needs a breaking capacity for the fault current at its own place, or a tested back-up combination with the device in front."]
+  question: "Is the short-circuit current rating of the equipment determined and stated in the documentation?"
+  text: "EN 60204-1, 7.10, 17.2 c)"
+  instructions: ["Read the rating from the documentation. Whether it suffices is settled at the place of installation, against the short-circuit current of the supply there.", "How the rating comes about (EN IEC 61439-1, 9.3.2 and 10.11.2): it is the highest prospective short-circuit current at the incoming terminals the equipment is verified for. Up to 10 kA, or behind a current-limiting device that lets through at most 17 kA, no verification by test is asked; every protective device then needs a breaking capacity for the fault current at its own place, or a tested back-up combination with the device in front."]
 - key: motor_protection
   kind: check
   title: "Protection of motors against overheating"
@@ -290,18 +285,6 @@ steps:
   question: "Where conductor wires, conductor bars or slip-rings are used: are they covered to at least IP2X or IPXXB, and have the protective conductor and the neutral a wire or a ring of their own?"
   text: "EN 60204-1, 12.7.1, 12.7.2"
   instructions: ["The continuity of the protective conductor over the sliding contact is measured with the protective conductor measurement, with the collector in several positions. Without sliding contacts leave the step out with that reason."]
-- key: operating_area_doors
-  kind: check
-  title: "Doors of electrical operating areas"
-  question: "Are doors in gangways and to electrical operating areas at least 0.7 m wide and 2.0 m high, do they open outwards, and can they be opened from inside without a key or tool?"
-  text: "EN 60204-1, 11.5"
-  instructions: ["Measure the clear opening. Without an electrical operating area that can be entered leave the step out with that reason."]
-- key: surroundings
-  kind: check
-  title: "Surroundings at the place of installation"
-  question: "Do the surroundings fit what the equipment is built for: air temperature outside the enclosures between +5 °C and +40 °C, relative humidity at most 50 % at +40 °C, no condensation?"
-  text: "EN 60204-1, 4.4.3, 4.4.4"
-  instructions: ["Measure temperature and humidity near the cabinet. At lower temperatures more humidity is permitted, for example 90 % at 20 °C; the documentation may state other limits."]
 - key: leakage_current
   kind: check
   title: "Earth leakage current above 10 mA"

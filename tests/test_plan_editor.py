@@ -41,7 +41,7 @@ def test_seeded_plan_is_listed(editor):
 
 
 def test_a_shipped_plan_is_titled_in_the_language_of_the_program(editor):
-    assert editor.title.text() == tr("Machine – inspection to EN 60204-1")
+    assert editor.title.text() == tr("Machine – inspection at the place of installation")
     assert editor.plans.currentItem().text() == editor.title.text()
 
 

@@ -1,0 +1,65 @@
+# OkeyDocu - measuring plan, draft.
+# What can only be settled where the machine stands: the supply it is connected to, the
+# connection itself and the surroundings. Each point is a question answered yes when in order.
+# The points follow DIN EN 60204-1 (VDE 0113-1):2026-06; each step names the clause its question
+# comes from. How a point is checked is practice, not the wording of the standard. The
+# installation up to the supply terminals or the socket-outlet of the machine is verified to
+# DIN VDE 0100-600 and is no part of this plan.
+key: machine_tests_site
+title: "Machine – inspection at the place of installation"
+released: false
+steps:
+- key: site_supply
+  kind: check
+  title: "Supply at the place of installation"
+  question: "Does the supply agree with what marking and documentation of the machine state: nominal voltage, frequency, number of line conductors and type of system (TT, TN, IT), with the voltage between 0.9 and 1.1 of its nominal value?"
+  text: "EN 60204-1, 4.3.2, 17.2 c)"
+  instructions: ["Read the marking on the enclosure and the installation instructions and ask the operator for the type of system. Measure the voltage at the supply terminals or at the socket-outlet; the frequency stays between 0.99 and 1.01 of its nominal value."]
+- key: site_short_circuit
+  kind: check
+  title: "Short-circuit current at the place of installation"
+  question: "Is the short-circuit current rating of the equipment at least as high as the short-circuit current to be expected at its supply connection?"
+  text: "EN 60204-1, 7.2.9, 7.10"
+  instructions: ["Read the rating from the documentation. Compare it with the current the operator or the network operator states for the supply, or with the short-circuit current from a loop impedance measured at the supply terminals after connecting."]
+- key: site_supply_impedance
+  kind: check
+  title: "Impedance of the supply"
+  question: "Is the impedance of the supply at most as high as the documentation permits, so that the conditions for automatic disconnection verified before delivery hold here as well?"
+  text: "EN 60204-1, 18.2.4, 17.2 c)"
+  instructions: ["Look in the installation instructions for the highest impedance of the supply. Compare it with the value the operator states, or with a loop impedance measured at the supply terminals.", "After Table 9 the fault loop impedance of the circuits is measured on site, as test 2, where the machine was erected here or the supply is weaker than the documentation assumes. With the protective bonding verified before delivery and a supply within the stated impedance, inspecting the connection is enough."]
+- key: site_connection
+  kind: check
+  title: "Connection of the supply and its protective conductor"
+  question: "Are the conductors of every supply connected to the terminals of the machine, the external protective conductor to the terminal marked PE, firmly and with the cross-section the documentation asks for?"
+  text: "EN 60204-1, 5.2, 18.2.3"
+  instructions: ["With the supply isolated look into the terminal compartment and try the conductors for a firm seat. A machine with a plug has no such connection: leave the step out with that reason."]
+- key: site_bonding
+  kind: check
+  title: "Extraneous conductive parts"
+  question: "Are extraneous conductive parts that can be touched together with the machine, for example within 2.5 m, connected to its protective bonding as the documentation says: metal pipes, fences, ladders, handrails?"
+  text: "EN 60204-1, 8.1, 17.2 d)"
+  instructions: ["Look around the machine for metal pipes, fences, ladders and handrails within reach, about 2.5 m, and follow the conductor that bonds each of them. Without such parts leave the step out with that reason."]
+- key: site_cables
+  kind: check
+  title: "Cables laid on site"
+  question: "Do the cables laid during erection run without joints from terminal to terminal, in ducts or adequately protected and clear of moving parts, and is the wiring taken apart for shipping connected again as the diagrams show?"
+  text: "EN 60204-1, 13.4.2, 13.4.6, 13.5.1"
+  instructions: ["Follow the cables laid on site and compare the terminals and plug connections joined again with the connection diagram. A machine delivered in one piece has none: leave the step out with that reason."]
+- key: surroundings
+  kind: check
+  title: "Surroundings at the place of installation"
+  question: "Do the surroundings fit what the equipment is built for: air temperature outside the enclosures between +5 °C and +40 °C, relative humidity at most 50 % at +40 °C, no condensation?"
+  text: "EN 60204-1, 4.4.3, 4.4.4"
+  instructions: ["Measure temperature and humidity near the cabinet. At lower temperatures more humidity is permitted, for example 90 % at 20 °C; the documentation may state other limits."]
+- key: operating_area_doors
+  kind: check
+  title: "Doors of electrical operating areas"
+  question: "Are doors in gangways and to electrical operating areas at least 0.7 m wide and 2.0 m high, do they open outwards, and can they be opened from inside without a key or tool?"
+  text: "EN 60204-1, 11.5"
+  instructions: ["Measure the clear opening. Without an electrical operating area that can be entered leave the step out with that reason."]
+- key: public_access
+  kind: check
+  title: "Equipment within reach of the public"
+  question: "Where the equipment is accessible to the general public, children included: are live parts protected to at least IP4X or IPXXD, or fully covered with insulation?"
+  text: "EN 60204-1, 6.2.1"
+  instructions: ["A machine in a workshop is not accessible to the public: leave the step out with that reason."]
