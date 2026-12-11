@@ -352,6 +352,22 @@ selects another folder. On a KDE desktop the dialogs that load or save a file al
 shares and paired devices, through KIO FUSE (`kio-fuse`) and, where that does not serve,
 `kioclient`; elsewhere they offer local files.
 
+A backup is one ZIP file with the database and every photo, attachment and report it names,
+written from “Back up data …” in the Data menu or, for scripts and timers, without a window:
+
+    .venv/bin/python -m okeydocu --backup /path/to/folder
+
+The path of the ZIP is printed to standard output; the exit status is 0 for a complete backup, 1
+where none was written and 3 where files the database names were absent. The program may run
+meanwhile.
+
+    .venv/bin/python -m okeydocu --restore /path/to/okeydocu-backup-20260504-093005.zip
+
+puts a backup in the place of the data. The program must not run meanwhile; a restore is refused
+while it does. Nothing is deleted: the data that were there move into a folder
+`before-restore-…` inside the data folder, and its path is printed. “Restore data …” in the Data
+menu does the same from the running program, which then starts again on the data restored.
+
 To try the program without an instrument and without data of your own:
 
     .venv/bin/python -m okeydocu --testproject prime

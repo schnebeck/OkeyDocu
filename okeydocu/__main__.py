@@ -18,6 +18,7 @@ from .l10n import tr
 from .campaign.service import CampaignService
 from .paths import data_dir
 from .reporting.archive import ReportArchive
+from .running import DataInUse, start_again, working
 from .reporting.template import SHIPPED, STANDARD, shipped_template_text
 from .reporting.template_model import in_program_language
 from .store import Database, SchemaMismatch
@@ -80,6 +81,14 @@ def options(arguments: list[str]):
                              + ", ".join(PROJECTS))
     parser.add_argument("--fresh", action="store_true",
                         help="with --testproject: begin the test project anew")
+    task = parser.add_mutually_exclusive_group()
+    task.add_argument("--backup", nargs="?", const=".", metavar="TARGET",
+                      help="write the database and every file it names into one ZIP file and"
+                           " end; TARGET is that file or a folder to put it in, by default the"
+                           " current folder")
+    task.add_argument("--restore", metavar="FILE",
+                      help="put the backup FILE in the place of the data and end; the data that"
+                           " are there are set aside, and the program must not run meanwhile")
     return parser.parse_known_args(arguments)[0]
 
 
@@ -93,6 +102,10 @@ def main() -> int:
     asked = options(sys.argv[1:])
     if asked.testproject:  # before anything opens the database
         testprojects.enter(asked.testproject, asked.fresh)
+    if asked.backup is not None or asked.restore:  # no window: a script takes path and status
+        from .backup_command import run, run_restore
+
+        return run(asked.backup) if asked.restore is None else run_restore(asked.restore)
     application = QApplication(sys.argv)
     application.setApplicationName(APP_NAME)
     application.setDesktopFileName(desktop_name())
@@ -103,8 +116,9 @@ def main() -> int:
         signal.signal(number, lambda *_: QTimer.singleShot(0, application.quit))
     choose_language(application)
     try:
+        application.working = working(data_dir())  # held until the program ends
         context = build_context()
-    except SchemaMismatch as err:
+    except (SchemaMismatch, DataInUse) as err:
         QMessageBox.critical(None, APP_NAME, str(err))
         return 1
     if asked.testproject:
@@ -117,7 +131,10 @@ def main() -> int:
     heartbeat = QTimer(interval=250)
     heartbeat.timeout.connect(lambda: None)
     heartbeat.start()
-    return application.exec()
+    status = application.exec()
+    if getattr(application, "again", False):  # a restore put other data in place
+        start_again()
+    return status
 
 
 if __name__ == "__main__":

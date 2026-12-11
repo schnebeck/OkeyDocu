@@ -17,6 +17,7 @@ from ..l10n import tr
 from .board import EDGE
 from .company_form import CompanyForm
 from .context_help import ContextHelp
+from .data_backup import back_up, restore
 from .instrument_documents_menu import ManualActions
 from .instrument_menu import InstrumentMenu
 from .language_choice import LanguageOverlay
@@ -107,6 +108,11 @@ class MainMenus:
         self.search_action = menu.addAction(tr("Search all readings …"))
         self.search_action.setShortcut(QKeySequence.StandardKey.Find)
         self.search_action.triggered.connect(lambda: self.open_page(self.measurements))
+        menu.addSeparator()
+        self.backup_action = menu.addAction(tr("Back up data \u2026"))
+        self.backup_action.triggered.connect(lambda: back_up(self, self.app))
+        self.restore_action = menu.addAction(tr("Restore data \u2026"))
+        self.restore_action.triggered.connect(lambda: restore(self, self.app))
 
         menu = bar.addMenu(tr("&Settings"))
         self.company_action = menu.addAction(tr("Company …"))

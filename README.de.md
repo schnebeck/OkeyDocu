@@ -372,6 +372,24 @@ Ordner lässt sich über `OKEYDOCU_DATA` festlegen. Unter KDE erreichen die Dial
 Speichern auch Netzwerkfreigaben und gekoppelte Geräte: über KIO FUSE (`kio-fuse`) und, wo das
 nicht greift, über `kioclient`. Sonst bieten sie lokale Dateien an.
 
+Eine Datensicherung ist eine ZIP-Datei mit der Datenbank und allen Fotos, Anhängen und
+Protokollen, die sie nennt. Sie entsteht über „Daten sichern …“ im Menü „Daten“ oder, für Skripte
+und Zeitpläne, ohne Fenster:
+
+    .venv/bin/python -m okeydocu --backup /pfad/zum/ordner
+
+Der Pfad der ZIP-Datei erscheint auf der Standardausgabe. Der Rückgabewert ist 0 bei
+vollständiger Sicherung, 1, wenn keine geschrieben wurde, und 3, wenn in der Datenbank genannte
+Dateien fehlten. Das Programm darf währenddessen laufen.
+
+    .venv/bin/python -m okeydocu --restore /pfad/zu/okeydocu-backup-20260504-093005.zip
+
+spielt eine Sicherung zurück. Das Programm darf dabei nicht laufen, sonst wird das Zurückspielen
+abgelehnt. Gelöscht wird nichts: Die vorhandenen Daten wandern in einen Ordner
+`before-restore-…` im Datenordner, dessen Pfad ausgegeben wird. „Daten wiederherstellen …“ im
+Menü „Daten“ erledigt dasselbe aus dem laufenden Programm, das danach mit den zurückgespielten
+Daten neu startet.
+
 Zum Ausprobieren ohne Messgerät und ohne eigene Daten:
 
     .venv/bin/python -m okeydocu --testproject prime

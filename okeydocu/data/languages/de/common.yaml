@@ -8,3 +8,28 @@ texts:
   The transfer took longer than {seconds} s and was stopped.: Die Übertragung dauerte länger als {seconds} s und wurde abgebrochen.
   The file could not be transferred.: Die Datei ließ sich nicht übertragen.
   This place cannot be reached from here.: Dieser Ort ist von hier aus nicht erreichbar.
+  Back up data …: Daten sichern …
+  Back up data: Daten sichern
+  Backing up …: Sichere …
+  "{count} file saved, {size} MB.": "{count} Datei gesichert, {size} MB."
+  "{count} files saved, {size} MB.": "{count} Dateien gesichert, {size} MB."
+  "The database names files that are absent:": "In der Datenbank genannte Dateien fehlen:"
+  There is no database in {folder}.: In {folder} liegt keine Datenbank.
+  The data are being restored right now.: Die Daten werden gerade wiederhergestellt.
+  The program is running on these data and has to be ended first.: Das Programm arbeitet mit diesen Daten und muss vorher beendet werden.
+  This file is not a backup of the program.: Diese Datei ist keine Datensicherung des Programms.
+  The backup holds version {found} of the database, this program needs version {needed}.: Die Sicherung enthält die Datenbank in Version {found}, dieses Programm braucht die Version {needed}.
+  There is not enough room in {folder}.: In {folder} ist nicht genug Platz.
+  Restore data …: Daten wiederherstellen …
+  Restore data: Daten wiederherstellen
+  Restore the backup of {moment}?: Sicherung vom {moment} wiederherstellen?
+  The present data are not deleted but set aside in the data folder. The program then starts again.: Die jetzigen Daten werden nicht gelöscht, sondern im Datenordner beiseitegelegt. Danach startet das Programm neu.
+  Restore: Wiederherstellen
+  Restoring …: Stelle wieder her …
+  "{count} file restored.": "{count} Datei wiederhergestellt."
+  "{count} files restored.": "{count} Dateien wiederhergestellt."
+  The data that were there lie in {folder}.: Die ersetzten Daten liegen in {folder}.
+  "The backup was made without these files:": "Der Sicherung fehlten schon diese Dateien:"
+  The data are as they were.: Die Daten sind unverändert.
+  The program starts again now.: Das Programm startet jetzt neu.
+  "The database fails its own check: {state}": "Die Datenbank besteht ihre eigene Prüfung nicht: {state}"

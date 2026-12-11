@@ -147,6 +147,56 @@ Database triggers prevent any change to measurements, measured values and steps 
 closed campaign, also when bypassing the program. Reports are made only from closed
 campaigns. A signature creates a new archive entry; the original is kept.
 
+## Backup and restore
+
+A backup is one ZIP file laid out as the data folder (`backup.py`): the database, every photo,
+attachment and report it names, the JSON lists and `settings.ini` beside it, the documents attached to
+instruments, and a `manifest.json` that says when, by which version of program and schema it was made
+and which files were missing. The database is taken with SQLite's own backup into a file of its own and
+checked, so the program may run meanwhile. The files of the campaigns are collected by what the database
+says, not by what lies in the folders: previews, the reduced copies of photos and the example projects
+are made again and stay out, and a file the database names but the folder lacks is listed while the rest
+is saved. The ZIP is written beside its target under another name, read back entry by entry against its
+checksums, and only then given its name, so a backup that is there is whole. Pictures and PDF files are
+stored as they are, everything else is compressed. Unpacked into an empty data folder the backup is the
+data of the program again; the key that seals closed campaigns stays in the key ring of the desktop and
+is not part of it, and the path of a certificate points outside the data folder.
+
+“Back up data …” in the Data menu asks where the file goes, with the dialogs that reach remote places,
+shows how far the work is and says what was saved (`ui/data_backup.py`). `okeydocu --backup [TARGET]`
+does the same without a window, for scripts and timers (`backup_command.py`): TARGET is the file or a
+folder to put it in under a name with the moment, by default the current folder. The path of the ZIP
+goes to standard output alone on its line, progress and errors to standard error, and the exit status
+is 0 for a complete backup, 1 where none was written and 3 where it was written without files the
+database names.
+
+`okeydocu --restore FILE` puts a backup in the place of the data (`restore.py`). Nothing changes until
+the backup has proven whole: the manifest has to name this format and the version of the database this
+program works with, every entry has to stay inside the data folder and be of a kind a backup holds, and
+the folder needs the room. The ZIP is then unpacked into a folder of its own inside the data folder,
+which checks each entry against its checksum, and the database is checked by itself. Only then the two
+change places: what the data folder holds of the kind a backup holds moves into
+`before-restore-<moment>`, the unpacked files move in, and a move that fails is taken back. Nothing is
+deleted; whoever is sure removes the folder set aside. A journal that a crash left beside the database
+moves aside with it and can never be applied to the database restored. Files keep the time they had in
+the backup. The path of the folder set aside goes to standard output, nothing where the data folder was
+empty; the exit status is 0, 1 where nothing was changed, and 3 where the backup itself was made
+without files the database named.
+
+A restore needs the data folder alone. A lock on `okeydocu.lock` in the data folder says who is at work
+there (`running.py`): every running program shares it, a restore asks for it alone and is refused while
+a program holds it, and a program that starts during a restore is refused. The system drops the lock
+when its holder ends, however it ends.
+
+“Restore data …” in the Data menu does the same from the running program (`ui/data_backup.py`). The
+backup chosen is looked into first, so a file that is no backup is named while the work goes on; the
+question then names the moment the backup was made, and Cancel is what Enter takes. On “Restore” the
+program lets go of its data: the window closes, which ends the work with the instruments, the database
+is closed and the lock is given back. After the restore, done or failed, the program puts itself in its
+own place with the command line it was started with (`start_again` in `running.py`) and so opens the
+data restored, or the data as they were. `--fresh` is left out of that command line: a test project
+restored is not begun anew.
+
 ## The 0/1/n problem in templates
 
 A template is a list of blocks. A `measurements` block does not fix how many
