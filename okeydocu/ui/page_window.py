@@ -7,7 +7,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Esc, Ctrl+W and the Close button leave the window. Close is the last button of the one row
-at the foot; a page with buttons of its own for that row puts them there in `fill_footer`.
+at the foot; a page with buttons of its own for that row puts them there in `fill_footer`,
+and a page that ends in a row of buttons takes the footer into that row in `place_footer`.
 A field still being edited is left first, so a page that stores a field when it is left keeps
 what was typed."""
 
@@ -38,7 +39,10 @@ class PageWindow(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, MARGIN, MARGIN)
         layout.addWidget(page, 1)
-        layout.addWidget(self.footer)
+        if hasattr(page, "place_footer"):
+            page.place_footer(self.footer)  # a row of the page takes the buttons
+        else:
+            layout.addWidget(self.footer)
         QShortcut(QKeySequence(QKeySequence.StandardKey.Close), self, self.close)
 
     def keyPressEvent(self, event) -> None:

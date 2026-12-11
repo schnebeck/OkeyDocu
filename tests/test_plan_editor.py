@@ -142,14 +142,18 @@ def test_the_texts_a_shipped_question_has_are_shown_and_kept_in_their_own_langua
     assert editor.data["steps"][0]["question"] == kept["question"]
 
 
-def test_the_window_has_the_test_run_in_its_row_before_close(app, qtbot):
+def test_the_buttons_of_the_window_stand_in_the_last_row_of_the_form(app, qtbot):
     from okeydocu.ui.page_window import PageWindow
     page = PlanEditorPage(app)
     window = PageWindow(page, "Plans", 900, 600)
     qtbot.addWidget(window)
     assert window.footer.buttons == [page.run_button, window.close_button]
+    assert page.form.isAncestorOf(window.footer)  # in the last row of the form
+    foot = page.form.foot
+    assert foot.itemAt(0).widget() is page.form.expected
+    assert foot.itemAt(foot.count() - 1).widget() is window.footer
     page.released.setChecked(True)
-    assert window.footer.hint.text() == tr("Saving …")
+    assert page.state.text() == tr("Saving …")
 
 
 def test_measuring_point_tells_if_there_is_an_instruction(editor):

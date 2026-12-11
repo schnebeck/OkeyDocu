@@ -1170,8 +1170,10 @@ the main one last. Buttons stand side by side; only where the footer is too narr
 the same order, and the hint stands above them. The page windows (`ui/page_window.py`) close with
 “Close”, Esc or Ctrl+W; a field being edited is left first, so a page that stores a field when it
 is left keeps what was typed. “Close” is the last button of that one row: a page with buttons of
-its own for the foot puts them there in `fill_footer`, as the plan editor does with its test run and
-the state of saving. The measuring window uses the same footer for Back and Next.
+its own for the foot puts them there in `fill_footer`, as the plan editor does with its test run. A page
+that ends in a row of buttons takes the footer into that row in `place_footer`: in the plan editor it
+stands in the last row of the form, beside the expected answer and level with the buttons below the
+two lists. The measuring window uses the same footer for Back and Next.
 
 ## Photos and attachments
 

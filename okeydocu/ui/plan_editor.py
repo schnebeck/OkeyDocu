@@ -111,7 +111,8 @@ class PlanEditorPage(PlanEditorPlans, PlanEditorPoints, QWidget):
         self.form.changed.connect(self._step_edited)
         self.run_button = QPushButton(tr("Test run …"))
         self.run_button.clicked.connect(self.test_run)
-        self.state = QLabel()  # stands in until the window around the page gives its own
+        self.state = QLabel()
+        self.form.foot.addWidget(self.state)
         right = QWidget()
         right_layout = QVBoxLayout(right)
         right_layout.addWidget(self.form)
@@ -132,9 +133,13 @@ class PlanEditorPage(PlanEditorPlans, PlanEditorPoints, QWidget):
         self.refresh()
 
     def fill_footer(self, footer: FooterBar) -> None:
-        """The row of the window around the page: how saving stands, the test run, Close."""
-        self.state = footer.hint
+        """The test run stands before Close."""
         footer.add(self.run_button)
+
+    def place_footer(self, footer: FooterBar) -> None:
+        """The buttons of the window stand in the last row of the form, so every button of
+        the page is in one row."""
+        self.form.foot.addWidget(footer)
 
     # Plans ---------------------------------------------------------------
 

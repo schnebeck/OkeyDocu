@@ -8,8 +8,16 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import (
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPlainTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..campaign.plan import load_instructions
 from ..l10n import N_, in_language, tr
@@ -79,16 +87,23 @@ class PlanStepForm(QWidget):
         layout.addWidget(self.heading)
         fields = ((self.title, N_("Title"), 0), (self.function, N_("Measured quantity"), 0),
                   (self.instruction_state, "", 0), (self.question, N_("Question"), 2),
-                  (self.how, N_("How it is checked"), 3), (self.text, N_("Text"), 1),
-                  (self.expected, N_("Expected answer"), 0))
+                  (self.how, N_("How it is checked"), 3), (self.text, N_("Text"), 1))
         for field, name, stretch in fields:
             if name:
                 self.names[field] = QLabel(tr(name))
                 layout.addSpacing(4)
                 layout.addWidget(self.names[field])
             layout.addWidget(field, stretch)
-        layout.setAlignment(self.expected, Qt.AlignmentFlag.AlignLeft)
         layout.addWidget(self.rest, 1)
+        self.names[self.expected] = QLabel(tr("Expected answer"))
+        layout.addSpacing(4)
+        layout.addWidget(self.names[self.expected])
+        # The last row: the answer on the left; the page around the form puts its buttons at
+        # the right, level with those of the columns beside it.
+        self.foot = QHBoxLayout()
+        self.foot.addWidget(self.expected)
+        self.foot.addStretch(1)
+        layout.addLayout(self.foot)
         self.title.textEdited.connect(self._store)
         self.function.activated.connect(lambda _: self._store())
         self.expected.activated.connect(lambda _: self._store())
