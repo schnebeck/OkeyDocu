@@ -152,6 +152,38 @@ def test_the_command_that_fails_writes_nothing_and_ends_with_one(data, tmp_path,
     assert said.out == "" and "backup failed" in said.err
 
 
+MOUNTS = """\
+36 35 0:30 / / rw - ext4 /dev/sda1 rw
+40 36 0:35 / /tmp rw - tmpfs tmpfs rw
+41 36 0:36 / /home/user rw - tmpfs tmpfs rw
+42 41 8:1 /data /home/user/.var/app/x/data rw shared:1 - ext4 /dev/sda1 rw
+43 41 8:1 /kept /home/user/kept\\040here rw - ext4 /dev/sda1 rw
+"""
+
+
+def test_the_file_system_is_that_of_the_innermost_mount():
+    kind = backup_command.file_system
+    assert kind(Path("/tmp/x"), MOUNTS) == "tmpfs"
+    assert kind(Path("/home/user/backups"), MOUNTS) == "tmpfs"
+    assert kind(Path("/home/user/.var/app/x/data/OkeyDocu"), MOUNTS) == "ext4"
+    assert kind(Path("/home/user/kept here"), MOUNTS) == "ext4"
+    assert kind(Path("/srv"), MOUNTS) == "ext4" and kind(Path("/srv"), "") == ""
+
+
+def test_in_a_sandbox_a_backup_into_temporary_memory_is_refused(data, tmp_path, monkeypatch,
+                                                                capsys):
+    mounts = tmp_path / "mounts"
+    mounts.write_text(f"40 36 0:35 / {tmp_path} rw - tmpfs tmpfs rw\n", encoding="utf-8")
+    monkeypatch.setattr(backup_command, "MOUNTS", mounts)
+    monkeypatch.setattr(backup_command, "SANDBOX", mounts)
+    assert backup_command.run(str(tmp_path / "backup.zip")) == backup_command.FAILED
+    said = capsys.readouterr()
+    assert said.out == "" and "--filesystem=FOLDER" in said.err
+    assert not (tmp_path / "backup.zip").exists()
+    monkeypatch.setattr(backup_command, "SANDBOX", tmp_path / "absent")
+    assert backup_command.run(str(tmp_path / "backup.zip")) == backup_command.DONE
+
+
 # From the menu ---------------------------------------------------------------
 
 

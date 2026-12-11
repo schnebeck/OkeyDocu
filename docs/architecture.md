@@ -168,7 +168,9 @@ does the same without a window, for scripts and timers (`backup_command.py`): TA
 folder to put it in under a name with the moment, by default the current folder. The path of the ZIP
 goes to standard output alone on its line, progress and errors to standard error, and the exit status
 is 0 for a complete backup, 1 where none was written and 3 where it was written without files the
-database names.
+database names. Inside a Flatpak the home folder and `/tmp` are temporary memory of the sandbox, so a
+file written there is gone when the command ends: a backup into a folder that the mount table names
+as `tmpfs` is refused there, and the message says how the sandbox is given a folder that stays.
 
 `okeydocu --restore FILE` puts a backup in the place of the data (`restore.py`). Nothing changes until
 the backup has proven whole: the manifest has to name this format and the version of the database this

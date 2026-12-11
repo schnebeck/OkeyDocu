@@ -17,10 +17,15 @@ ended:
 
     0  done, with every file the database names
     1  nothing was written or changed
-    3  done, but files the database names were absent; they are listed"""
+    3  done, but files the database names were absent; they are listed
+
+Inside a sandbox the home folder and /tmp are temporary memory of the sandbox: a file written
+there is gone when the command ends. A backup into such a folder is refused, and the message
+says how the sandbox is given a folder that stays."""
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -31,6 +36,8 @@ from .restore import restore_backup
 
 DONE, FAILED, INCOMPLETE = 0, 1, 3
 MARKS = 10  # lines of progress at most
+SANDBOX = Path("/.flatpak-info")  # there inside a Flatpak
+MOUNTS = Path("/proc/self/mountinfo")
 
 
 def _progress(task: str) -> Callable[[int, int], None]:
@@ -46,7 +53,35 @@ def _progress(task: str) -> Callable[[int, int], None]:
     return progress
 
 
+def file_system(folder: Path, mounts: str) -> str:
+    """The kind of file system `folder` lies on, by the mount table `mounts`; empty where the
+    table does not say."""
+    found = ("", "")
+    for line in mounts.splitlines():
+        head, _, tail = line.partition(" - ")
+        fields = head.split()
+        if len(fields) < 5 or not tail:
+            continue
+        point = fields[4].replace("\\040", " ")
+        if folder.is_relative_to(point) and len(point) >= len(found[0]):
+            found = (point, tail.split()[0])
+    return found[1]
+
+
+def temporary(target: Path) -> bool:
+    """Whether a backup written to `target` would end with the sandbox the program runs in."""
+    if not SANDBOX.exists():
+        return False
+    folder = (target if target.is_dir() else target.parent).resolve()
+    return file_system(folder, MOUNTS.read_text(encoding="utf-8")) == "tmpfs"
+
+
 def run(target: str) -> int:
+    if temporary(Path(target).expanduser()):
+        print("backup failed: inside the sandbox this folder is temporary and ends with it; give"
+              " the sandbox a folder that stays, as in\n    flatpak run --filesystem=FOLDER"
+              f" {os.environ.get('FLATPAK_ID', 'APP')} --backup FOLDER", file=sys.stderr)
+        return FAILED
     try:
         backup = write_backup(data_dir(), Path(target).expanduser(), _progress("backup"))
     except OSError as err:
