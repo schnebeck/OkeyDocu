@@ -11,9 +11,10 @@ is run. Each campaign remembers the plan it runs, so switching campaigns and bac
 where it was."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QToolButton
+from PySide6.QtWidgets import QMessageBox, QToolButton
 
 from ..campaign import task_catalog
+from ..campaign.plan import without_draft
 from ..campaign.plan_blocks import PlanBlock
 from ..l10n import in_language, tr
 from ..vocabulary import function_label
@@ -29,6 +30,7 @@ class CampaignPlans:
         self.plan_list = PlanList()
         self.plan_list.run_requested.connect(self.run_plan)
         self.plan_list.remove_requested.connect(self.remove_plan)
+        self.plan_list.release_requested.connect(self.release_plan)
         self.plan_list.assign_requested.connect(self.assign_plan)
         self.task_panel = TaskPanel(self.plan_list)
         self.plan_run = PlanRun(self.guided)
@@ -149,6 +151,22 @@ class CampaignPlans:
             self.plan_runs.pop(self.campaign_id)
         self.app.service.remove_plan(self.campaign_id, block)
         self._after_plan_change()
+
+    def release_plan(self, block: PlanBlock) -> None:
+        """A draft worked off loses its mark, here and among the test plans."""
+        if self.campaign_id is None:
+            return
+        name = without_draft(block.title)
+        asked = tr("Release \u201c{title}\u201d? It loses its mark as a draft, in this"
+                   " campaign and among the test plans.", title=name)
+        if QMessageBox.question(self, tr("Release test plan"), asked) != \
+                QMessageBox.StandardButton.Yes:
+            return
+        stored = self.app.service.release_plan(self.campaign_id, block)
+        self._after_plan_change()
+        if not stored:
+            QMessageBox.information(self, tr("Release test plan"), tr(
+                "The stored test plan stays as it is: no draft of this name has these points."))
 
     def _after_plan_change(self) -> None:
         self.show_campaign(self.campaign_id)

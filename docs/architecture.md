@@ -1341,7 +1341,12 @@ A campaign gets a plan at its start, or none; more are added through “Assign t
 side panel or the campaign menu, at any time while it is open, also a campaign with the points of a repeat
 inspection or a campaign template; a plan added must be worked off before the campaign is ended, as must
 those points. Every point is recorded as a copy in `steps`, so a corrected plan does not change any
-campaign. A point of a repeat or a template carries its `origin` and belongs to no plan; the
+campaign. A plan that is not released is a draft, and the campaign and its report say so behind its name.
+A draft proves itself by being worked off: once all its steps are answered, measured or left out, the
+open campaign offers “Release …” in its list of plans (`campaign/plan_release.py`, `ui/plan_list.py`).
+The steps of the campaign then lose the mark, and the stored plan is released with it where it is still
+the one worked off, a draft of that name whose points are those of the campaign; a plan changed since
+stays a draft. An ended campaign keeps the name it is sealed with. A point of a repeat or a template carries its `origin` and belongs to no plan; the
 steps of one assignment share a block id (`PlanStep.block`), so every assignment stays a plan of
 its own (`campaign/plan_blocks.py`), even if the same plan is assigned twice or points lie between
 its steps. `plan_key` says where the points came from (repeat, template) and wins over a test

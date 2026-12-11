@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..campaign.plan import says_draft
 from ..campaign.plan_blocks import PlanBlock
 from ..l10n import plural, tr
 from .campaign_items import SEPARATOR
@@ -56,10 +57,11 @@ class PlanRows(QListWidget):
 class PlanList(QWidget):
     """A double click runs the plan, as the button does. The list is as high as its plans,
     which wrap with the width. The button that assigns a further plan is placed by whoever
-    shows the list."""
+    shows the list. A draft that is worked off offers to be released."""
 
     run_requested = Signal(object)  # PlanBlock
     remove_requested = Signal(object)
+    release_requested = Signal(object)
     assign_requested = Signal()
 
     def __init__(self):
@@ -76,11 +78,15 @@ class PlanList(QWidget):
         self.remove_button = QPushButton(tr("Remove …"))
         self.remove_button.clicked.connect(
             lambda: self.chosen() and self.remove_requested.emit(self.chosen()))
+        self.release_button = QPushButton(tr("Release \u2026"))
+        self.release_button.clicked.connect(
+            lambda: self.chosen() and self.release_requested.emit(self.chosen()))
         self.assign_button = QPushButton(tr("Assign test plan …"))
         self.assign_button.clicked.connect(self.assign_requested)
         row = QHBoxLayout()
         row.addWidget(self.run_button)
         row.addWidget(self.remove_button)
+        row.addWidget(self.release_button)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.list)
@@ -130,6 +136,8 @@ class PlanList(QWidget):
             self.running.step_ids == block.step_ids
         self.run_button.setEnabled(self.editable and block is not None and not running)
         self.remove_button.setEnabled(self.editable and block is not None)
+        self.release_button.setVisible(self.editable and block is not None and block.finished
+                                       and says_draft(block.title))
 
 
 def ask_remove(parent, block: PlanBlock, booked: int) -> bool:

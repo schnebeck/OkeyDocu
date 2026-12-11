@@ -47,6 +47,7 @@ from .measuring_tasks import TaskMixin
 from .photo_proxies import ProxyMixin
 from .photo_values import PhotoMixin
 from .plan_blocks import PlanBlockMixin
+from .plan_release import PlanReleaseMixin
 from .plan_steps import PlanStepMixin
 from .plan import Plan
 from .repeat import RepeatMixin
@@ -103,6 +104,7 @@ class CampaignService(
     RepeatCheckMixin, PhotoMarkMixin, ProxyMixin, CarryOverMixin, InstrumentHistoryMixin,
     TemplateMixin, TemplateUseMixin, TemplateLearningMixin, ElementOrderMixin, PhotoPlaceMixin,
     ReportChoiceMixin, InstrumentsMixin, AreasMixin, SiteChoiceMixin, TaskMixin,
+    PlanReleaseMixin,
 ):
     def __init__(self, db: Database, archive_root: Path, key_store: KeyStore | None = None):
         self.db = db

@@ -20,14 +20,25 @@ from .plan_language import told
 DRAFT = N_("{title} (draft)")
 
 
-def says_draft(title: str) -> bool:
-    """Whether a title already calls its plan a draft, in any of the program's languages."""
+def _draft_words() -> list[str]:
+    """What marks a draft behind a title, in each of the program's languages."""
+    found = []
     for code in available():
         with speaking(code):
-            marker = tr(DRAFT, title="").strip()
-        if marker in title:
-            return True
-    return False
+            found.append(tr(DRAFT, title="").strip())
+    return found
+
+
+def says_draft(title: str) -> bool:
+    """Whether a title already calls its plan a draft, in any of the program's languages."""
+    return any(word in title for word in _draft_words())
+
+
+def without_draft(title: str) -> str:
+    """The title without the word that calls its plan a draft."""
+    for word in _draft_words():
+        title = title.replace(word, "")
+    return title.strip()
 
 
 @dataclass(frozen=True)
