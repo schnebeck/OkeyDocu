@@ -53,6 +53,7 @@ def no_remote_places(monkeypatch):
     from okeydocu.ui import file_dialogs
 
     monkeypatch.setattr(file_dialogs, "remote_tool", lambda: None)
+    monkeypatch.setattr(file_dialogs, "fuse_offered", lambda: False)
 
 
 @pytest.fixture(autouse=True)

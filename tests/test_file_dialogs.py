@@ -1,5 +1,5 @@
 # OkeyDocu - tests/test_file_dialogs.py
-# Dialogs for a file to read or to write, with and without the tool that reaches remote places.
+# Dialogs for a file to read or to write: local, through a mount, or copied by a tool.
 #
 # Producer: thorsten.schnebeck@gmx.net
 # Generator: Claude Fable 5.2
@@ -65,7 +65,7 @@ def answer(monkeypatch, name: str, *urls: str) -> None:
     monkeypatch.setattr(QFileDialog, name, lambda *_: (value, ""))
 
 
-def test_without_the_tool_the_dialog_asks_for_local_files(tmp_path, monkeypatch, qapp):
+def test_with_neither_way_the_dialog_asks_for_local_files(tmp_path, monkeypatch, qapp):
     plan = tmp_path / "plan.pdf"
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(plan), ""))
     monkeypatch.setattr(QFileDialog, "getOpenFileNames", lambda *_: ([str(plan)], ""))
@@ -141,6 +141,64 @@ def test_a_transfer_that_takes_too_long_is_stopped(share, said, monkeypatch):
     answer(monkeypatch, "getOpenFileUrl", REMOTE + "plan.pdf")
     assert open_file(None, "Open") == ""
     assert len(said) == 1 and str(file_dialogs.TRANSFER_TIMEOUT_S) in said[0]
+
+
+# Through the mount ---------------------------------------------------------------
+
+
+@pytest.fixture
+def mount(tmp_path, monkeypatch, qapp):
+    """Stands for KIO FUSE: what lies behind REMOTE is a folder of the test."""
+    folder = tmp_path / "mount"
+    folder.mkdir()
+    monkeypatch.setattr(file_dialogs, "fuse_offered", lambda: True)
+
+    def mounted(url: QUrl) -> str:
+        text = url.toString()
+        return str(folder / text[len(REMOTE):]) if text.startswith(REMOTE) else ""
+
+    monkeypatch.setattr(file_dialogs, "_mounted", mounted)
+    return folder
+
+
+def test_a_file_at_a_remote_place_is_read_where_the_mount_shows_it(mount, monkeypatch):
+    (mount / "plate.png").write_text("far")
+    answer(monkeypatch, "getOpenFileUrls", REMOTE + "plate.png")
+    assert open_files(None, "Open") == [str(mount / "plate.png")]
+
+
+def test_a_file_is_saved_into_the_mount(mount, monkeypatch):
+    answer(monkeypatch, "getSaveFileUrl", REMOTE + "report.pdf")
+    assert save_file(None, "Save", "report.pdf", "", lambda path: path.write_text("report"))
+    assert (mount / "report.pdf").read_text() == "report"
+
+
+def test_what_the_mount_does_not_show_is_copied_by_the_tool(mount, share, monkeypatch):
+    (share.folder / "plan.pdf").write_text("copied")
+    answer(monkeypatch, "getOpenFileUrl", REMOTE + "plan.pdf")
+    found = Path(open_file(None, "Open"))
+    assert found.read_text() == "copied" and mount not in found.parents
+    assert len(share.calls) == 1
+
+
+def test_a_place_the_mount_refuses_to_write_is_served_by_the_tool(mount, share, monkeypatch):
+    answer(monkeypatch, "getSaveFileUrl", REMOTE + "report.pdf")
+
+    def write(target: Path) -> None:
+        if mount in target.parents:
+            raise OSError("read-only")
+        target.write_text("report")
+
+    assert save_file(None, "Save", "report.pdf", "", write)
+    assert (share.folder / "report.pdf").read_text() == "report"
+
+
+def test_without_the_tool_a_place_the_mount_does_not_reach_is_said(mount, said, monkeypatch):
+    answer(monkeypatch, "getOpenFileUrl", "smb://files.example/other/plan.pdf")
+    assert open_file(None, "Open") == ""
+    answer(monkeypatch, "getSaveFileUrl", "smb://files.example/other/report.pdf")
+    assert not save_file(None, "Save", "report.pdf", "", lambda path: path.write_text("x"))
+    assert len(said) == 2 and said[0].startswith("plan.pdf: ")
 
 
 def test_what_goes_wrong_while_writing_is_said(share, said, tmp_path, monkeypatch):

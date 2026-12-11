@@ -368,9 +368,9 @@ der Plasma-Stil verwendet wird.
 
 `tools/install-desktop-entry.sh` richtet einen Startmenüeintrag mit Programmsymbol ein;
 `--remove` entfernt ihn wieder. Die Daten liegen in `~/.local/share/OkeyDocu`, ein anderer
-Ordner lässt sich über `OKEYDOCU_DATA` festlegen. Ist `kioclient` aus KDE installiert, erreichen
-die Dialoge zum Laden und Speichern auch Netzwerkfreigaben und gekoppelte Geräte; sonst bieten
-sie lokale Dateien an.
+Ordner lässt sich über `OKEYDOCU_DATA` festlegen. Unter KDE erreichen die Dialoge zum Laden und
+Speichern auch Netzwerkfreigaben und gekoppelte Geräte: über KIO FUSE (`kio-fuse`) und, wo das
+nicht greift, über `kioclient`. Sonst bieten sie lokale Dateien an.
 
 Zum Ausprobieren ohne Messgerät und ohne eigene Daten:
 

@@ -7,3 +7,4 @@ texts:
   Cancel: Abbrechen
   The transfer took longer than {seconds} s and was stopped.: Die Übertragung dauerte länger als {seconds} s und wurde abgebrochen.
   The file could not be transferred.: Die Datei ließ sich nicht übertragen.
+  This place cannot be reached from here.: Dieser Ort ist von hier aus nicht erreichbar.

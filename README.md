@@ -348,8 +348,9 @@ the Plasma style is used.
 
 `tools/install-desktop-entry.sh` adds the program and its icon to the start menu of the user
 (`--remove` takes both out again). Data is kept in `~/.local/share/OkeyDocu`; `OKEYDOCU_DATA`
-selects another folder. Where KDE's `kioclient` is installed, the dialogs that load or save a
-file also reach network shares and paired devices; elsewhere they offer local files.
+selects another folder. On a KDE desktop the dialogs that load or save a file also reach network
+shares and paired devices, through KIO FUSE (`kio-fuse`) and, where that does not serve,
+`kioclient`; elsewhere they offer local files.
 
 To try the program without an instrument and without data of your own:
 
