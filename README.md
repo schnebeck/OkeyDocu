@@ -66,7 +66,10 @@ names the campaign, customer, installation, order and contact person. The row be
 measuring starts: the instrument to measure with, the measurement to take, and the button that
 guides through it. Then the data: the readings in a table next to the structure of the
 installation, like files next to folders. Dragging rows onto an element rebooks them; the tree
-counts what has been measured this time against last time. The last row says what is still open
+counts what has been measured this time against last time. The tree also holds what belongs to
+the campaign alone: each test plan below the element its entries are booked at, dragged onto
+another element to move them, and, once the campaign is ended, its filed reports at the foot of
+the installation, opened or saved as a copy from there. The last row says what is still open
 before the campaign can be ended, and ends it. The status bar says the state at any time:
 campaign, role, instrument. What a campaign is run with, inspector, inspection areas and
 instruments, waits in a drawer at the left edge, like the list of all campaigns.
@@ -251,7 +254,8 @@ it, a defect in red.
 and measurements in a wizard; a visual inspection to DIN VDE 0100-600 and, for a machine to
 EN 60204-1, its inspection, its functional tests and its electrical test come as drafts, each
 question with the clause it rests on; they are copied, changed and renamed in an
-editor of their own. Any campaign takes any number of plans at any time, run in any order; each
+editor of their own. A draft that has proved itself by being worked off in a campaign is released
+from there. Any campaign takes any number of plans at any time, run in any order; each
 must be worked off before the campaign is ended, and a step skipped with its reason counts as
 worked off. A repeat inspection turns the last ended campaign into a list of open points. A
 campaign template keeps the structure and the points of an inspection and can be used on the same
@@ -265,8 +269,12 @@ one or many measurements per element. Four templates come along: one ordered by 
 compact one, one that states the test plans first and then keeps each measured quantity
 together in the order measured, and the noise emission declaration. One of them is the default
 for new campaigns. A campaign is given its template, and its preview shows
-the report drawn with it. A report names the day measured on and, by the signature,
-the day the campaign was ended. Ending a campaign seals the record;
+the report drawn with it. The first picture attached to the installation stands in the head of
+the report, beside the fields that describe the tested object; another is chosen from its menu.
+Ordered by element, the answers of a test plan form a table of their own at their element, and
+the questions left out, each with its reason, follow right below. A report names the day
+measured on and, by the signature, the day the campaign was ended. Ending a campaign seals the
+record;
 archived PDFs carry a checksum and keep the template they were made with. Reports can be signed
 as PAdES with an X.509 certificate from a PKCS#12 file or straight from an NSS database such as
 the one of Firefox or Thunderbird; pinentry asks for the key password.
@@ -340,7 +348,8 @@ the Plasma style is used.
 
 `tools/install-desktop-entry.sh` adds the program and its icon to the start menu of the user
 (`--remove` takes both out again). Data is kept in `~/.local/share/OkeyDocu`; `OKEYDOCU_DATA`
-selects another folder.
+selects another folder. Where KDE's `kioclient` is installed, the dialogs that load or save a
+file also reach network shares and paired devices; elsewhere they offer local files.
 
 To try the program without an instrument and without data of your own:
 

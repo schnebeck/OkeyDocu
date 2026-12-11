@@ -69,7 +69,10 @@ abgearbeitet:
   zur geführten Messung.
 - Der **Datenbereich** stellt die Messwerte dem Aufbau der Anlage gegenüber. Messwerte lassen
   sich per Ziehen umbuchen, und der Anlagenbaum vergleicht den aktuellen Messumfang mit dem der
-  letzten Prüfung.
+  letzten Prüfung. Im Baum stehen auch die Prüfpläne der Kampagne, jeweils unter dem Element, an
+  dem ihre Einträge gebucht sind; wer einen Plan auf ein anderes Element zieht, bucht seine
+  Einträge um. Nach dem Abschluss hängen die abgelegten Protokolle unter der Anlage und lassen
+  sich von dort öffnen oder als Kopie speichern.
 - Die **Abschlusszeile** zeigt, was vor dem Abschluss noch offen ist, und beendet die Kampagne.
 - Die **Statuszeile** nennt jederzeit den Stand: Kampagne, Rolle, Messgerät.
 
@@ -267,7 +270,8 @@ Beschriftungen darunter und Mängel in Rot.
 und Messungen. Als Entwürfe enthalten sind die Besichtigung nach DIN VDE 0100-600 sowie für
 Maschinen nach EN 60204-1 Besichtigung, Funktionsprüfungen und elektrische Prüfung; jede Frage
 verweist auf ihren Normabschnitt. Ein eigener Editor erlaubt es, Pläne zu kopieren, anzupassen
-und umzubenennen.
+und umzubenennen. Hat sich ein Entwurf in einer Kampagne bewährt, wird er nach dem Abarbeiten
+direkt dort freigegeben.
 - Einer Kampagne lassen sich beliebig viele Pläne zuweisen, die in beliebiger Reihenfolge
   abgearbeitet werden. Vor dem Abschluss müssen alle erledigt sein; begründet übersprungene
   Messschritte gelten als erledigt.
@@ -284,6 +288,11 @@ Protokoll gewählt. Mitgeliefert werden vier Vorlagen: nach Elementen gegliedert
 Prüfplänen und Messgrößen geordnet sowie die Geräuschemissionsangabe. Eine davon ist
 Standard für neue Kampagnen. Das
 Protokoll nennt den Messtag und bei der Unterschrift das Abschlussdatum.
+
+Das erste Bild an der Anlage erscheint im Protokollkopf neben den Angaben zum Prüfobjekt; ein
+anderes lässt sich über sein Kontextmenü wählen. In der Gliederung nach Elementen stehen die
+Antworten eines Prüfplans als eigene Tabelle bei ihrem Element, die begründet ausgelassenen
+Fragen direkt darunter.
 
 Mit dem Abschluss wird die Kampagne versiegelt. Archivierte PDFs erhalten eine Prüfsumme und
 bewahren die verwendete Vorlage. Protokolle lassen sich als PAdES signieren, mit einem
@@ -359,7 +368,9 @@ der Plasma-Stil verwendet wird.
 
 `tools/install-desktop-entry.sh` richtet einen Startmenüeintrag mit Programmsymbol ein;
 `--remove` entfernt ihn wieder. Die Daten liegen in `~/.local/share/OkeyDocu`, ein anderer
-Ordner lässt sich über `OKEYDOCU_DATA` festlegen.
+Ordner lässt sich über `OKEYDOCU_DATA` festlegen. Ist `kioclient` aus KDE installiert, erreichen
+die Dialoge zum Laden und Speichern auch Netzwerkfreigaben und gekoppelte Geräte; sonst bieten
+sie lokale Dateien an.
 
 Zum Ausprobieren ohne Messgerät und ohne eigene Daten:
 
