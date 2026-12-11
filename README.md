@@ -56,6 +56,10 @@ mode: the inspector measures on the instrument as always, and where the store ke
 result in the instrument's memory, the instrument prints it to its interface instead, straight
 to OkeyDocu.
 
+**To try it at once:** the [latest release](https://github.com/schnebeck/OkeyDocu/releases/latest) carries a Flatpak package with two example
+projects, simulated instruments and invented data. [Running](#running) says how to install it,
+and how to run the program from the source to measure with instruments.
+
 ![The overview: open and ended campaigns, master data, plans and templates](docs/images/overview.png)
 
 ## What it does
@@ -386,17 +390,33 @@ project is kept from start to start; `--fresh` begins it anew.
 A Flatpak runs on any distribution that has Flatpak, whatever Python and Qt it ships: the KDE
 runtime brings Qt with the Plasma style, the package the rest.
 
-    tools/flatpak-build.sh --install
+Every release carries the package;
+[OkeyDocu.flatpak](https://github.com/schnebeck/OkeyDocu/releases/latest/download/OkeyDocu.flatpak)
+is that of the latest one. Downloaded, it is installed and started with
+
+    flatpak install --user OkeyDocu.flatpak
     flatpak run io.github.schnebeck.OkeyDocu --testproject prime
 
-The script needs `flatpak-builder`, takes runtime and SDK from Flathub and leaves one file to
-pass on, `dist/OkeyDocu.flatpak`; `flatpak install --user dist/OkeyDocu.flatpak` installs it on
-another computer. The launcher offers both example projects in its menu.
+Flatpak fetches the KDE runtime from Flathub. The launcher offers both example projects in its
+menu. To build the package from the source instead:
+
+    tools/flatpak-build.sh --install
+
+The script needs `flatpak-builder`, takes runtime and SDK from Flathub and leaves the package in
+`dist/OkeyDocu.flatpak`.
 
 The sandbox of this package reaches the display and the key ring, nothing else: no measuring
 instrument over USB or Bluetooth and no certificate store for signing a report. It is the
 package to try the program with its simulated instruments; measuring needs the installation
 above. Its data is kept in `~/.var/app/io.github.schnebeck.OkeyDocu/data/OkeyDocu`.
+
+Files come in and go out through the file dialog of the desktop, which the sandbox is shown by a
+portal; on a KDE desktop with KIO FUSE that dialog reaches network shares and paired devices as
+well. A backup from the command line needs a folder the sandbox is given, since its own home
+folder and `/tmp` end with it, and a backup into them is refused:
+
+    flatpak run --filesystem=/path/to/folder io.github.schnebeck.OkeyDocu \
+        --backup /path/to/folder
 
 ## Tests
 

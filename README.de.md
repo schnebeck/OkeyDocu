@@ -57,6 +57,11 @@ Entwickelt und erprobt wird OkeyDocu im Prüfalltag. Beim PROFITEST PRIME nutzt 
 Push/Print-Betrieb: Der Prüfer misst wie gewohnt am Gerät; das Ergebnis geht jedoch nicht in
 den Gerätespeicher, sondern direkt an OkeyDocu.
 
+**Gleich ausprobieren:** Die [aktuelle Version](https://github.com/schnebeck/OkeyDocu/releases/latest) enthält ein Flatpak-Paket mit zwei
+Beispielprojekten, simulierten Messgeräten und erfundenen Daten. Unter
+[Installation und Start](#installation-und-start) steht, wie es installiert wird und wie das
+Programm zum Messen mit Geräten aus dem Quelltext läuft.
+
 ![Die Übersicht: offene und abgeschlossene Kampagnen, Stammdaten, Prüfpläne und Vorlagen](docs/images/de/overview.png)
 
 ## Funktionen
@@ -408,18 +413,33 @@ Projekt bleibt über Programmstarts hinweg erhalten; `--fresh` setzt es zurück.
 Ein Flatpak läuft auf jeder Distribution mit Flatpak, gleich welches Python und welches Qt sie
 mitbringt: Die KDE-Laufzeit liefert Qt samt Plasma-Stil, das Paket alles Übrige.
 
-    tools/flatpak-build.sh --install
+Jede veröffentlichte Version bringt das Paket mit;
+[OkeyDocu.flatpak](https://github.com/schnebeck/OkeyDocu/releases/latest/download/OkeyDocu.flatpak)
+ist das der aktuellen. Nach dem Herunterladen wird es so installiert und gestartet:
+
+    flatpak install --user OkeyDocu.flatpak
     flatpak run io.github.schnebeck.OkeyDocu --testproject prime
 
-Das Skript braucht `flatpak-builder`, holt Laufzeit und SDK von Flathub und erzeugt eine einzelne
-Datei zum Weitergeben, `dist/OkeyDocu.flatpak`; auf einem anderen Rechner installiert sie
-`flatpak install --user dist/OkeyDocu.flatpak`. Der Starter bietet beide Beispielprojekte in
-seinem Menü an.
+Die KDE-Laufzeit holt Flatpak von Flathub. Der Starter bietet beide Beispielprojekte in seinem
+Menü an. Wer das Paket lieber selbst aus dem Quelltext baut:
+
+    tools/flatpak-build.sh --install
+
+Das Skript braucht `flatpak-builder`, holt Laufzeit und SDK von Flathub und legt das Paket in
+`dist/OkeyDocu.flatpak` ab.
 
 Die Sandbox dieses Pakets erreicht nur die Anzeige und den Schlüsselbund: kein Messgerät über
 USB oder Bluetooth und keinen Zertifikatsspeicher zum Signieren eines Protokolls. Es ist das
 Paket zum Ausprobieren mit simulierten Messgeräten; zum Messen dient die Installation oben. Die
 Daten liegen in `~/.var/app/io.github.schnebeck.OkeyDocu/data/OkeyDocu`.
+
+Dateien kommen und gehen über den Dateidialog des Desktops, den ein Portal in die Sandbox
+reicht; unter KDE mit KIO FUSE erreicht dieser Dialog auch Netzwerkfreigaben und gekoppelte
+Geräte. Eine Datensicherung per Kommandozeile braucht einen Ordner, der der Sandbox mitgegeben
+wird: Ihr eigener Home-Ordner und `/tmp` enden mit ihr, eine Sicherung dorthin wird abgelehnt.
+
+    flatpak run --filesystem=/pfad/zum/ordner io.github.schnebeck.OkeyDocu \
+        --backup /pfad/zum/ordner
 
 ## Tests
 

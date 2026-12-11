@@ -1353,7 +1353,9 @@ is then read or written where it lies. Where the mount is not offered, does not 
 to write it, `kioclient` copies: a file to read is fetched into a folder of its own, which lasts as long
 as the program runs, and a file to save is written locally and handed over. Mounting and copying are
 single calls with a time limit, and what the tool reports is shown as it is. With neither at hand, as on
-another desktop or in a sandbox, the dialogs ask for local files only. A path the program keeps and
+another desktop or in a sandbox, the dialogs ask for local files only. In a Flatpak that is no loss:
+the dialog there is the desktop's own, shown through the file chooser portal, and the portal of KDE
+offers the remote places itself where KIO FUSE is installed and hands the file over as a local one. A path the program keeps and
 opens again later, such as that of a certificate or of the NSS database, is asked for with the plain
 dialog, since neither a mount nor a fetched copy would stay.
 
