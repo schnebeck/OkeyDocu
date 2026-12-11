@@ -33,12 +33,13 @@ def _plain(value: float) -> str:
     return text.rstrip("0").rstrip(".,") if not value.is_integer() else decimal(value, 0)
 
 
-def limit_text(function: str, stated, element: str, curve_of=None) -> str:
+def limit_text(function: str, stated, element: str, curve_of=None, cable_of: str = "") -> str:
     """The proposals for `function` at the element that `stated` tells of, or nothing.
-    `curve_of` gives the curve of a characteristic, where the caller knows the lists."""
+    `curve_of` gives the curve of a characteristic, where the caller knows the lists;
+    `cable_of` names the element above whose supply cable `stated` tells of."""
     if function not in PROTECTIVE_CONDUCTOR:
         return ""
-    return _conductor_text(stated, element) + _bonding_text(stated, curve_of)
+    return _conductor_text(stated, element, cable_of) + _bonding_text(stated, curve_of)
 
 
 def _bonding_text(stated, curve_of) -> str:
@@ -55,12 +56,14 @@ def _bonding_text(stated, curve_of) -> str:
     return f"<p style='color:{PROPOSED}'>{head}</p><p>{escape(how)}</p>"
 
 
-def _conductor_text(stated, element: str) -> str:
+def _conductor_text(stated, element: str, cable_of: str) -> str:
     found = conductor_limit(stated)
     if found is None:
         return ""
     cable = tr("{length} m of {section} mm² copper", length=_plain(found.length),
                section=_plain(found.cross_section))
+    if cable_of:
+        cable = tr("Supply cable of {element}, {cable}", element=cable_of, cable=cable)
     if found.by_length:
         how = tr("{cable}: a cord of up to 1.5 mm² has its limit by its length.", cable=cable)
     else:

@@ -23,6 +23,7 @@ from .upstream_rcd import IN_FRONT, OWNER, RCD_PLACE, UPSTREAM, holder, stated_i
     units_in_front
 from .line_conductors import ABSENT, LINE_CONDUCTORS, N_CONDUCTOR, PRESENT, ConductorBook, \
     neutral_of
+from .supply_cable import cable_above, states_cable
 
 SUPPLY_CONNECTION = "supply_connection"  # fixed, or the plug the element is supplied through
 
@@ -37,6 +38,7 @@ class MeasuringPlace:
     kind: str = ""
     inherited: dict[str, str] = field(default_factory=dict)  # stated above, not at the element
     holder_id: int | None = None  # the element that states the RCD in front, where one is meant
+    cable_of: str = ""  # the element above whose supply cable is reckoned with, where one is
 
     @property
     def is_new(self) -> bool:
@@ -175,8 +177,13 @@ def _place_at(db, found: int, root_id: int) -> MeasuringPlace:
     path = _path(db, row["parent_id"], root_id) if found != root_id else ()
     units = {r["key"]: r["unit"] for r in db.query(
         "SELECT key, unit FROM kind_features WHERE kind=?", row["kind"])}
-    return MeasuringPlace(found, title, path, json.loads(row["features_json"] or "{}"), units,
-                          row["kind"], _from_above(db, row["parent_id"]))
+    features = json.loads(row["features_json"] or "{}")
+    inherited = _from_above(db, row["parent_id"])
+    cable = None if states_cable(features) else cable_above(db, row["parent_id"])
+    if cable is not None:
+        inherited.update(cable.features)
+    return MeasuringPlace(found, title, path, features, units, row["kind"], inherited,
+                          cable_of=cable.owner if cable else "")
 
 
 def in_front_place(service, asset_id: int, root_id: int) -> MeasuringPlace | None:

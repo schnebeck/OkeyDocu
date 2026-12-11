@@ -129,7 +129,7 @@ class StationKinds:
                                   self.place.has_n)
         advice += unsuited_text(self.guide.function, self.place.stated)
         advice += limit_text(self.guide.function, self.place.stated, self.place.title,
-                             self._curve_of)
+                             self._curve_of, self.place.cable_of)
         self.step_text.setText(mode_text([action for action, _ in to_set], station.actions,
                                          self._settings(), self.place.title, advice,
                                          self._list_links())

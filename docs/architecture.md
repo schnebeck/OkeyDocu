@@ -1044,7 +1044,11 @@ is the cable length and the cross-section: the resistance of the copper conducto
 an ohm for the contacts. On a plug this is the limit of the appliance tests, which give a cord of
 up to 1.5 mm² a fixed limit by its length instead and are a supplement where a machine is tested;
 at a fixed connection no standard sets a
-limit, and the sum is shown as what to expect. Where the element states the rated current and
+limit, and the sum is shown as what to expect. A reading from the plug to any point of a machine
+runs over the supply cable of the machine, so an element that states no cable of its own is
+reckoned with the cable of the nearest element above that states one
+(`campaign/supply_cable.py`), and the reckoning names that element; length, cross-section and
+material of two elements are never mixed. Where the element states the rated current and
 the characteristic of its protective device, the station also names what supplementary
 protective bonding may have at most (`campaign/bonding_limit.py`, EN 60204-1, A.1.3): 50 V
 divided by the current that trips the device, taken as the upper end of the instantaneous

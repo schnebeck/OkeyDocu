@@ -94,6 +94,7 @@ texts:
   "Main switch: off": "Hauptschalter: aus"
   "Limits: set them as the test basis requires.": "Grenzwerte: so einstellen, wie es die Prüfgrundlage verlangt."
   "{length} m of {section} mm² copper": "{length} m Kupfer mit {section} mm²"
+  "Supply cable of {element}, {cable}": "Anschlussleitung von {element}, {cable}"
   "{cable}: a cord of up to 1.5 mm² has its limit by its length.": "{cable}: Eine Anschlussleitung bis 1,5 mm² hat ihren Grenzwert nach der Länge."
   "{cable}: {conductor} for the conductor plus {contacts} for the contacts.": "{cable}: {conductor} für den Leiter und {contacts} für die Übergänge."
   "Proposed limit for {element}: {value}": "Vorgeschlagener Grenzwert für {element}: {value}"
