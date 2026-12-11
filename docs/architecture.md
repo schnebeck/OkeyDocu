@@ -1166,7 +1166,9 @@ Every card over the window and every page in a window of its own ends in the sam
 the main one last. Buttons stand side by side; only where the footer is too narrow they stack, in
 the same order, and the hint stands above them. The page windows (`ui/page_window.py`) close with
 “Close”, Esc or Ctrl+W; a field being edited is left first, so a page that stores a field when it
-is left keeps what was typed. The measuring window uses the same footer for Back and Next.
+is left keeps what was typed. “Close” is the last button of that one row: a page with buttons of
+its own for the foot puts them there in `fill_footer`, as the plan editor does with its test run and
+the state of saving. The measuring window uses the same footer for Back and Next.
 
 ## Photos and attachments
 
@@ -1318,6 +1320,16 @@ A test plan is a sequence of points: `check` (question with yes, no or skip), `m
 Settings → Test plans (`ui/plan_editor.py`). Changes save themselves; the name is one of them,
 and a double click on a plan in the list or F2 leads to its field (`ui/list_rename.py`). The test run
 (`ui/plan_test_run.py`) shows the plan in the wizard with a simulated instrument in a throwaway database.
+Adding, copying and deleting a plan lie in `ui/plan_editor_plans.py`, the points in
+`ui/plan_editor_points.py`.
+
+The form of a point (`ui/plan_step_form.py`) shows what its kind has, each field below its name and as
+wide as the column. A question has its title, the question as it is asked (`question`; left empty, the
+title is the question), how it is checked (`instructions`, one paragraph a line), the explanation (`text`)
+and the expected answer; a hint has heading and text; a measurement its title and measured quantity. Texts
+of several lines are blocks that share the height of the form. A shipped text is shown in the language of
+the program; left as shown, also line by line, it stays in the language it is kept in. What is left empty
+is not written into the plan.
 
 The instructions per measuring range belong to the instrument and lie with its driver
 (`devices/profitest_prime/instructions/`), one file per measuring function: rotary switch,

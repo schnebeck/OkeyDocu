@@ -99,11 +99,57 @@ def test_a_question_is_written_through_the_form(app, editor):
 def test_form_shows_only_what_a_kind_needs(editor):
     editor.new_plan()
     editor.add_step("note")
-    assert not editor.form.form.isRowVisible(editor.form.expected)
-    assert not editor.form.form.isRowVisible(editor.form.function)
+    form = editor.form
+    assert form.expected.isHidden() and form.function.isHidden() and form.question.isHidden()
+    assert not form.text.isHidden() and form.names[form.text].text() == "Text"
     editor.add_step("measure")
-    assert editor.form.form.isRowVisible(editor.form.function)
-    assert not editor.form.form.isRowVisible(editor.form.text)
+    assert not form.function.isHidden() and not form.names[form.function].isHidden()
+    assert form.text.isHidden() and form.names[form.text].isHidden()
+    editor.add_step("check")
+    shown = [field for field in (form.title, form.question, form.how, form.text, form.expected)
+             if not field.isHidden()]
+    assert len(shown) == 5
+
+
+def test_question_and_procedure_of_a_check_are_written_through_the_form(app, editor):
+    editor.new_plan()
+    editor.add_step("check")
+    form = editor.form
+    form.title.setText("Abdeckung")
+    form.title.textEdited.emit("Abdeckung")
+    form.question.setPlainText("Sind alle Abdeckungen vorhanden und fest?")
+    form.how.setPlainText("Rundgang um die Maschine.\n\n  An jeder Abdeckung ziehen. ")
+    step = stored(app, editor).steps[0]
+    assert step.question == "Sind alle Abdeckungen vorhanden und fest?"
+    assert step.instructions == ("Rundgang um die Maschine.", "An jeder Abdeckung ziehen.")
+    form.question.setPlainText("")
+    form.how.setPlainText("")
+    assert "question" not in editor.data["steps"][0]
+    assert "instructions" not in editor.data["steps"][0]
+
+
+def test_the_texts_a_shipped_question_has_are_shown_and_kept_in_their_own_language(app, editor):
+    rows = [editor.plans.item(i) for i in range(editor.plans.count())]
+    editor.plans.setCurrentItem(next(i for i in rows if i.data(ROW_ID) == "machine_inspection"))
+    editor.steps.setCurrentRow(0)
+    kept = dict(editor.data["steps"][0])
+    form = editor.form
+    assert form.question.toPlainText() == tr(kept["question"])
+    lines = form.how.toPlainText().splitlines()
+    assert lines == [tr(line) for line in kept["instructions"]]
+    form.how.setPlainText("\n".join([lines[0], "Eigener Absatz."]))
+    assert editor.data["steps"][0]["instructions"] == [kept["instructions"][0], "Eigener Absatz."]
+    assert editor.data["steps"][0]["question"] == kept["question"]
+
+
+def test_the_window_has_the_test_run_in_its_row_before_close(app, qtbot):
+    from okeydocu.ui.page_window import PageWindow
+    page = PlanEditorPage(app)
+    window = PageWindow(page, "Plans", 900, 600)
+    qtbot.addWidget(window)
+    assert window.footer.buttons == [page.run_button, window.close_button]
+    page.released.setChecked(True)
+    assert window.footer.hint.text() == tr("Saving …")
 
 
 def test_measuring_point_tells_if_there_is_an_instruction(editor):

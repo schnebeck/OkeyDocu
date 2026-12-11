@@ -6,8 +6,10 @@
 # SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Esc, Ctrl+W and the Close button leave the window. A field still being edited is left first,
-so a page that stores a field when it is left keeps what was typed."""
+"""Esc, Ctrl+W and the Close button leave the window. Close is the last button of the one row
+at the foot; a page with buttons of its own for that row puts them there in `fill_footer`.
+A field still being edited is left first, so a page that stores a field when it is left keeps
+what was typed."""
 
 from __future__ import annotations
 
@@ -29,6 +31,8 @@ class PageWindow(QWidget):
         self.setWindowTitle(f"{title} – {APP_NAME}")
         self.resize(width, height)
         self.footer = FooterBar()
+        if hasattr(page, "fill_footer"):
+            page.fill_footer(self.footer)  # the buttons of the page stand before Close
         self.close_button = self.footer.add(QPushButton(tr("Close")))
         self.close_button.clicked.connect(self.close)
         layout = QVBoxLayout(self)

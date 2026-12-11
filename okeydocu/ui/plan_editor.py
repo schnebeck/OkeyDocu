@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
-    QMessageBox,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -27,8 +26,10 @@ from ..campaign.plan import load_instructions, parse_plan
 from ..l10n import in_language, tr
 from .board import GutterSplitter
 from .common import ROW_ID, AppContext
+from .footer_bar import FooterBar
 from .list_rename import rename_from_list
-from .plan_editor_points import PlanEditorPoints, new_key
+from .plan_editor_plans import PlanEditorPlans
+from .plan_editor_points import PlanEditorPoints
 from .plan_step_form import PlanStepForm, kept
 from .plan_test_run import PlanTestRun
 from .steady_text import SteadyText
@@ -37,7 +38,7 @@ from .template_editor import TemplateEditor
 SAVE_DELAY_MS = 300
 
 
-class PlanEditorPage(PlanEditorPoints, QWidget):
+class PlanEditorPage(PlanEditorPlans, PlanEditorPoints, QWidget):
     """Every change is saved by itself. Campaigns keep the copy they got, so nothing can break."""
 
     def __init__(self, app: AppContext):
@@ -110,15 +111,11 @@ class PlanEditorPage(PlanEditorPoints, QWidget):
         self.form.changed.connect(self._step_edited)
         self.run_button = QPushButton(tr("Test run …"))
         self.run_button.clicked.connect(self.test_run)
-        self.state = QLabel()
-        bottom = QHBoxLayout()
-        bottom.addWidget(self.state, 1)
-        bottom.addWidget(self.run_button)
+        self.state = QLabel()  # stands in until the window around the page gives its own
         right = QWidget()
         right_layout = QVBoxLayout(right)
         right_layout.addWidget(self.form)
-        right_layout.addStretch()
-        right_layout.addLayout(bottom)
+        self.form.layout().setContentsMargins(0, 0, 0, 0)
 
         splitter = GutterSplitter(objectName="plan-editor")
         for widget in (left, middle, right):
@@ -128,7 +125,16 @@ class PlanEditorPage(PlanEditorPoints, QWidget):
         splitter.setSizes([230, 440, 500])
         layout = QVBoxLayout(self)
         layout.addWidget(splitter)
+        # The fields end where the window's row of buttons ends: it keeps the margin there.
+        inside = left_layout.contentsMargins()  # of a widget within another, as the page is
+        for inner in (layout, right_layout):
+            inner.setContentsMargins(inside.left(), inside.top(), 0, inside.bottom())
         self.refresh()
+
+    def fill_footer(self, footer: FooterBar) -> None:
+        """The row of the window around the page: how saving stands, the test run, Close."""
+        self.state = footer.hint
+        footer.add(self.run_button)
 
     # Plans ---------------------------------------------------------------
 
@@ -166,43 +172,6 @@ class PlanEditorPage(PlanEditorPoints, QWidget):
             widget.setEnabled(self.data is not None)
         self.state.setText("")
         self._fill_steps(0)
-
-    def _write(self, data: dict) -> None:
-        body = yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
-        self.app.db.save_plan(data["key"], data["title"], body)
-
-    def new_plan(self) -> None:
-        self.save()
-        data = {"key": new_key("plan"), "title": tr("New test plan"), "released": False,
-                "steps": []}
-        self._write(data)
-        self.refresh(data["key"])
-        self.rename_plan()
-
-    def rename_plan(self) -> None:
-        # The name ready to be typed over; it is saved like every other change.
-        if self.data is not None:
-            self.title.setFocus()
-            self.title.selectAll()
-
-    def copy_plan(self) -> None:
-        self.save()
-        title = tr("{title} (copy)", title=self.data["title"])
-        data = {**self.data, "key": new_key("plan"), "title": title, "released": False}
-        self._write(data)
-        self.refresh(data["key"])
-
-    def delete_plan(self) -> None:
-        answer = QMessageBox.question(
-            self, tr("Delete test plan"),
-            tr("Delete “{title}”? Campaigns keep their copy of the points.",
-               title=self.data["title"]),
-        )
-        if answer == QMessageBox.StandardButton.Yes:
-            self._saving.stop()
-            self.app.db.delete_plan(self.data["key"])
-            self.data = None
-            self.refresh()
 
     # Saving --------------------------------------------------------------
 

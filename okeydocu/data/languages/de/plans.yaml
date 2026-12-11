@@ -25,6 +25,9 @@ texts:
   Title: Titel
   Heading: Überschrift
   Explanation: Erläuterung
+  How it is checked: Durchführung
+  "Empty: the title is the question.": "Leer: Der Titel ist die Frage."
+  One paragraph a line.: Je Zeile ein Absatz.
   Text: Text
   "Yes": Ja
   "No": Nein
