@@ -1466,3 +1466,19 @@ Expired certificates and pure encryption certificates are rejected.
 
 An e-mail certificate gives a technically valid signature. Whether a PDF program shows it as
 trustworthy depends on whether it trusts the issuer.
+
+## Packaging
+
+`packaging/flatpak/` holds a Flatpak that runs on any distribution: the KDE runtime brings Qt
+with the Breeze style, the PySide base application of Flathub the Python binding built against
+that Qt, and `python-deps.yaml` every other package as a wheel with address and checksum, so the
+build needs no network. `tools/flatpak-deps.py` writes that file from the dependencies of
+`pyproject.toml` in the versions `requirements.txt` pins; `tests/test_flatpak.py` fails when the
+two drift apart. `tools/flatpak-build.sh` builds the application and packs it into one file,
+`dist/OkeyDocu.flatpak`.
+
+Inside the sandbox the windows belong to the desktop entry named after the application id
+(`desktop_name` in `__main__.py`), and the data lies below `XDG_DATA_HOME`, which the sandbox
+points at its own folder. The sandbox reaches the display and the key ring of the desktop, which
+holds the key of the seal. It reaches no measuring instrument, no Bluetooth and no certificate
+store; the launcher therefore offers the test projects with their simulated instruments as actions.

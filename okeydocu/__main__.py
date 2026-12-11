@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import os
 import signal
 import sys
 
@@ -61,6 +62,12 @@ def program_icon():
     return QIcon(str(resources.files("okeydocu") / "data" / "icons" / "okeydocu.svg"))
 
 
+def desktop_name() -> str:
+    """The name of the desktop entry the windows belong to: inside a Flatpak that is the
+    application id, which the sandbox names."""
+    return os.environ.get("FLATPAK_ID") or "okeydocu"
+
+
 def options(arguments: list[str]):
     """What the command line asks for beyond the options Qt takes."""
     import argparse
@@ -88,7 +95,7 @@ def main() -> int:
         testprojects.enter(asked.testproject, asked.fresh)
     application = QApplication(sys.argv)
     application.setApplicationName(APP_NAME)
-    application.setDesktopFileName("okeydocu")
+    application.setDesktopFileName(desktop_name())
     application.setWindowIcon(program_icon())
     # An orderly exit lets instrument drivers leave Push/Print. A signal that comes while the
     # program is still starting quits it as soon as the event loop runs.

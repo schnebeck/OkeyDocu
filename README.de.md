@@ -373,6 +373,24 @@ verstellen, die letzte Station einer Anleitung löst eine Messung aus.
 Kampagne zur Geräuschemission, gemessen mit abgelesenem Schallpegelmesser und Kalibrator. Ein
 Projekt bleibt über Programmstarts hinweg erhalten; `--fresh` setzt es zurück.
 
+### Als Flatpak
+
+Ein Flatpak läuft auf jeder Distribution mit Flatpak, gleich welches Python und welches Qt sie
+mitbringt: Die KDE-Laufzeit liefert Qt samt Plasma-Stil, das Paket alles Übrige.
+
+    tools/flatpak-build.sh --install
+    flatpak run io.github.schnebeck.OkeyDocu --testproject prime
+
+Das Skript braucht `flatpak-builder`, holt Laufzeit und SDK von Flathub und erzeugt eine einzelne
+Datei zum Weitergeben, `dist/OkeyDocu.flatpak`; auf einem anderen Rechner installiert sie
+`flatpak install --user dist/OkeyDocu.flatpak`. Der Starter bietet beide Beispielprojekte in
+seinem Menü an.
+
+Die Sandbox dieses Pakets erreicht nur die Anzeige und den Schlüsselbund: kein Messgerät über
+USB oder Bluetooth und keinen Zertifikatsspeicher zum Signieren eines Protokolls. Es ist das
+Paket zum Ausprobieren mit simulierten Messgeräten; zum Messen dient die Installation oben. Die
+Daten liegen in `~/.var/app/io.github.schnebeck.OkeyDocu/data/OkeyDocu`.
+
 ## Tests
 
     .venv/bin/python -m pytest

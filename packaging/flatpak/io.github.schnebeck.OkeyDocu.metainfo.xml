@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OkeyDocu - packaging/flatpak/io.github.schnebeck.OkeyDocu.metainfo.xml
+  What software centres show about the program.
+
+  SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
+  SPDX-License-Identifier: FSFAP
+-->
+<component type="desktop-application">
+  <id>io.github.schnebeck.OkeyDocu</id>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>OkeyDocu</name>
+  <summary>Field testing and documentation on the go</summary>
+  <summary xml:lang="de">Prüfen und Dokumentieren vor Ort</summary>
+  <developer id="io.github.schnebeck">
+    <name>Thorsten Schnebeck</name>
+  </developer>
+  <description>
+    <p>OkeyDocu is for the people who test machines and electrical installations and have to
+      show that they did. The measuring instruments stay in their hands; OkeyDocu is the laptop
+      at their side. Every reading lands in the right place of the installation the moment it
+      is taken, and the test report comes together while the work is still being done.</p>
+    <p xml:lang="de">OkeyDocu unterstützt alle, die Maschinen und elektrische Anlagen prüfen und
+      das nachweisen müssen. Die Messgeräte bleiben in ihrer Hand, OkeyDocu läuft auf dem Laptop
+      daneben. Jeder Messwert wird im Moment der Messung dem richtigen Teil der Anlage
+      zugeordnet, und das Prüfprotokoll entsteht während der Prüfung statt im Nachgang.</p>
+    <p>A measurement is guided step by step on a drawing of the instrument. Photos find their
+      measurement by the time they were shot, and a finished test can serve as the template for
+      the next one.</p>
+    <p xml:lang="de">Durch jede Messung führt eine Anleitung Schritt für Schritt an einer
+      Zeichnung des Messgeräts. Fotos finden ihre Messung über die Aufnahmezeit, und eine
+      abgeschlossene Prüfung kann als Vorlage für die nächste dienen.</p>
+    <p>This package runs in a sandbox without access to measuring instruments. The example
+      projects in the menu of the launcher work with simulated instruments and invented
+      data.</p>
+    <p xml:lang="de">Dieses Paket läuft in einer Sandbox ohne Zugriff auf Messgeräte. Die
+      Beispielprojekte im Menü des Starters arbeiten mit simulierten Messgeräten und erfundenen
+      Daten.</p>
+    <p>Testing electrical installations and machines can kill and is for electrically skilled
+      persons only. OkeyDocu is free software and comes without any warranty.</p>
+    <p xml:lang="de">Messen und Prüfen an elektrischen Anlagen und Maschinen ist
+      lebensgefährlich und Elektrofachkräften vorbehalten. OkeyDocu ist freie Software ohne jede
+      Gewährleistung.</p>
+  </description>
+  <launchable type="desktop-id">io.github.schnebeck.OkeyDocu.desktop</launchable>
+  <url type="homepage">https://github.com/schnebeck/OkeyDocu</url>
+  <url type="bugtracker">https://github.com/schnebeck/OkeyDocu/issues</url>
+  <url type="vcs-browser">https://github.com/schnebeck/OkeyDocu</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The overview: campaigns, master data, plans and templates</caption>
+      <caption xml:lang="de">Die Übersicht: Kampagnen, Stammdaten, Pläne und Vorlagen</caption>
+      <image>https://raw.githubusercontent.com/schnebeck/OkeyDocu/main/docs/images/overview.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A campaign with its structure, readings and open points</caption>
+      <caption xml:lang="de">Eine Kampagne mit Struktur, Messwerten und offenen Punkten</caption>
+      <image>https://raw.githubusercontent.com/schnebeck/OkeyDocu/main/docs/images/campaign.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Office</category>
+    <category>Engineering</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>

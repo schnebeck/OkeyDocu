@@ -1,0 +1,29 @@
+# OkeyDocu - packaging/flatpak/io.github.schnebeck.OkeyDocu.desktop
+# Launcher of the Flatpak; its actions open the example projects with simulated instruments.
+#
+# SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[Desktop Entry]
+Type=Application
+Name=OkeyDocu
+GenericName=Test reports
+GenericName[de]=Prüfprotokolle
+Comment=Guided measurement campaigns and test reports
+Comment[de]=Geführte Messkampagnen und Prüfprotokolle
+Exec=okeydocu
+Icon=io.github.schnebeck.OkeyDocu
+Terminal=false
+Categories=Office;Engineering;
+StartupWMClass=okeydocu
+Actions=prime;noise;
+
+[Desktop Action prime]
+Name=Example project: installation tester
+Name[de]=Beispielprojekt: Installationstester
+Exec=okeydocu --testproject prime
+
+[Desktop Action noise]
+Name=Example project: noise emission
+Name[de]=Beispielprojekt: Geräuschemission
+Exec=okeydocu --testproject pce

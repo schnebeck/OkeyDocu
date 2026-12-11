@@ -353,6 +353,23 @@ drawn dial turns the switch, and the last station of a guide has a button that m
 of noise emission under way, measured with a sound level meter and its calibrator read by eye. A
 project is kept from start to start; `--fresh` begins it anew.
 
+### As a Flatpak
+
+A Flatpak runs on any distribution that has Flatpak, whatever Python and Qt it ships: the KDE
+runtime brings Qt with the Plasma style, the package the rest.
+
+    tools/flatpak-build.sh --install
+    flatpak run io.github.schnebeck.OkeyDocu --testproject prime
+
+The script needs `flatpak-builder`, takes runtime and SDK from Flathub and leaves one file to
+pass on, `dist/OkeyDocu.flatpak`; `flatpak install --user dist/OkeyDocu.flatpak` installs it on
+another computer. The launcher offers both example projects in its menu.
+
+The sandbox of this package reaches the display and the key ring, nothing else: no measuring
+instrument over USB or Bluetooth and no certificate store for signing a report. It is the
+package to try the program with its simulated instruments; measuring needs the installation
+above. Its data is kept in `~/.var/app/io.github.schnebeck.OkeyDocu/data/OkeyDocu`.
+
 ## Tests
 
     .venv/bin/python -m pytest

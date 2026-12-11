@@ -1,0 +1,73 @@
+# OkeyDocu - packaging/flatpak/io.github.schnebeck.OkeyDocu.yaml
+# Flatpak of OkeyDocu. The KDE runtime brings Qt with the Breeze style, the PySide base
+# application the Python binding built against that Qt, and python-deps.yaml the rest.
+# tools/flatpak-build.sh builds it and packs the bundle.
+#
+# The sandbox reaches the display and the key ring that holds the key of the seal, nothing
+# else: no measuring instrument, no Bluetooth, no certificate store. Files come in and go out
+# through the file dialog of the desktop.
+#
+# SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+id: io.github.schnebeck.OkeyDocu
+runtime: org.kde.Platform
+runtime-version: "6.11"
+sdk: org.kde.Sdk
+base: io.qt.PySide.BaseApp
+base-version: "6.11"
+command: okeydocu
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --talk-name=org.freedesktop.secrets
+
+build-options:
+  env:
+    BASEAPP_DISABLE_NUMPY: "1"
+
+# Of the browser engine in the base application only QtPdf is used. The engine itself, the
+# generator of the binding with its compiler libraries and PyOpenGL stay out of the package.
+cleanup-commands:
+  - /app/cleanup-BaseApp.sh
+  - rm -rf /app/lib/${FLATPAK_ARCH}-linux-gnu/libQt6WebEngine*
+    /app/lib/${FLATPAK_ARCH}-linux-gnu/libQt6WebView*
+  - rm -rf /app/bin/QtWebEngineProcess /app/lib/libexec /app/resources /app/translations
+    /app/qtwebengine_dictionaries /app/share/locale
+  - rm -rf /app/lib/qml/QtWebEngine /app/lib/qml/QtWebView /app/lib/plugins/webview
+  - rm -rf /app/lib/python3.13/site-packages/PySide6/QtWebEngine*
+    /app/lib/python3.13/site-packages/PySide6/QtWebView*
+  - rm -rf /app/lib/libLLVM* /app/lib/libclang* /app/bin/shiboken6*
+    /app/lib/python3.13/site-packages/shiboken6_generator*
+  - rm -rf /app/lib/python3.13/site-packages/OpenGL
+    /app/lib/python3.13/site-packages/pyopengl-*
+
+modules:
+  - python-deps.yaml
+
+  - name: okeydocu
+    buildsystem: simple
+    build-commands:
+      - pip3 install --no-index --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .
+      - install -Dm644 packaging/flatpak/${FLATPAK_ID}.desktop
+        ${FLATPAK_DEST}/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm644 packaging/flatpak/${FLATPAK_ID}.metainfo.xml
+        ${FLATPAK_DEST}/share/metainfo/${FLATPAK_ID}.metainfo.xml
+      - install -Dm644 okeydocu/data/icons/okeydocu.svg
+        ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/${FLATPAK_ID}.svg
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - .git
+          - .venv
+          - build
+          - dist
+          - docs
+          - dumps
+          - for_Linux
+          - okeydocu.egg-info
+          - tests
