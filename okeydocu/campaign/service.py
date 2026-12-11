@@ -43,6 +43,7 @@ from .report_choice import ReportChoiceMixin
 from .carry_over import CarryOverMixin
 from .instrument_history import InstrumentHistoryMixin
 from .instruments import InstrumentsMixin
+from .list_places import ListPlaceMixin
 from .measuring_tasks import TaskMixin
 from .photo_proxies import ProxyMixin
 from .photo_values import PhotoMixin
@@ -104,7 +105,7 @@ class CampaignService(
     RepeatCheckMixin, PhotoMarkMixin, ProxyMixin, CarryOverMixin, InstrumentHistoryMixin,
     TemplateMixin, TemplateUseMixin, TemplateLearningMixin, ElementOrderMixin, PhotoPlaceMixin,
     ReportChoiceMixin, InstrumentsMixin, AreasMixin, SiteChoiceMixin, TaskMixin,
-    PlanReleaseMixin,
+    PlanReleaseMixin, ListPlaceMixin,
 ):
     def __init__(self, db: Database, archive_root: Path, key_store: KeyStore | None = None):
         self.db = db

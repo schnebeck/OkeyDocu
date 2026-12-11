@@ -73,6 +73,7 @@ class CampaignPage(CampaignDisplay, CampaignStatus, CampaignEdge, CampaignAction
         self.structure_panel = StructurePanel(app)
         self.structure = self.structure_panel.tree
         self.structure.measurement_source = self.values.table
+        self.structure.lists_shown = True
         self.place_targets: dict[int, int | None] = {}  # where new readings of a campaign go
         self.reports = CampaignReports(app)
         self.side = SidePanel()
@@ -163,6 +164,7 @@ class CampaignPage(CampaignDisplay, CampaignStatus, CampaignEdge, CampaignAction
         self.closing.report_button.clicked.connect(self.make_report)
         self.structure.chosen.connect(self._place_chosen)
         self.structure.changed.connect(self._data_changed)
+        self.structure.list_removal.connect(self.remove_plan)
         self.structure_panel.actions.properties_requested.connect(self._edit_element)
         self.place.properties_requested.connect(self._edit_element)
         self.place_files.changed.connect(self.changed)

@@ -83,9 +83,11 @@ class PlanStepMixin:
         ]
         if comment:
             values.append(ResultValue("note", N_("Remark"), Quantity(raw=comment)))
+        home = self.step_home(row, step)  # the answer names the element it is booked at
+        root = self.campaign(row["campaign_id"])["asset_id"]
         measurement_id = self.add_measurement(
             row["campaign_id"], SIGHT_CHECK_FUNCTION, values, verdict=verdict, step_id=step_id,
-            asset_id=step.asset_id,
+            asset_id=home, location=self.place_path(home, root) if home is not None else "",
         )
         self.db.execute("UPDATE steps SET status='done', note='' WHERE id=?", step_id)
         self.took_point(row, step, measurement_id)

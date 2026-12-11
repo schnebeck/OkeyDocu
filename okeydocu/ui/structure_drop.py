@@ -20,6 +20,12 @@ from .photo_to_place import place_photo
 
 Position = QAbstractItemView.DropIndicatorPosition
 UNPLACED = -1  # the item for measurements booked onto no element
+LIST = -2  # an item for a test plan of the campaign, below the element its entries are at
+
+
+def is_element(row_id) -> bool:
+    """Whether an item of the tree stands for an element of the structure."""
+    return row_id is not None and row_id >= 0
 FILES_MIME = "text/uri-list"
 
 
@@ -53,7 +59,7 @@ class StructureDrop:
     def dragMoveEvent(self, event) -> None:
         super().dragMoveEvent(event)
         target = self.itemAt(event.position().toPoint())
-        valid = target is not None and target.data(0, ROW_ID) != UNPLACED
+        valid = target is not None and is_element(target.data(0, ROW_ID))
         if target is None and event.source() is self and self.customer_id is not None:
             valid = True  # onto the empty area: to the top of the customer
         elif valid and event.source() is self:
@@ -63,7 +69,7 @@ class StructureDrop:
     def dropEvent(self, event) -> None:
         target = self.itemAt(event.position().toPoint())
         to_top = target is None and event.source() is self and self.customer_id is not None
-        if not to_top and (target is None or target.data(0, ROW_ID) == UNPLACED):
+        if not to_top and (target is None or not is_element(target.data(0, ROW_ID))):
             event.ignore()
             return
         target_id = None if to_top else target.data(0, ROW_ID)
@@ -82,7 +88,12 @@ class StructureDrop:
             event.setDropAction(Qt.DropAction.CopyAction)
             event.accept()
             return
-        if event.source() is self and self._loose_dragged():
+        moved = self.chosen_list() if event.source() is self else None
+        if moved is not None:
+            if self.bookable and target_id not in (None, moved.asset_id):
+                self._apply(lambda: self.app.service.move_list(
+                    self.campaign_id, moved.block, moved.asset_id, target_id))
+        elif event.source() is self and self._loose_dragged():
             if self.bookable and target_id is not None:
                 ids = self.app.service.unplaced_measurements(self.campaign_id)
                 self._apply(lambda: self.app.service.move_measurements(ids, target_id))

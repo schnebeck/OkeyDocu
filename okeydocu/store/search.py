@@ -56,6 +56,8 @@ class MeasurementFilter:
     unplaced: bool = False  # only measurements booked onto no element
     campaign_id: int | None = None
     step_id: int | None = None
+    step_ids: tuple[int, ...] = ()  # of any of these steps, such as those of one test plan
+    at_id: int | None = None  # booked at this very element
     function: str | None = None
     verdict: str | None = None
     date_from: date | None = None
@@ -101,6 +103,12 @@ def search_measurements(db: Database, query: MeasurementFilter, limit: int = 100
     if query.step_id is not None:
         where.append("m.step_id = ?")
         args.append(query.step_id)
+    if query.step_ids:
+        where.append(f"m.step_id IN ({','.join('?' * len(query.step_ids))})")
+        args.extend(query.step_ids)
+    if query.at_id is not None:
+        where.append("m.asset_id = ?")
+        args.append(query.at_id)
     if query.function:
         where.append("m.function = ?")
         args.append(query.function)

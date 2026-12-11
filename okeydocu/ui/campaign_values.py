@@ -49,6 +49,7 @@ class CampaignValues(CampaignPoints, MeasurementView):
         self.campaign_id: int | None = None
         self.point_id: int | None = None
         self.unplaced = False  # only what is booked onto no element
+        self.of_list: dict = {}  # the steps of a test plan and the element its row stands at
         self.step_id: int | None = None
         self.in_plan = False  # a plan is being run: readings typed by hand go to its step
         self.manual_action, self.manual_button = self._action(
@@ -132,15 +133,21 @@ class CampaignValues(CampaignPoints, MeasurementView):
             for control in (self.find, self.defects_button):
                 control.blockSignals(False)
         self.campaign_id = campaign_id
-        self.point_id, self.unplaced = None, False
+        self.point_id, self.unplaced, self.of_list = None, False, {}
         self.refresh()
 
     def show_point(self, asset_id: int | None) -> None:
-        self.point_id, self.unplaced = asset_id, False
+        self.point_id, self.unplaced, self.of_list = asset_id, False, {}
         self.refresh()
 
     def show_unplaced(self) -> None:
-        self.point_id, self.unplaced = None, True
+        self.point_id, self.unplaced, self.of_list = None, True, {}
+        self.refresh()
+
+    def show_list(self, step_ids: tuple[int, ...], asset_id: int) -> None:
+        """What a test plan has booked at one element."""
+        self.point_id, self.unplaced = None, False
+        self.of_list = {"step_ids": step_ids, "at_id": asset_id}
         self.refresh()
 
     def show_step(self, step_id: int | None) -> None:
@@ -173,6 +180,7 @@ class CampaignValues(CampaignPoints, MeasurementView):
         return MeasurementFilter(
             text=self.find.text().strip(),
             campaign_id=self.campaign_id, point_id=self.point_id, unplaced=self.unplaced,
+            **self.of_list,
             verdict=Verdict.FAILED.value if self.defects_button.isChecked() else None,
         )
 

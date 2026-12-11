@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+from ..campaign.list_places import ListAt
 from ..campaign.setting_check import SettingCheck
 from .element_form import ElementOverlay
 from .structure_tree import UNPLACED
@@ -22,6 +23,10 @@ class CampaignPlaces:
         if asset_id == UNPLACED:
             self.values.show_unplaced()
             self.place.show_element(None, None, False)
+            return
+        if isinstance(asset_id, ListAt):  # a test plan: what it has at the element it is at
+            self.values.show_list(asset_id.block.step_ids, asset_id.asset_id)
+            self._show_place(asset_id.asset_id)
             return
         self.place_targets[self.campaign_id] = asset_id
         self.values.show_point(asset_id)

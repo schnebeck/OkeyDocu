@@ -26,6 +26,8 @@ texts:
   Count: Anzahl
   No location: Ohne Ort
   Measurements booked onto no element.: Messungen ohne Element.
+  Test plan of this campaign.: Messplan dieser Kampagne.
+  Drag it onto an element to book its entries there.: Auf ein Element ziehen, um seine Einträge dort zu buchen.
   Drag this row onto an element to book them all there.: Diese Zeile auf ein Element ziehen, um alle dort zu buchen.
   "Identifier: {identifier}": "Kennung: {identifier}"
   "Last inspection: {before} measurements here, this inspection: {now}": "Letzte Prüfung: {before} Messungen hier, diese Prüfung: {now}"

@@ -92,6 +92,15 @@ What is booked onto no element stands in the row “No location” below the str
 are dragged from there onto an element, and in an open campaign the row itself is dragged onto one to
 book all it holds there (`ui/structure_drop.py`).
 
+A test plan assigned to a campaign lies at an element (`campaign/list_places.py`): the installation the
+campaign tests, until it is moved. A step that names no element of its own is at home there, and its
+answer is booked there and names that place. Readings follow the element chosen while measuring. In the
+tree of the campaign a plan stands below its home and below every element it has entries at, after the
+elements there, with the number of those entries (`ui/structure_lists.py`). It is no element: it belongs
+to the campaign, is chosen to see its entries in the table, dragged onto another element to move them
+and the home of its steps, and removed from its menu or with Delete, together with what it holds. A tree
+that only picks a place, as in the measuring window, shows no plans.
+
 An inspection becomes due when, since the closing of the last campaign at an element, its
 interval (its own or that of the kind) has run out, 30 days in advance. A closed campaign
 with defects waits for a follow-up until a campaign refers to it through `follows_id`

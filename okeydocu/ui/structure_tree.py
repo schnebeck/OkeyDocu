@@ -17,8 +17,9 @@ from ..store import CampaignClosed
 from ..l10n import tr
 from .common import ROW_ID, AppContext, show_error
 from .dashboard_card import TODO
-from .kind_catalog import UNPLACED_ICON, KindCatalog, element_icon
-from .structure_drop import UNPLACED, StructureDrop
+from .kind_catalog import KindCatalog
+from .structure_drop import LIST, UNPLACED, StructureDrop, is_element
+from .structure_lists import AT, StructureLists
 
 __all__ = ["UNPLACED", "StructureTree"]
 
@@ -28,12 +29,14 @@ def _count_text(now: int, then: int) -> str:
     return f"{now} / {then}" if then else (str(now) if now else "")
 
 
-class StructureTree(StructureDrop, QTreeWidget):
+class StructureTree(StructureLists, StructureDrop, QTreeWidget):
     """Dropping elements moves them; dropping rows of the measurement table books them here;
     a dropped photo lies at the element as a picture."""
 
-    chosen = Signal(object)  # an element, None for the whole installation, or UNPLACED
+    # An element, None for the whole installation, UNPLACED, or the ListAt of a test plan.
+    chosen = Signal(object)
     changed = Signal()
+    list_removal = Signal(object)  # the PlanBlock of the test plan to be removed
 
     def __init__(self, app: AppContext):
         super().__init__()
@@ -42,6 +45,7 @@ class StructureTree(StructureDrop, QTreeWidget):
         self.customer_id: int | None = None  # set when a whole customer is shown, without root
         self.campaign_id: int | None = None
         self.bookable = False  # measurements may move: the campaign is open
+        self.lists_shown = False  # the test plans of the campaign stand among the elements
         self.measurement_source = None
         self.items: dict[int, QTreeWidgetItem] = {}
         self.collapsed: set[int] = set()
@@ -112,18 +116,8 @@ class StructureTree(StructureDrop, QTreeWidget):
             self.addTopLevelItem(top)
             self._add(top, row["id"], below, catalog, counts, before)
             self._dim(top, counts, before)
-        if counts.get(None):
-            loose = QTreeWidgetItem([tr("No location"), str(counts[None])])
-            loose.setIcon(0, element_icon(UNPLACED_ICON))
-            loose.setData(0, ROW_ID, UNPLACED)
-            tip = tr("Measurements booked onto no element.")
-            flags = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
-            if self.bookable:  # the row takes all of them along
-                tip += " " + tr("Drag this row onto an element to book them all there.")
-                flags |= Qt.ItemFlag.ItemIsDragEnabled
-            loose.setToolTip(0, tip)
-            loose.setFlags(flags)
-            self.addTopLevelItem(loose)
+        self._add_lists()
+        self._add_loose(counts.get(None, 0))
         for asset_id, item in self.items.items():
             item.setExpanded(asset_id not in self.collapsed)
 
@@ -157,7 +151,8 @@ class StructureTree(StructureDrop, QTreeWidget):
         """Returns the branch totals of this campaign and the last one. An element with others
         below counts its whole branch; branches without a measurement step back."""
         asset_id = item.data(0, ROW_ID)
-        below = [self._dim(item.child(i), counts, before) for i in range(item.childCount())]
+        below = [self._dim(item.child(i), counts, before) for i in range(item.childCount())
+                 if is_element(item.child(i).data(0, ROW_ID))]
         here, then_here = counts.get(asset_id, 0), before.get(asset_id, 0)
         now = here + sum(n for n, _ in below)
         then = then_here + sum(t for _, t in below)
@@ -180,7 +175,7 @@ class StructureTree(StructureDrop, QTreeWidget):
 
     def selected_ids(self) -> list[int]:
         return [item.data(0, ROW_ID) for item in self.selectedItems()
-                if item.data(0, ROW_ID) != UNPLACED]
+                if is_element(item.data(0, ROW_ID))]
 
     def select(self, asset_id) -> None:
         item = self.items.get(asset_id) if asset_id != UNPLACED else next(
@@ -192,12 +187,15 @@ class StructureTree(StructureDrop, QTreeWidget):
 
     def _chosen(self, item) -> None:
         asset_id = item.data(0, ROW_ID) if item is not None else None
+        if asset_id == LIST:
+            self.chosen.emit(item.data(0, AT))
+            return
         self.chosen.emit(None if asset_id == self.root_id else asset_id)
 
     # Changing ------------------------------------------------------------
 
     def _renamed(self, item: QTreeWidgetItem, column: int) -> None:
-        if self._filling or column != 0 or item.data(0, ROW_ID) == UNPLACED:
+        if self._filling or column != 0 or not is_element(item.data(0, ROW_ID)):
             return
         asset_id = item.data(0, ROW_ID)
         if item.text(0) == self.app.db.asset(asset_id)["name"]:

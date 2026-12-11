@@ -16,7 +16,8 @@ from ..l10n import plural, tr
 from .common import ROW_ID
 from .kind_catalog import KindCatalog
 from .structure_cleanup import CleanupOverlay
-from .structure_tree import UNPLACED, StructureTree
+from .structure_drop import is_element
+from .structure_tree import StructureTree
 
 UP, DOWN = "Ctrl+Up", "Ctrl+Down"
 
@@ -54,13 +55,23 @@ class StructureActions(QObject):
 
     def _target(self) -> int | None:
         current = self.tree.current_id()
-        return self.tree.root_id if current in (None, UNPLACED) else current
+        return current if is_element(current) else self.tree.root_id
+
+    def list_menu(self) -> QMenu | None:
+        """What can be done with the test plan whose row is chosen, in an open campaign."""
+        found = self.tree.chosen_list()
+        if found is None or not self.tree.bookable:
+            return None
+        menu = QMenu(self.tree)
+        menu.addAction(QIcon.fromTheme("edit-delete"), tr("Remove \u2026"),
+                       lambda: self.tree.list_removal.emit(found.block))
+        return menu
 
     def menu(self) -> QMenu:
         catalog = KindCatalog(self.app.db)
         menu = QMenu(self.tree)
         selected = self.tree.selected_ids()
-        single = len(selected) <= 1 and self.tree.current_id() != UNPLACED
+        single = len(selected) <= 1 and is_element(self.tree.current_id())
         kind_menu(menu.addMenu(QIcon.fromTheme("list-add"), tr("New element below")), catalog,
                   self.new_element)
         if single and self.tree.current_id() is not None:
@@ -86,8 +97,14 @@ class StructureActions(QObject):
         return menu
 
     def _show_menu(self, position) -> None:
-        if self.tree.root_id is not None or self.tree.customer_id is not None:
-            self.menu().exec(self.tree.viewport().mapToGlobal(position))
+        if self.tree.chosen_list() is not None:
+            menu = self.list_menu()
+        elif self.tree.root_id is not None or self.tree.customer_id is not None:
+            menu = self.menu()
+        else:
+            menu = None
+        if menu is not None:
+            menu.exec(self.tree.viewport().mapToGlobal(position))
 
     def _new_at_cursor(self) -> None:
         catalog = KindCatalog(self.app.db)
@@ -114,7 +131,7 @@ class StructureActions(QObject):
         """The element chosen, if it has a place among siblings here: never the installation
         a campaign shows."""
         current = self.tree.current_id()
-        return None if current in (None, UNPLACED, self.tree.root_id) else current
+        return current if is_element(current) and current != self.tree.root_id else None
 
     def shift(self, offset: int) -> None:
         asset_id = self._movable()
@@ -135,7 +152,7 @@ class StructureActions(QObject):
 
     def rename(self) -> None:
         item = self.tree.currentItem()
-        if item is not None and item.data(0, ROW_ID) != UNPLACED:
+        if item is not None and is_element(item.data(0, ROW_ID)):
             self.tree.editItem(item, 0)
 
     def _rebuilt_with(self, asset_id: int, edit: bool = False) -> None:
@@ -147,6 +164,9 @@ class StructureActions(QObject):
 
     def delete(self) -> None:
         chosen = [i for i in self.tree.selected_ids() if i != self.tree.root_id]
+        found = self.tree.chosen_list()
+        if found is not None and self.tree.bookable:
+            self.tree.list_removal.emit(found.block)  # a test plan goes with what it holds
         if not chosen:
             return
         for asset_id in chosen:
