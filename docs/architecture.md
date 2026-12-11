@@ -98,8 +98,11 @@ answer is booked there and names that place. Readings follow the element chosen 
 tree of the campaign a plan stands below its home and below every element it has entries at, after the
 elements there, with the number of those entries (`ui/structure_lists.py`). It is no element: it belongs
 to the campaign, is chosen to see its entries in the table, dragged onto another element to move them
-and the home of its steps, and removed from its menu or with Delete, together with what it holds. A tree
-that only picks a place, as in the measuring window, shows no plans.
+and the home of its steps, and removed from its menu or with Delete, together with what it holds. The
+reports filed for an ended campaign stand at the foot of the installation they speak of, the latest
+first, each named by the moment it was made; a double-click or its menu opens the file, the menu also
+saves a copy where the user wants it, and choosing one shows the whole installation. A tree that only picks a place, as in the measuring window, shows
+neither plans nor reports.
 
 An inspection becomes due when, since the closing of the last campaign at an element, its
 interval (its own or that of the kind) has run out, 30 days in advance. A closed campaign

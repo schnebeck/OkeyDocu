@@ -99,6 +99,8 @@ class StructureActions(QObject):
     def _show_menu(self, position) -> None:
         if self.tree.chosen_list() is not None:
             menu = self.list_menu()
+        elif self.tree.chosen_report() is not None:
+            menu = self.tree.report_menu()
         elif self.tree.root_id is not None or self.tree.customer_id is not None:
             menu = self.menu()
         else:

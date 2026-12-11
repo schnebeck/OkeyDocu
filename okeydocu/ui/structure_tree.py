@@ -18,7 +18,7 @@ from ..l10n import tr
 from .common import ROW_ID, AppContext, show_error
 from .dashboard_card import TODO
 from .kind_catalog import KindCatalog
-from .structure_drop import LIST, UNPLACED, StructureDrop, is_element
+from .structure_drop import LIST, REPORT, UNPLACED, StructureDrop, is_element
 from .structure_lists import AT, StructureLists
 
 __all__ = ["UNPLACED", "StructureTree"]
@@ -37,6 +37,8 @@ class StructureTree(StructureLists, StructureDrop, QTreeWidget):
     chosen = Signal(object)
     changed = Signal()
     list_removal = Signal(object)  # the PlanBlock of the test plan to be removed
+    report_opened = Signal(int)  # the id of the filed report to be shown
+    report_saved = Signal(int)  # the id of the filed report a copy is wanted of
 
     def __init__(self, app: AppContext):
         super().__init__()
@@ -64,6 +66,7 @@ class StructureTree(StructureLists, StructureDrop, QTreeWidget):
         self.setEditTriggers(QAbstractItemView.EditTrigger.EditKeyPressed)
         self.currentItemChanged.connect(lambda item, _: self._chosen(item))
         self.itemChanged.connect(self._renamed)
+        self.itemDoubleClicked.connect(lambda item, _: self._open_row(item))
         self.itemCollapsed.connect(lambda item: self.collapsed.add(item.data(0, ROW_ID)))
         self.itemExpanded.connect(lambda item: self.collapsed.discard(item.data(0, ROW_ID)))
 
@@ -117,6 +120,7 @@ class StructureTree(StructureLists, StructureDrop, QTreeWidget):
             self._add(top, row["id"], below, catalog, counts, before)
             self._dim(top, counts, before)
         self._add_lists()
+        self._add_reports()
         self._add_loose(counts.get(None, 0))
         for asset_id, item in self.items.items():
             item.setExpanded(asset_id not in self.collapsed)
@@ -190,7 +194,8 @@ class StructureTree(StructureLists, StructureDrop, QTreeWidget):
         if asset_id == LIST:
             self.chosen.emit(item.data(0, AT))
             return
-        self.chosen.emit(None if asset_id == self.root_id else asset_id)
+        whole = asset_id in (self.root_id, REPORT)  # a report speaks of the installation
+        self.chosen.emit(None if whole else asset_id)
 
     # Changing ------------------------------------------------------------
 

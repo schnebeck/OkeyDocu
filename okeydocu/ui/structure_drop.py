@@ -21,6 +21,7 @@ from .photo_to_place import place_photo
 Position = QAbstractItemView.DropIndicatorPosition
 UNPLACED = -1  # the item for measurements booked onto no element
 LIST = -2  # an item for a test plan of the campaign, below the element its entries are at
+REPORT = -3  # an item for a filed report of the campaign, at the foot of the installation
 
 
 def is_element(row_id) -> bool:

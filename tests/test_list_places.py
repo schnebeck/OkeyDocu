@@ -1,5 +1,5 @@
 # OkeyDocu - tests/test_list_places.py
-# The test plans of a campaign stand below the element their entries are booked at.
+# The test plans and the filed reports of a campaign stand among the elements of its tree.
 #
 # Producer: thorsten.schnebeck@gmx.net
 # Generator: Claude Fable 5.2
@@ -9,13 +9,15 @@
 from datetime import datetime
 
 import pytest
-from PySide6.QtCore import QMimeData, QPointF
+from PySide6.QtCore import QMimeData, QPointF, Qt
+from PySide6.QtWidgets import QFileDialog
 
 from okeydocu.campaign.plan import parse_plan
 from okeydocu.model import Quantity, ResultValue, Verdict
+from okeydocu.reporting.template import default_template_text
 from okeydocu.store import CampaignClosed
 from okeydocu.ui.common import ROW_ID
-from okeydocu.ui.structure_drop import LIST
+from okeydocu.ui.structure_drop import LIST, REPORT
 from okeydocu.ui.structure_tree import StructureTree
 
 CHECKS = """
@@ -175,6 +177,77 @@ def test_the_menu_of_the_plan_removes_it(page, app, case, monkeypatch):
     assert asked == [1]
     assert app.service.plan_blocks(case["campaign"]) == []
     assert rows_below(tree, case["press"]) == []
+
+
+# The filed reports -------------------------------------------------------------
+
+
+def filed(page, app, case):
+    """The campaign ended, with one report filed."""
+    block = block_of(app, case["campaign"])
+    for step_id in block.step_ids[1:]:
+        app.service.skip_step(step_id, "not needed")
+    app.service.close(case["campaign"])
+    report = app.archive.generate(case["campaign"], "Standard", default_template_text(), "de")
+    page.reports_changed()
+    return report
+
+
+def report_rows(tree, asset_id):
+    item = tree.items[asset_id]
+    return [item.child(i) for i in range(item.childCount())
+            if item.child(i).data(0, ROW_ID) == REPORT]
+
+
+def test_a_filed_report_stands_at_the_foot_of_the_installation(page, app, case):
+    tree = page.structure
+    assert report_rows(tree, case["press"]) == []
+    filed(page, app, case)
+    press = tree.items[case["press"]]
+    rows = report_rows(tree, case["press"])
+    assert len(rows) == 1 and rows[0] is press.child(press.childCount() - 1)
+    assert not rows[0].flags() & Qt.ItemFlag.ItemIsDragEnabled
+    assert "Standard" in rows[0].toolTip(0)
+
+
+def test_a_double_click_and_the_menu_open_the_report(page, app, case, monkeypatch):
+    opened = []
+    monkeypatch.setattr("okeydocu.ui.campaign_reports.open_report",
+                        lambda app, report: opened.append(report["id"]))
+    report = filed(page, app, case)
+    tree = page.structure
+    row = report_rows(tree, case["press"])[0]
+    tree.itemDoubleClicked.emit(row, 0)
+    tree.setCurrentItem(row)
+    assert tree.selected_ids() == [] and tree.chosen_list() is None
+    tree.report_menu().actions()[0].trigger()
+    assert opened == [report, report]
+
+
+def test_the_menu_saves_a_copy_of_the_report(page, app, case, monkeypatch, tmp_path):
+    report = filed(page, app, case)
+    proposed = []
+
+    def chosen(parent, title, proposal, kinds):
+        proposed.append(proposal)
+        return str(tmp_path / "copy.pdf"), kinds
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", chosen)
+    tree = page.structure
+    tree.setCurrentItem(report_rows(tree, case["press"])[0])
+    tree.report_menu().actions()[1].trigger()
+    kept = app.archive.path(app.db.one("SELECT * FROM reports WHERE id=?", report))
+    assert (tmp_path / "copy.pdf").read_bytes() == kept.read_bytes()
+    assert "Press" in proposed[0] and proposed[0].endswith(".pdf")
+
+
+def test_choosing_the_report_shows_the_whole_installation(page, app, case):
+    filed(page, app, case)
+    tree = page.structure
+    tree.setCurrentItem(tree.items[case["cabinet"]])
+    assert page.values.table.rowCount() == 0
+    tree.setCurrentItem(report_rows(tree, case["press"])[0])
+    assert page.values.table.rowCount() == 1
 
 
 def test_a_tree_that_only_picks_a_place_shows_no_plans(app, case, qtbot):

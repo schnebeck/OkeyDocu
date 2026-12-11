@@ -27,6 +27,10 @@ texts:
   No location: Ohne Ort
   Measurements booked onto no element.: Messungen ohne Element.
   Test plan of this campaign.: Messplan dieser Kampagne.
+  Report of {moment}: Protokoll vom {moment}
+  Save as …: Speichern unter …
+  Save report as: Protokoll speichern unter
+  Report: Protokoll
   Drag it onto an element to book its entries there.: Auf ein Element ziehen, um seine Einträge dort zu buchen.
   Drag this row onto an element to book them all there.: Diese Zeile auf ein Element ziehen, um alle dort zu buchen.
   "Identifier: {identifier}": "Kennung: {identifier}"

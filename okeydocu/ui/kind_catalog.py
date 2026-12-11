@@ -16,6 +16,7 @@ from ..l10n import tr
 from ..store.kinds import FALLBACK_ICON, Kind, shipped_kinds
 
 CUSTOMER_ICON, UNPLACED_ICON, LIST_ICON = "customer", "unplaced", "test_plan"
+REPORT_ICON = "report"
 _FOLDER = resources.files("okeydocu") / "data" / "icons"
 _ICONS: dict[str, QIcon] = {}
 _ICON_TEXT: dict[str, str] = {}
@@ -40,10 +41,10 @@ def icon_text(name: str) -> str:
 
 
 def icon_names() -> list[str]:
-    """What a kind can look like; the pictures of the customer, of "no place" and of a test
-    plan are taken."""
+    """What a kind can look like; the pictures of the customer, of "no place", of a test
+    plan and of a report are taken."""
     names = sorted(entry.name[:-4] for entry in _FOLDER.iterdir() if entry.name.endswith(".svg"))
-    return [name for name in names if name not in (CUSTOMER_ICON, UNPLACED_ICON, LIST_ICON)]
+    return [name for name in names if name not in (CUSTOMER_ICON, UNPLACED_ICON, LIST_ICON, REPORT_ICON)]
 
 
 class KindCatalog:

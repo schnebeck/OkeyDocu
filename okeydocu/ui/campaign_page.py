@@ -166,6 +166,8 @@ class CampaignPage(CampaignDisplay, CampaignStatus, CampaignEdge, CampaignAction
         self.structure.chosen.connect(self._place_chosen)
         self.structure.changed.connect(self._data_changed)
         self.structure.list_removal.connect(self.remove_plan)
+        self.structure.report_opened.connect(self.reports.open_filed)
+        self.structure.report_saved.connect(self.reports.save_filed)
         self.structure_panel.actions.properties_requested.connect(self._edit_element)
         self.place.properties_requested.connect(self._edit_element)
         self.place_files.changed.connect(self.changed)

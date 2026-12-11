@@ -128,3 +128,4 @@ class CampaignConfirm:
     def reports_changed(self) -> None:
         if self.campaign_id is not None:
             self.reports.refresh()
+            self.structure.reload()  # a filed report has a row there

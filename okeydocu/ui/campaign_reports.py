@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+import shutil
+
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QHBoxLayout,
@@ -21,6 +23,7 @@ from PySide6.QtWidgets import (
 from ..reporting.language import languages
 from ..l10n import current, tr
 from .common import ROW_ID, AppContext
+from .file_dialogs import save_file
 from .report_signing import open_report, sign_report
 
 
@@ -85,6 +88,23 @@ class CampaignReports(QWidget):
         report = self._report()
         if report:
             open_report(self.app, report)
+
+    def open_filed(self, report_id: int) -> None:
+        report = self.app.db.one("SELECT * FROM reports WHERE id=?", report_id)
+        if report:
+            open_report(self.app, report)
+
+    def save_filed(self, report_id: int) -> None:
+        """A copy of a filed report, where the user wants it; the archive keeps its own."""
+        report = self.app.db.one("SELECT * FROM reports WHERE id=?", report_id)
+        if report is None:
+            return
+        campaign = self.app.service.campaign(report["campaign_id"])
+        asset = self.app.db.asset(campaign["asset_id"])
+        proposal = f"{tr('Report')} {asset['name']} {report['created_at'][:10]}.pdf"
+        kept = self.app.archive.path(report)
+        save_file(self, tr("Save report as"), proposal.replace("/", "-"), "PDF (*.pdf)",
+                  lambda target: shutil.copyfile(kept, target))
 
     def _sign(self) -> None:
         report = self._report()
