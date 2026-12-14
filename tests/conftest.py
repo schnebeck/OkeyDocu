@@ -33,6 +33,33 @@ def isolated_data(tmp_path, monkeypatch):
     monkeypatch.setenv("OKEYDOCU_DATA", str(tmp_path / "data"))
 
 
+def pytest_runtest_logfinish(nodeid, location):
+    """What a test leaves behind is deleted when it is over. A window without a parent, such as
+    the window of a page, outlives the main window it belongs to; kept until the run ends, the
+    windows of all tests together make that end take minutes."""
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtWidgets import QApplication
+
+    if QCoreApplication.instance() is None:
+        return
+    for widget in QApplication.topLevelWidgets():
+        if widget.parent() is None:
+            widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+@pytest.fixture(autouse=True)
+def pointer_parked():
+    """The pointer rests outside every window when a test begins. Where a test before left it,
+    the row or button under it would be painted as hovered, and a test that looks at pixels
+    would see that."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QCursor, QGuiApplication
+
+    if QGuiApplication.instance() is not None:
+        QCursor.setPos(QPoint(-50, -50))
+
+
 @pytest.fixture(autouse=True)
 def no_real_instruments(monkeypatch):
     """Tests must not depend on what happens to be paired with this computer."""
