@@ -14,7 +14,7 @@ from ..reporting.template_loading import REPEATS
 from ..reporting.template_model import block_summary, new_block
 
 
-TOP_ONLY = (*REPEATS, "logo", "structure", "summary")  # blocks that never stand inside a repeat
+TOP_ONLY = (*REPEATS, "logo", "structure", "summary", "components")  # blocks that never stand inside a repeat
 
 
 class TemplateBlocks:

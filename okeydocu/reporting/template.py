@@ -31,6 +31,7 @@ from .language import pick
 from .logo import LogoError, decode_logo
 from .footnotes import Footnotes
 from .measurement_views import group_nodes, place_nodes, remaining_photos, scope, single
+from .components import component_nodes
 from .structure import structure_nodes
 from .summary import SummaryPlace, summary_nodes
 from .template_loading import (  # noqa: F401
@@ -131,6 +132,8 @@ def _resolve_blocks(blocks: list[dict], values: dict, nodes: list[Node]) -> None
             nodes.extend(_resolve_measurements(block, values))
         elif kind == "structure":
             nodes.extend(structure_nodes(block, values))
+        elif kind == "components":
+            nodes.extend(component_nodes(block, values))
         elif kind == "noise":
             nodes.extend(noise_nodes(values))
         elif kind == "declaration":

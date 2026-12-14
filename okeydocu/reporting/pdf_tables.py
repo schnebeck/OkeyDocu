@@ -148,3 +148,20 @@ def _shared_out(room: float, weight: dict[int, float], wants: dict[int, tuple]) 
         if not open_:
             return share
     return share
+
+
+def share_widths(tables: list, usable: float, fonts: tuple[str, str], size: float) -> None:
+    """Tables of one grid get the same columns, so they line up one under the other: each
+    column is as wide as its widest text in any of them needs."""
+    grids: dict[tuple[str, int], list] = {}
+    for node in tables:
+        if node.grid:
+            grids.setdefault((node.grid, len(node.headers)), []).append(node)
+    for members in grids.values():
+        first = members[0]
+        widths = column_widths(first.headers, [row for node in members for row in node.rows],
+                               [row for node in members for row in node.summary], usable,
+                               fonts, size, first.stretch)
+        for node in members:
+            node.widths = widths
+

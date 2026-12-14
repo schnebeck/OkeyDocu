@@ -73,3 +73,8 @@ texts:
   The top element needs a test basis; those below follow it.: Das oberste Element braucht eine Prüfgrundlage; die Elemente darunter folgen ihr.
   "as above: {basis}": "wie darüber: {basis}"
   e.g. DIN VDE 0100-600: z. B. DIN VDE 0100-600
+  "Component list": "Bauteilliste"
+  "Serial / lot": "Serien-/Losnummer"
+  "Number from": "Nummer aus"
+  "Lot {lot}": "Los {lot}"
+  "! same serial number as {twins}": "! gleiche Seriennummer wie {twins}"

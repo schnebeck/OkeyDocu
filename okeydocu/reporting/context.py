@@ -37,6 +37,7 @@ from .context_texts import (
     signing_day,
 )
 from .language import day
+from .components import component_groups
 from .levels import asset_features, structure_levels
 from .measurement_words import said_settings
 from .noise_nodes import areas_text, noise_values
@@ -219,6 +220,7 @@ def build_context(service: CampaignService, campaign_id: int) -> dict:
         "steps": steps,
         "report": {"date": day(signing_day(campaign))},
         "structure": structure_levels(service, campaign["asset_id"], measured),
+        "_components": lambda kinds: component_groups(service.db, campaign["asset_id"], kinds),
         "places": places(service, campaign_id),
         "verdict": overall_verdict(steps),
         "verdict_tone": {tr("Passed"): "passed", tr("Failed"): "failed"}.get(

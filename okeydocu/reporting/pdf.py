@@ -45,7 +45,7 @@ from .nodes import (
 )
 from .nodes import Paragraph as TextNode
 from .pdf_frames import letterhead, signature
-from .pdf_tables import ContinuedTable, caption_of, column_widths, narrow_spaces
+from .pdf_tables import ContinuedTable, caption_of, column_widths, narrow_spaces, share_widths
 from .pdf_pages import page_painters, running_head
 from .pdf_parts import _NumberedCanvas, _register_fonts, _reserved_space
 from .pdf_photos import Footnoted as FootnotedFlowable
@@ -151,6 +151,8 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
 
     logos = [node for node in nodes if isinstance(node, Logo)]
     every_top, first_top, bottom = _reserved_space(logos)
+    share_widths([node for node in nodes if isinstance(node, Table)], usable, (regular, bold),
+                 cell.fontSize)
     story = []
     if first_top > every_top:
         story.append(Spacer(1, (first_top - every_top) * mm))

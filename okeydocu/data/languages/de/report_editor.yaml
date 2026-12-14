@@ -108,3 +108,4 @@ texts:
   "Instrument: class": "Messgerät: Genauigkeitsklasse"
   "Campaign: test conditions": "Kampagne: Prüfbedingungen"
   "21.5 °C, 40 % r.H., measured {moment}": "21,5 °C, 40 % r. F., gemessen {moment}"
+  "The component list does not belong in a repetition.": "Die Bauteilliste gehört nicht in eine Wiederholung."

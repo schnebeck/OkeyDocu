@@ -61,6 +61,7 @@ class Table:
     rows: list[list[str]]
     summary: list[list[str]] = field(default_factory=list)
     stretch: int | None = None  # the column that takes the room the others leave
+    grid: str = ""  # tables of one grid share their columns, measured over all their rows
 
 
 @dataclass
