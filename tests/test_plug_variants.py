@@ -12,6 +12,7 @@ from okeydocu.devices.guide import MEASURE
 from okeydocu.devices.profitest_prime.guides import GUIDES
 from okeydocu.l10n import speaking
 from okeydocu.ui.measuring_window import MeasuringWindow
+from okeydocu.ui.test_object_plug import _pins
 
 AT_THE_PLUG = ("rlo", "rlo_25a", "riso", "riso_ramp")
 SCHUKO = {"supply_connection": "Schuko plug"}
@@ -67,6 +68,26 @@ def test_a_fixed_connection_is_measured_at_the_terminals(qtbot, app, function, d
         window.go(index)
     window.bench.grab()
     assert {lead.terminal for lead in window.guide.leads} <= set(window.bench.anchors)
+
+
+def test_the_contacts_stand_as_the_contact_side_of_a_cee_plug_shows_them():
+    five = dict(_pins(4))
+    clockwise = sorted(five, key=lambda name: (five[name] - 180) % 360)
+    assert clockwise == ["PE", "N", "L3", "L2", "L1"]  # from the earth contact at 6 h
+    assert {(five[name] - 180) % 72 for name in five} == {0}  # in equal steps
+    assert dict(_pins(2)) == {"PE": 180, "N": 300, "L": 60}
+
+
+@pytest.mark.parametrize("lines", ["1", "3"])
+def test_the_probes_find_their_places_on_the_cee_plug(qtbot, app, lines):
+    window = opened(qtbot, app, "riso", line_conductors=lines)
+    for index in range(1, window.count):
+        window.go(index)
+    window.bench.grab()
+    assert window.guide.test_object == "cee_plug"
+    assert {lead.terminal for lead in window.guide.leads} <= set(window.bench.anchors)
+    upper = window.bench.anchors["l_pin"].side < 0
+    assert upper == (lines == "1")  # L stands above on three poles, L1 below on five
 
 
 def test_stating_the_connection_at_the_first_station_changes_the_drawing(qtbot, app):
