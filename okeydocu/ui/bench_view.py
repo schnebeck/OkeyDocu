@@ -24,6 +24,7 @@ from ..devices.guide import CLAMP, REMOTE, Guide, Lead
 from ..l10n import tr
 from .front_panel import FrontPanel
 from .lead_art import paint_lead, route, route_up
+from .test_object_parts import TITLE
 from .test_objects import DRAWINGS
 
 LAY_MS = 900  # one lead
@@ -154,6 +155,9 @@ class BenchView(QWidget):
         painter.setPen(QColor("#1f2933"))
         words = box.adjusted(box.width() * 0.72, 16, -12, 0) if scale == 1.0 else \
             QRectF(box.left() + 16, box.top() + 16, box.width() - 32, 80)
+        begin = self.anchors.get(TITLE)
+        if begin is not None:  # the drawing names where the words begin, they stay at the top
+            words.setLeft(begin.point.x())
         painter.drawText(words, Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap,
                          tr(self.guide.test_point))
 

@@ -16,7 +16,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
 
 from ..l10n import tr
-from .test_object_parts import CENTER, INK, LINE, Anchor, bold_font, metal_part
+from .test_object_parts import CENTER, INK, LINE, TITLE, Anchor, bold_font, metal_part
 
 FACE_COLOUR, RIM = QColor("#2c3037"), QColor("#4a5058")
 BRASS = QColor("#d9b84a")
@@ -56,12 +56,15 @@ def schuko_plug(painter: QPainter, box: QRectF, lines: list[str], poles: int = 4
     painter.setPen(INK)
     painter.setFont(bold_font(painter))
     caption = " · ".join([tr("Schuko plug, contact side"), *lines[:1]])
-    beside = QRectF(box.left() + box.width() * 0.72, box.top() + 58, box.width() * 0.26, 36)
-    painter.drawText(beside, Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap, caption)
+    housing = QRectF(box.left() + box.width() * 0.84, box.top() + 40, box.width() * 0.14, 150)
+    wrapped = Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap
+    beside = QRectF(QPointF(centre.x() + FACE + 26, centre.y() - 44),
+                    QPointF(housing.left() - 12, centre.y() - 8))
+    written = painter.drawText(beside, Qt.AlignmentFlag.AlignBottom | wrapped, caption)
     painter.setFont(QFont())
-    note = QRectF(box.left() + box.width() * 0.72, box.top() + 100, box.width() * 0.26, 54)
-    painter.drawText(note, Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap,
+    note = QRectF(beside.left(), written.bottom() + 6, beside.width(), 72)
+    painter.drawText(note, wrapped,
                      tr("It fits either way round: pins 1 and 2 have no fixed L and N."))
-    housing = QRectF(box.left() + box.width() * 0.56, box.top() + 40, box.width() * 0.14, 150)
+    anchors[TITLE] = Anchor(QPointF(beside.left(), box.top()), 0)
     anchors["body"] = metal_part(painter, housing, tr("Machine housing"), tr("bare metal"))
     return anchors

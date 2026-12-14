@@ -22,6 +22,7 @@ PE_BAR, PE_SCREW, PE_RECESS = QColor("#c8a43a"), QColor("#3aa845"), QColor("#1d6
 HOUSING, BARE = QColor("#b9c0c7"), QColor("#e8eaec")
 CENTER = Qt.AlignmentFlag.AlignCenter
 TILT = 0.36  # how far a cross recess is turned out of the upright, as a share of its reach
+TITLE = "title"  # the anchor a drawing may name: where the name of the test point begins
 
 
 @dataclass(frozen=True)
