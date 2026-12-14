@@ -186,13 +186,14 @@ def test_an_element_says_what_it_is_and_how_it_was_measured(app):
     db = app.db
     customer = db.add_customer("Muster AG")
     root = db.add_asset(customer, "machine", "Presse", identifier="M-1", manufacturer="Muster",
-                        comment="Messungen von links nach rechts")
+                        serial_no="SN-0042", comment="Messungen von links nach rechts")
     campaign = app.service.create(root, "Prüfung", "Prüfer")
     result = ResultValue("rlo", "RLO", Quantity.parse("0.10Ω"), Verdict.PASSED, "", "<1.00Ω")
     app.service.add_measurement(campaign, "rlo", [result], T0, Verdict.PASSED, asset_id=root)
     nodes = resolve({"blocks": [{"type": "structure"}]}, build_context(app.service, campaign))
     card = next(node for node in nodes if isinstance(node, Fields))
     assert card.rows == [("Kennung", "M-1"), ("Hersteller", "Muster"),
+                         ("Seriennummer", "SN-0042"),
                          ("Bemerkung", "Messungen von links nach rechts")]
 
 

@@ -101,6 +101,6 @@ def rcm(painter: QPainter, box: QRectF, lines: list[str], poles: int = 2,
     painter.drawEllipse(ring)
     painter.setPen(INK)
     painter.drawText(QRectF(block.left() - 96, ring.top() - 1, 90, 18),
-                     Qt.AlignmentFlag.AlignRight, tr("Transformer"))
+                     Qt.AlignmentFlag.AlignRight, tr("Current transformer"))
     pe = pe_bar(painter, QRectF(block.right() + 48, box.top() + 70, 150, 16))
     return {"out_l": Anchor(places[names[0]], -1), "out_n": Anchor(places["N"], -1), "pe": pe}

@@ -37,15 +37,16 @@ def asset_features(db, asset) -> list[tuple[str, str]]:
 
 IDENTIFIER, MANUFACTURER, TYPE, REMARK = (N_("Identifier"), N_("Manufacturer"), N_("Type"),
                                            N_("Remark"))
+SERIAL = N_("Serial number")
 BASIS = N_("Test basis")
 
 
 def asset_card(db, asset) -> list[tuple[str, str]]:
-    """What the element is, as a test object: its identifier, maker and type, a test basis of
-    its own, the features noted on it and its remark, which may say how it was measured.
-    Empty ones stay out."""
+    """What the element is, as a test object: its identifier, maker, type and serial number,
+    a test basis of its own, the features noted on it and its remark, which may say how it was
+    measured. Empty ones stay out."""
     known = [(tr(IDENTIFIER), asset["identifier"]), (tr(MANUFACTURER), asset["manufacturer"]),
-             (tr(TYPE), asset["type"])]
+             (tr(TYPE), asset["type"]), (tr(SERIAL), asset["serial_no"])]
     # Only a test basis of its own, other than the one above, is news below the title.
     above = db.test_basis(asset["parent_id"])[1] if asset["parent_id"] is not None else None
     if above is not None and asset["basis"] and asset["basis"] != above:
