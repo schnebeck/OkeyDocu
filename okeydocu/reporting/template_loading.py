@@ -50,6 +50,7 @@ _KNOWN_BLOCKS = {
     "heading", "text", "notice", "fields", "steps", "devices", "measurements", "photos",
     "signature", "logo",
     "attachments", "letterhead", "structure", "summary", "noise", "declaration", "components",
+    "checklists",
 }
 
 
@@ -64,6 +65,8 @@ def _validate(blocks: list, images: dict, nested: bool = False) -> None:
             _validate(block.get("blocks", []), images, nested=True)
         if kind == "structure" and nested:
             raise TemplateError(tr("The measurements by structure do not belong in a repetition."))
+        if kind == "checklists" and nested:
+            raise TemplateError(tr("The check lists side by side do not belong in a repetition."))
         if kind == "components" and nested:
             raise TemplateError(tr("The component list does not belong in a repetition."))
         if kind == "summary" and nested:

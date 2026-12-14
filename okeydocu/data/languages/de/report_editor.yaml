@@ -109,3 +109,5 @@ texts:
   "Campaign: test conditions": "Kampagne: Prüfbedingungen"
   "21.5 °C, 40 % r.H., measured {moment}": "21,5 °C, 40 % r. F., gemessen {moment}"
   "The component list does not belong in a repetition.": "Die Bauteilliste gehört nicht in eine Wiederholung."
+  "Check lists side by side": "Prüflisten nebeneinander"
+  "The check lists side by side do not belong in a repetition.": "Die Prüflisten nebeneinander gehören nicht in eine Wiederholung."

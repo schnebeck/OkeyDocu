@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cache
 from datetime import datetime
 from pathlib import Path
 
@@ -37,6 +38,7 @@ from .context_texts import (
     signing_day,
 )
 from .language import day
+from .checklists import sheets
 from .components import component_groups
 from .levels import asset_features, structure_levels
 from .measurement_words import said_settings
@@ -221,6 +223,7 @@ def build_context(service: CampaignService, campaign_id: int) -> dict:
         "report": {"date": day(signing_day(campaign))},
         "structure": structure_levels(service, campaign["asset_id"], measured),
         "_components": lambda kinds: component_groups(service.db, campaign["asset_id"], kinds),
+        "_sheets": cache(lambda: sheets(service, campaign_id)),
         "places": places(service, campaign_id),
         "verdict": overall_verdict(steps),
         "verdict_tone": {tr("Passed"): "passed", tr("Failed"): "failed"}.get(

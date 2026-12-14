@@ -31,6 +31,7 @@ from .language import pick
 from .logo import LogoError, decode_logo
 from .footnotes import Footnotes
 from .measurement_views import group_nodes, place_nodes, remaining_photos, scope, single
+from .checklist_nodes import checklist_nodes, without_sheets
 from .components import component_nodes
 from .structure import structure_nodes
 from .summary import SummaryPlace, summary_nodes
@@ -90,7 +91,9 @@ def resolve(template: dict, context: dict) -> list[Node]:
     if context["campaign"].get("simulated"):
         warnings.append(Notice(tr(SIMULATED_NOTICE)))
     nodes: list[Node] = []
-    values = {**context, "_images": template.get("images") or {}, "_footnotes": Footnotes()}
+    values = {**context, "_images": template.get("images") or {}, "_footnotes": Footnotes(),
+              "_side_by_side": any(block.get("type") == "checklists"
+                                   for block in template["blocks"])}
     _resolve_blocks(template["blocks"], values, nodes)
     # A summary speaks of the whole report, so it is filled in once the rest is known.
     nodes = [part for node in nodes
@@ -131,7 +134,10 @@ def _resolve_blocks(blocks: list[dict], values: dict, nodes: list[Node]) -> None
         elif kind == "measurements":
             nodes.extend(_resolve_measurements(block, values))
         elif kind == "structure":
-            nodes.extend(structure_nodes(block, values))
+            shown = values.get("_side_by_side")
+            nodes.extend(structure_nodes(block, without_sheets(values) if shown else values))
+        elif kind == "checklists":
+            nodes.extend(checklist_nodes(block, values))
         elif kind == "components":
             nodes.extend(component_nodes(block, values))
         elif kind == "noise":
