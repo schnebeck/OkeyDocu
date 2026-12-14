@@ -53,6 +53,21 @@ def _progress(task: str) -> Callable[[int, int], None]:
     return progress
 
 
+def _stages(task: str) -> Callable[[str, int, int], None]:
+    """Says each stage of a backup when it begins and, in megabytes, at most MARKS times in it."""
+    said = ("", -1)
+
+    def progress(stage: str, done: int, total: int) -> None:
+        nonlocal said
+        mark = (stage, done * MARKS // max(total, 1))
+        if mark != said:
+            said = mark
+            print(f"{task}: {stage} {done / 1_000_000:.1f} of {total / 1_000_000:.1f} MB",
+                  file=sys.stderr, flush=True)
+
+    return progress
+
+
 def file_system(folder: Path, mounts: str) -> str:
     """The kind of file system `folder` lies on, by the mount table `mounts`; empty where the
     table does not say."""
@@ -83,7 +98,7 @@ def run(target: str) -> int:
               f" {os.environ.get('FLATPAK_ID', 'APP')} --backup FOLDER", file=sys.stderr)
         return FAILED
     try:
-        backup = write_backup(data_dir(), Path(target).expanduser(), _progress("backup"))
+        backup = write_backup(data_dir(), Path(target).expanduser(), _stages("backup"))
     except OSError as err:
         print(f"backup failed: {err}", file=sys.stderr)
         return FAILED

@@ -20,9 +20,10 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMessageBox, QProgressDialog
 
-from ..backup import Backup, backup_name, write_backup
+from ..backup import Backup, Cancelled, backup_name
 from ..l10n import decimal, moment, plural, tr
 from ..restore import Restored, examine, restore_backup
+from .backup_run import run_backup
 from .common import AppContext, show_error
 from .file_dialogs import open_file, save_file
 
@@ -66,17 +67,20 @@ def _bar(parent, text: str) -> tuple[QProgressDialog, Callable[[int, int], None]
 
 
 def back_up(parent, app: AppContext) -> Backup | None:
-    """Asks where the backup goes and writes it behind a bar that shows how far it is."""
+    """Asks where the backup goes and writes it behind a dialog that shows how far it is and
+    can cancel it."""
     written: list[Backup] = []
+    title = tr("Back up data")
 
     def write(target: Path) -> None:
-        bar, shown = _bar(parent, tr("Backing up \u2026"))
-        try:
-            written.append(write_backup(app.service.archive_root, target, shown))
-        finally:
-            bar.close()
+        written.append(run_backup(parent, title, app.service.archive_root, target))
 
-    if not save_file(parent, tr("Back up data"), backup_name(), "ZIP (*.zip)", write):
+    try:
+        if not save_file(parent, title, backup_name(), "ZIP (*.zip)", write):
+            return None
+    except Cancelled:
+        QMessageBox.information(parent, title, tr("The backup was cancelled and left nothing"
+                                                  " behind."))
         return None
     QMessageBox.information(parent, tr("Back up data"), summary(written[0]))
     return written[0]

@@ -386,7 +386,10 @@ und Zeitpläne, ohne Fenster:
 
 Der Pfad der ZIP-Datei erscheint auf der Standardausgabe. Der Rückgabewert ist 0 bei
 vollständiger Sicherung, 1, wenn keine geschrieben wurde, und 3, wenn in der Datenbank genannte
-Dateien fehlten. Das Programm darf währenddessen laufen.
+Dateien fehlten. Das Programm darf währenddessen laufen. Gepackt und geprüft wird die
+ZIP-Datei zuerst auf dem Datenträger der Daten, dort braucht sie Platz; danach wird sie in einem
+Durchgang ans Ziel kopiert. Bei einer Freigabe hinter einer langsamen Leitung zeigt der Dialog die
+Restzeit und lässt sich abbrechen.
 
     .venv/bin/python -m okeydocu --restore /pfad/zu/okeydocu-backup-20260504-093005.zip
 

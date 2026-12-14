@@ -16,9 +16,9 @@ import pytest
 from PIL import Image
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
-from okeydocu import backup_command
+from okeydocu import backup_command, backup_delivery
 from okeydocu.__main__ import options
-from okeydocu.backup import BackupError, backup_name, write_backup
+from okeydocu.backup import CHECK, COPY, PACK, BackupError, Cancelled, backup_name, write_backup
 from okeydocu.devices import instrument_documents
 from okeydocu.reporting.template import default_template_text
 
@@ -105,11 +105,15 @@ def test_a_file_the_folder_lacks_is_listed_and_the_rest_is_saved(app, data, tmp_
 
 def test_a_folder_as_target_takes_a_file_named_by_the_moment(data, tmp_path):
     steps = []
-    backup = write_backup(data["root"], tmp_path, lambda done, total: steps.append((done, total)))
+    backup = write_backup(data["root"], tmp_path, lambda *step: steps.append(step))
     assert backup.path.parent == tmp_path and backup.path.name.startswith("okeydocu-backup-")
     assert backup_name(datetime(2026, 5, 4, 9, 30, 5)) == "okeydocu-backup-20260504-093005.zip"
-    assert steps[-1][0] == steps[-1][1] == 2 * backup.files + 1
-    assert [done for done, _ in steps] == list(range(1, len(steps) + 1))
+    stages = list(dict.fromkeys(stage for stage, _, _ in steps))
+    assert stages == [PACK, CHECK]  # on the same disk the ZIP is only renamed into place
+    for stage in stages:
+        counts = [(done, total) for name, done, total in steps if name == stage]
+        assert [done for done, _ in counts] == sorted(done for done, _ in counts)
+        assert counts[-1][0] == counts[-1][1] > 0
 
 
 def test_a_backup_that_fails_leaves_nothing_behind(data, tmp_path):
@@ -120,6 +124,64 @@ def test_a_backup_that_fails_leaves_nothing_behind(data, tmp_path):
     with pytest.raises(BackupError):
         write_backup(empty, tmp_path / "backup.zip")
     assert not list(tmp_path.glob("*.zip")) and not list(tmp_path.glob("*.part"))
+    assert not list(data["root"].glob("backup-*")) and not list(empty.glob("backup-*"))
+
+
+# On the way to the target -------------------------------------------------------
+
+
+@pytest.fixture
+def elsewhere(monkeypatch):
+    """The target lies on another disk than the data, as a share or the portal of a sandbox."""
+    monkeypatch.setattr(backup_delivery, "same_disk", lambda *_: False)
+
+
+def test_a_target_on_another_disk_gets_one_copy_of_the_checked_zip(data, tmp_path, elsewhere):
+    steps = []
+    backup = write_backup(data["root"], tmp_path / "share.zip", lambda *step: steps.append(step))
+    copied = [(done, total) for stage, done, total in steps if stage == COPY]
+    assert copied[-1] == (backup.size, backup.size)
+    assert [stage for stage, _, _ in steps].index(COPY) > [s for s, _, _ in steps].index(CHECK)
+    assert "manifest.json" in names(backup.path)
+    assert not list(tmp_path.glob("*.part")) and not list(data["root"].glob("backup-*"))
+
+
+def test_a_cancelled_copy_leaves_nothing_behind(data, tmp_path, elsewhere):
+    def progress(stage, done, total):
+        if stage == COPY:
+            raise Cancelled
+
+    with pytest.raises(Cancelled):
+        write_backup(data["root"], tmp_path / "share.zip", progress)
+    assert not list(tmp_path.glob("share.zip*")) and not list(data["root"].glob("backup-*"))
+
+
+def test_a_cancel_while_packing_leaves_nothing_behind(data, tmp_path):
+    def progress(stage, done, total):
+        raise Cancelled
+
+    with pytest.raises(Cancelled):
+        write_backup(data["root"], tmp_path / "backup.zip", progress)
+    assert not list(tmp_path.glob("backup.zip*")) and not list(data["root"].glob("backup-*"))
+
+
+def test_a_folder_left_by_an_ended_backup_goes_and_one_in_use_stays(data, tmp_path):
+    left = data["root"] / "backup-left.part"
+    left.mkdir()
+    (left / "okeydocu-backup.zip").write_bytes(b"half")
+    with backup_delivery.staging(data["root"]) as running:
+        write_backup(data["root"], tmp_path / "backup.zip")
+        assert running.is_dir() and not left.exists()
+    assert not running.exists()
+
+
+def test_without_room_on_the_disk_of_the_data_nothing_is_written(data, tmp_path, monkeypatch):
+    usage = backup_delivery.shutil.disk_usage(tmp_path)
+    monkeypatch.setattr(backup_delivery.shutil, "disk_usage",
+                        lambda _: usage._replace(free=backup_delivery.ROOM))
+    with pytest.raises(BackupError, match="Platz"):
+        write_backup(data["root"], tmp_path / "backup.zip")
+    assert not list(tmp_path.glob("backup.zip*")) and not list(data["root"].glob("backup-*"))
 
 
 # From the command line ---------------------------------------------------------
@@ -136,6 +198,7 @@ def test_the_command_prints_the_path_alone_and_ends_with_zero(data, tmp_path, ca
     said = capsys.readouterr()
     assert said.out == f"{tmp_path / 'backup.zip'}\n"
     assert "files" in said.err and (tmp_path / "backup.zip").is_file()
+    assert "backup: pack" in said.err and "MB" in said.err
 
 
 def test_the_command_says_what_is_missing_by_its_exit_status(app, data, tmp_path, capsys):

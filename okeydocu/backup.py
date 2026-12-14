@@ -16,17 +16,19 @@
 
 Previews, the reduced copies of photos and the example projects are left out: they are made
 again. A file the database names but the folder lacks is listed, in the manifest and to the
-caller, and the backup is written without it. The ZIP is written beside its target under
-another name, read back entry by entry, and only then given its name: a backup that is there
-is whole. Unpacked into an empty data folder it is the data of the program again; `restore.py`
-does that with the checks a restore needs."""
+caller, and the backup is written without it. The ZIP is packed in the data folder, read back
+entry by entry, and only then put at its target under its name (`backup_delivery.py`): a
+backup that is there is whole. Unpacked into an empty data folder it is the data of the program
+again; `restore.py` does that with the checks a restore needs.
+
+`progress` hears the stage, the bytes done in it and its bytes in all: packing counts the files
+taken in, checking the ZIP read back, copying what reached a target on another disk. It may
+raise `Cancelled`; the backup then stops after the piece at hand and leaves nothing behind."""
 
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
-import tempfile
 import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -34,6 +36,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import __version__
+from .backup_delivery import BackupError, Cancelled, deliver, ensure_room, staging
 from .devices import instrument_documents
 from .l10n import tr
 
@@ -43,10 +46,9 @@ REFERENCES = ("photos", "attachments", "reports")  # table and folder of a campa
 BESIDE = ("settings.ini",)  # beside the database, with every JSON list there
 PACKED = {".jpg", ".jpeg", ".png", ".heic", ".webp", ".pdf", ".zip"}  # compressed as they are
 CHUNK = 1 << 20
-
-
-class BackupError(OSError):
-    """The backup could not be written."""
+PACK, CHECK, COPY = "pack", "check", "copy"  # the stages `progress` hears of
+Progress = Callable[[str, int, int], None]
+__all__ = ["Backup", "BackupError", "Cancelled", "backup_name", "write_backup"]
 
 
 @dataclass(frozen=True)
@@ -103,52 +105,59 @@ def _beside(root: Path) -> list[tuple[str, Path]]:
     return [(path.relative_to(root).as_posix(), path) for path in files if path.is_file()]
 
 
-def _read_back(part: Path, step: Callable[[], None]) -> None:
+def _pack(staged: Path, held: list[tuple[str, Path]], manifest: dict, tell: Progress) -> None:
+    total = sum(path.stat().st_size for _, path in held)
+    done = 0
+    with zipfile.ZipFile(staged, "w", allowZip64=True) as archive:
+        for name, path in held:
+            packed = path.suffix.lower() in PACKED
+            archive.write(path, name, zipfile.ZIP_STORED if packed else zipfile.ZIP_DEFLATED)
+            done += path.stat().st_size
+            tell(PACK, done, total)
+        archive.writestr(MANIFEST, json.dumps(manifest, indent=1, ensure_ascii=False),
+                         zipfile.ZIP_DEFLATED)
+
+
+def _read_back(staged: Path, tell: Progress) -> None:
     """Reads every entry to its end; the ZIP reader refuses one whose checksum differs."""
-    with zipfile.ZipFile(part) as archive:
-        for info in archive.infolist():
+    with zipfile.ZipFile(staged) as archive:
+        entries = archive.infolist()
+        total = sum(info.compress_size for info in entries)
+        done = 0
+        for info in entries:
             with archive.open(info) as entry:
                 while entry.read(CHUNK):
                     pass
-            step()
+            done += info.compress_size
+            tell(CHECK, done, total)
 
 
-def write_backup(root: Path, target: Path,
-                 progress: Callable[[int, int], None] | None = None) -> Backup:
+def _quiet(stage: str, done: int, total: int) -> None:
+    """Hears nothing, for a backup without progress."""
+
+
+def write_backup(root: Path, target: Path, progress: Progress | None = None) -> Backup:
     """Writes the backup of the data folder `root` to `target`, a file or a folder to put it
-    in under a name with the moment. `progress` hears how many of how many steps are done."""
+    in under a name with the moment."""
     target = target / backup_name() if target.is_dir() else target
-    part = target.with_name(target.name + ".part")
+    if not target.parent.is_dir():
+        raise BackupError(tr("The folder {folder} does not exist.", folder=target.parent))
+    tell = progress or _quiet
     try:
-        with tempfile.TemporaryDirectory(prefix="okeydocu-backup-") as folder:
-            snapshot = Path(folder) / DATABASE
+        with staging(root) as folder:
+            snapshot = folder / DATABASE
             schema = _snapshot(root / DATABASE, snapshot)
             wanted = [(DATABASE, snapshot), *_beside(root), *_referenced(snapshot, root)]
             held = [(name, path) for name, path in wanted if path.is_file()]
             missing = tuple(name for name, path in wanted if not path.is_file())
-            total, done = 2 * len(held) + 1, 0  # packed, read back, and the manifest
-
-            def step() -> None:
-                nonlocal done
-                done += 1
-                if progress is not None:
-                    progress(done, total)
-
+            ensure_room(folder, sum(path.stat().st_size for _, path in held))
             manifest = {"format": FORMAT, "program": __version__, "schema": schema,
                         "made": datetime.now().isoformat(timespec="seconds"),
                         "files": len(held), "missing": list(missing)}
-            with zipfile.ZipFile(part, "w", allowZip64=True) as archive:
-                for name, path in held:
-                    packed = path.suffix.lower() in PACKED
-                    archive.write(path, name, zipfile.ZIP_STORED if packed
-                                  else zipfile.ZIP_DEFLATED)
-                    step()
-                archive.writestr(MANIFEST, json.dumps(manifest, indent=1, ensure_ascii=False),
-                                 zipfile.ZIP_DEFLATED)
-            _read_back(part, step)
-            os.replace(part, target)
+            staged = folder / target.name
+            _pack(staged, held, manifest, tell)
+            _read_back(staged, tell)
+            deliver(staged, target, lambda done, total: tell(COPY, done, total))
     except (sqlite3.Error, zipfile.BadZipFile) as err:
         raise BackupError(str(err)) from err
-    finally:
-        part.unlink(missing_ok=True)
     return Backup(target, len(held), target.stat().st_size, missing)

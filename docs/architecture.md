@@ -156,14 +156,31 @@ and which files were missing. The database is taken with SQLite's own backup int
 checked, so the program may run meanwhile. The files of the campaigns are collected by what the database
 says, not by what lies in the folders: previews, the reduced copies of photos and the example projects
 are made again and stay out, and a file the database names but the folder lacks is listed while the rest
-is saved. The ZIP is written beside its target under another name, read back entry by entry against its
-checksums, and only then given its name, so a backup that is there is whole. Pictures and PDF files are
+is saved. Pictures and PDF files are
 stored as they are, everything else is compressed. Unpacked into an empty data folder the backup is the
 data of the program again; the key that seals closed campaigns stays in the key ring of the desktop and
 is not part of it, and the path of a certificate points outside the data folder.
 
+The backup is put together in a folder of its own inside the data folder, `backup-<random>.part`, on
+the disk the data lie on (`backup_delivery.py`), and not in `/tmp`, which is memory inside a Flatpak:
+the snapshot of the database, then the ZIP, which is read back there entry by entry against its
+checksums. The disk needs room for the files taken in. Where the target lies on the same disk, the
+checked ZIP is renamed into place; elsewhere, a network share or the portal of a sandbox, it is copied
+in one pass in pieces of 1 MB under another name, which becomes its name once every byte arrived and
+the copy has the size of the original. KIO FUSE sends every write to the server on its own and
+waits for the answer; with a round trip of 45 ms over a VPN, pieces of 64 KB reached about
+210 KB/s and pieces of 1 MB about 730 KB/s, the speed of a copy by KIO without FUSE, and larger
+pieces brought no more. So a backup that is there is whole, the line to the target
+carries each byte once, and reading back costs no transfer. The folder holds a lock while its backup
+runs; a folder whose lock is free was left by a backup ended from outside and goes when the next
+backup begins. Progress is told by stage, packing, checking and copying, in bytes, and the one
+listening may call the backup off: it stops after the piece at hand and leaves nothing behind.
+
 “Back up data …” in the Data menu asks where the file goes, with the dialogs that reach remote places,
-shows how far the work is and says what was saved (`ui/data_backup.py`). `okeydocu --backup [TARGET]`
+and says what was saved (`ui/data_backup.py`). The backup runs in a thread of its own, so the window
+stays alive through a copy that takes hours (`ui/backup_run.py`); its dialog names stage and target,
+the megabytes done and, once a stage has run a few seconds, the time left at the rate so far. Cancel,
+Escape and the close button of the dialog call it off. `okeydocu --backup [TARGET]`
 does the same without a window, for scripts and timers (`backup_command.py`): TARGET is the file or a
 folder to put it in under a name with the moment, by default the current folder. The path of the ZIP
 goes to standard output alone on its line, progress and errors to standard error, and the exit status

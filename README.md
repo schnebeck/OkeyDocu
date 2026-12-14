@@ -365,7 +365,9 @@ written from “Back up data …” in the Data menu or, for scripts and timers,
 
 The path of the ZIP is printed to standard output; the exit status is 0 for a complete backup, 1
 where none was written and 3 where files the database names were absent. The program may run
-meanwhile.
+meanwhile. The ZIP is packed and checked on the disk of the data first, which needs room for it,
+and then goes to its target in one copy; to a share over a slow line the menu shows the time left
+and can cancel.
 
     .venv/bin/python -m okeydocu --restore /path/to/okeydocu-backup-20260504-093005.zip
 

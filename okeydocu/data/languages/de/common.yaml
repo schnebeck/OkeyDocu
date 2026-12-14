@@ -10,7 +10,17 @@ texts:
   This place cannot be reached from here.: Dieser Ort ist von hier aus nicht erreichbar.
   Back up data …: Daten sichern …
   Back up data: Daten sichern
-  Backing up …: Sichere …
+  Packing …: Packe …
+  Checking …: Prüfe …
+  Copying to the target …: Kopiere ins Ziel …
+  "Target: {name}": "Ziel: {name}"
+  "{done} of {total} MB": "{done} von {total} MB"
+  "about {seconds} s left": "noch etwa {seconds} s"
+  "about {minutes} min left": "noch etwa {minutes} min"
+  "about {hours} h {minutes} min left": "noch etwa {hours} h {minutes} min"
+  The backup was cancelled and left nothing behind.: Die Sicherung wurde abgebrochen und hat nichts hinterlassen.
+  The folder {folder} does not exist.: Den Ordner {folder} gibt es nicht.
+  The copy in {folder} is incomplete.: Die Kopie in {folder} ist unvollständig.
   "{count} file saved, {size} MB.": "{count} Datei gesichert, {size} MB."
   "{count} files saved, {size} MB.": "{count} Dateien gesichert, {size} MB."
   "The database names files that are absent:": "In der Datenbank genannte Dateien fehlen:"
