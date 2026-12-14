@@ -186,3 +186,92 @@ texts:
   "gL/gG <0.2s": "gL/gG <0,2s"
   "gL/gG <0.4s": "gL/gG <0,4s"
   "Cores of the cable": "Conductores del cable"
+  Control cabinet: Armario eléctrico
+  Mounting plate: Placa de montaje
+  Switch-disconnector: Interruptor-seccionador
+  Utilization category: Categoría de empleo
+  Lockable: Bloqueable
+  Contactor: Contactor
+  Coil voltage: Tensión de bobina
+  Rated operational current: Intensidad asignada de empleo
+  Auxiliary contacts: Contactos auxiliares
+  Mirror contacts: Contactos espejo
+  Feedback input: Entrada de realimentación
+  Switching device (Q): Aparato de maniobra (Q)
+  Device type: Tipo de aparato
+  Circuit breaker: Interruptor automático
+  Breaking capacity: Poder de corte
+  Fuse: Fusible
+  Fuse type: Clase de fusible
+  Fuse size: Tamaño
+  Motor protection circuit breaker: Guardamotor
+  Setting range: Rango de ajuste
+  Set current: Intensidad ajustada
+  Protective device (F): Aparato de protección (F)
+  Power supply: Fuente de alimentación
+  Input voltage: Tensión de entrada
+  Output voltage: Tensión de salida
+  Output current: Intensidad de salida
+  Output power: Potencia de salida
+  Transformer: Transformador
+  Transformer type: Tipo de transformador
+  Primary voltage: Tensión primaria
+  Secondary voltage: Tensión secundaria
+  Drive controller: Variador
+  Drive type: Tipo de accionamiento
+  Safety functions in the drive: Funciones de seguridad del accionamiento
+  Converter (T): Convertidor (T)
+  Terminal strip: Regleta de bornes
+  Number of terminals: Número de bornes
+  Isolating terminals: Bornes seccionables
+  PLC: Autómata
+  IP address: Dirección IP
+  Software tool: Herramienta de software
+  Safety controller: Controlador de seguridad
+  Collective F-signature: Firma F colectiva
+  Reference F-signature: Firma F de la máquina de referencia
+  Author of the program: Autor del programa
+  Compiled: Compilado
+  I/O module: Módulo de E/S
+  Number of channels: Número de canales
+  Safety I/O module: Módulo de E/S de seguridad
+  Safety module type: Tipo de módulo de seguridad
+  F-address: Dirección F
+  Fieldbus module: Módulo de bus de campo
+  Bus system: Sistema de bus
+  Bus function: Función en el bus
+  Process controller: Regulador
+  Controlled variable: Variable regulada
+  Set point: Consigna
+  Output signal: Señal de salida
+  Control device (K): Aparato de control (K)
+  Fan: Ventilador
+  Air flow: Caudal de aire
+  Thermostat: Termostato
+  Contact type: Tipo de contacto
+  Sensor: Sensor
+  Sensor type: Tipo de sensor
+  Operating voltage: Tensión de servicio
+  Input channel 1: Canal de entrada 1
+  Input channel 2: Canal de entrada 2
+  Interlocking device: Dispositivo de enclavamiento
+  Interlocking type: Tipo de enclavamiento
+  Coding level: Nivel de codificación
+  Contacts: Contactos
+  HMI text: Texto HMI
+  Emergency stop device: Dispositivo de parada de emergencia
+  Actuator type: Tipo de actuador
+  Push button: Pulsador
+  Button function: Función del pulsador
+  Colour: Color
+  Operator device (S): Aparato de mando (S)
+  Indicator light: Piloto luminoso
+  Signal device: Señalizador
+  Signal type: Tipo de señal
+  Sound pressure level: Nivel de presión sonora
+  Indicating device (P): Aparato de señalización (P)
+  Safety component: Componente de seguridad
+  Safety function: Función de seguridad
+  Number taken from: Origen del número
+  Lot: Lote
+  Permitted substitutes: Sustitutos admitidos

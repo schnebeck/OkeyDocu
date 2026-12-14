@@ -514,3 +514,71 @@ lists:
       Ex n: {facts: {Principle: "Type n: no ignition in normal operation; nA is replaced by ec", Zones: "2"}}
       Ex t: {facts: {Principle: "Protection by enclosure against dust, with a limited surface temperature"}}
       Ex op: {facts: {Principle: "Optical radiation kept from igniting"}}
+  number_source:
+    label: Number taken from
+    help: >-
+      Where the serial or lot number of a component was read: the export of the engineering
+      tool, a photo, the type plate seen at the inspection.
+    values: [TIA export, photo, type plate]
+  fuse_type:
+    label: Fuse type
+    help: Utilization category of the fuse link after IEC 60269.
+    values: [gG, aM, gR, aR, gS, gPV]
+  transformer_type:
+    label: Transformer type
+    values: [control transformer, isolating transformer, safety isolating transformer,
+             autotransformer]
+  drive_type:
+    label: Drive type
+    values: [frequency converter, servo drive, line module, motor module, control unit,
+             motor starter, soft starter]
+  io_type:
+    label: Module type
+    values: [DI, DO, DI/DO, AI, AO, AI/AO, counter, interface module]
+  safety_io_type:
+    label: Safety module type
+    values: [F-DI, F-DQ, F-RQ, F-AI, F-PM-E, safety relay]
+  bus_system:
+    label: Bus system
+    values: [PROFINET, PROFIBUS, PROFIsafe, EtherCAT, EtherNet/IP, IO-Link, Modbus TCP,
+             CANopen, AS-Interface]
+  bus_function:
+    label: Bus function
+    values: [interface module, switch, gateway, coupler, IO-Link master, repeater]
+  sensor_type:
+    label: Sensor type
+    values: [limit switch, proximity switch, photoelectric sensor, light curtain,
+             safety laser scanner, pressure switch, pressure sensor, temperature sensor,
+             level sensor, flow sensor, encoder]
+  interlocking_type:
+    label: Interlocking type
+    help: How the interlocking device is actuated; EN ISO 14119 sorts them into types 1 to 4.
+    values: [tongue switch, hinge switch, cam switch, magnetic switch, RFID switch,
+             guard locking]
+  coding_level:
+    label: Coding level
+    help: How well the actuator is coded against defeat, after EN ISO 14119.
+    values: [low, medium, high]
+  actuator_type:
+    label: Actuator type
+    values: [mushroom button, pull-wire switch, foot switch]
+  button_function:
+    label: Button function
+    values: [start, stop, reset, acknowledge, jog, selector switch, key switch]
+  colour:
+    label: Colour
+    help: Colours of push buttons and indicator lights after EN 60204-1, 10.2 and 10.3.
+    values: [red, yellow, green, blue, white, grey, black]
+  signal_type:
+    label: Signal type
+    values: [horn, buzzer, flashing light, rotating beacon, signal tower]
+  contact_type:
+    label: Contact type
+    values: [NC, "NO", changeover]
+  yes_no:
+    label: Yes or no
+    values: ["yes", "no"]
+  utilization_category:
+    label: Utilization category
+    help: Utilization category of the switch-disconnector after IEC 60947-3.
+    values: [AC-21, AC-22, AC-23, DC-21, DC-22, DC-23]

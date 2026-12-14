@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<!-- SPDX-FileCopyrightText: (C) 2026 Thorsten Schnebeck <thorsten.schnebeck@gmx.net> -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<rect x="1" y="1" width="22" height="22" rx="5" fill="#9a6b1f"/>
+<path d="M3.5 18.5h17" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/><rect x="4.6" y="5" width="2.8" height="11.5" rx="0.7" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><rect x="8.6" y="5" width="2.8" height="11.5" rx="0.7" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><rect x="12.6" y="5" width="2.8" height="11.5" rx="0.7" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><rect x="16.6" y="5" width="2.8" height="11.5" rx="0.7" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="6" cy="8.4" r="0.75" fill="#fff"/><circle cx="10" cy="8.4" r="0.75" fill="#fff"/><circle cx="14" cy="8.4" r="0.75" fill="#fff"/><circle cx="18" cy="8.4" r="0.75" fill="#fff"/>
+</svg>

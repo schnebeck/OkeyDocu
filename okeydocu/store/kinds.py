@@ -67,9 +67,15 @@ def shipped_kinds() -> list[Kind]:
     def feature(spec) -> Feature:
         return _feature(spec, shared)
 
+    safety = list(raw.get("safety") or ())  # what every safety component notes besides
+
+    def features(item) -> tuple[Feature, ...]:
+        specs = list(item.get("features", ())) + (safety if item.get("safety") else [])
+        return tuple(feature(spec) for spec in specs)
+
     return [
         Kind(item["key"], item["label"], item.get("icon", FALLBACK_ICON), item.get("izytron"),
-             item.get("interval", 0), tuple(feature(spec) for spec in item.get("features", ())))
+             item.get("interval", 0), features(item))
         for item in raw["kinds"]
     ]
 

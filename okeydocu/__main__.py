@@ -33,9 +33,25 @@ def build_context():
         for file, name in SHIPPED.items():
             db.save_template(tr(name), in_program_language(shipped_template_text(file)))
         db.set_default_template(tr(SHIPPED[STANDARD]))  # whatever the names sort like
+    supply(db, root)
     service = CampaignService(db, root, SecretKeyStore())
     service.seed_plans()
     return AppContext(db, service, ReportArchive(service))
+
+
+def supply(db, root) -> None:
+    """Adds the kinds a later version brings, each once: the settings of the data folder note
+    what was offered, so a kind deleted afterwards stays deleted."""
+    from PySide6.QtCore import QSettings
+
+    from .store.supply import later_kinds, supply_kinds
+
+    settings = QSettings(str(root / "settings.ini"), QSettings.Format.IniFormat)
+    noted = set(str(settings.value("supplied/kinds", "") or "").split()) - {""}
+    supply_kinds(db, noted)
+    if not later_kinds() <= noted:
+        settings.setValue("supplied/kinds", " ".join(sorted(noted | later_kinds())))
+        settings.sync()
 
 
 def choose_language(application) -> None:

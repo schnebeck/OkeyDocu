@@ -108,6 +108,83 @@ kinds:
                 Line conductors, N conductor,
                 "Rated voltage|V", "Rated current|A", "Rated power|kW", Duty type, "Speed|1/min",
                 Power factor]}
+  # The electrical equipment of a machine, named as IEC 81346-2 classes it: concrete parts
+  # with a picture of their own, and per class a general kind for what has none. A kind with
+  # `safety: true` also takes the features of a safety component (see `safety` below);
+  # `since` names the version that brought a kind, which is then added to older databases.
+  - {key: control_cabinet, since: 0.10.0, label: Control cabinet, icon: control_cabinet,
+     features: [IP rating, Protection class, Material, "Rated voltage|V", "Rated current|A",
+                {key: short_circuit_rating, label: Short-circuit current rating, unit: kA},
+                Year of manufacture]}
+  - {key: mounting_plate, since: 0.10.0, label: Mounting plate, icon: mounting_plate}
+  - {key: disconnector, since: 0.10.0, label: Switch-disconnector, icon: disconnector, safety: true,
+     features: ["Rated voltage|V", "Rated current|A", Number of poles, Utilization category,
+                Lockable]}
+  - {key: contactor, since: 0.10.0, label: Contactor, icon: contactor, safety: true,
+     features: ["Coil voltage|V", "Rated operational current|A", "Rated power|kW",
+                Auxiliary contacts, Mirror contacts, Feedback input]}
+  - {key: switching_device, since: 0.10.0, label: Switching device (Q), icon: switching_device, safety: true,
+     features: [Device type, "Rated voltage|V", "Rated current|A"]}
+  - {key: circuit_breaker, since: 0.10.0, label: Circuit breaker, icon: circuit_breaker,
+     features: [Circuit breaker characteristic, "Rated current|A", Number of poles,
+                "Breaking capacity|kA"]}
+  - {key: fuse, since: 0.10.0, label: Fuse, icon: fuse,
+     features: [Fuse type, "Rated current|A", Fuse size, "Breaking capacity|kA"]}
+  - {key: motor_protection, since: 0.10.0, label: Motor protection circuit breaker, icon: motor_protection,
+     features: ["Setting range|A", "Set current|A", "Rated power|kW", Number of poles]}
+  - {key: protective_device, since: 0.10.0, label: Protective device (F), icon: protective_device,
+     features: [Device type, "Rated current|A"]}
+  - {key: power_supply, since: 0.10.0, label: Power supply, icon: power_supply, safety: true,
+     features: ["Input voltage|V", "Output voltage|V", "Output current|A", "Output power|W"]}
+  - {key: transformer, since: 0.10.0, label: Transformer, icon: transformer,
+     features: [Transformer type, "Primary voltage|V", "Secondary voltage|V",
+                "Rated power|VA"]}
+  - {key: drive, since: 0.10.0, label: Drive controller, icon: drive, safety: true,
+     features: [Drive type, "Rated power|kW", "Rated current|A", Safety functions in the drive,
+                Firmware]}
+  - {key: converter, since: 0.10.0, label: Converter (T), icon: converter, safety: true,
+     features: [Device type, "Rated power|kW"]}
+  - {key: terminal_strip, since: 0.10.0, label: Terminal strip, icon: terminal_strip,
+     features: [Number of terminals, Isolating terminals, "Cross-section|mm²"]}
+  - {key: plc, since: 0.10.0, label: PLC, icon: plc,
+     features: [Firmware, IP address, Software tool]}
+  - {key: safety_plc, since: 0.10.0, label: Safety controller, icon: safety_plc, safety: true,
+     features: [Firmware, IP address, Software tool, Collective F-signature,
+                Reference F-signature, Author of the program, Compiled]}
+  - {key: io_module, since: 0.10.0, label: I/O module, icon: io_module,
+     features: [Module type, Number of channels, Address]}
+  - {key: safety_io, since: 0.10.0, label: Safety I/O module, icon: safety_io, safety: true,
+     features: [Safety module type, Number of channels, F-address]}
+  - {key: fieldbus, since: 0.10.0, label: Fieldbus module, icon: fieldbus,
+     features: [Bus system, Bus function, Address]}
+  - {key: process_controller, since: 0.10.0, label: Process controller, icon: process_controller,
+     features: [Controlled variable, Set point, Output signal]}
+  - {key: control_device, since: 0.10.0, label: Control device (K), icon: control_device, safety: true,
+     features: [Device type, Feedback input]}
+  - {key: fan, since: 0.10.0, label: Fan, icon: fan,
+     features: ["Rated voltage|V", "Rated power|W", "Air flow|m³/h"]}
+  - {key: thermostat, since: 0.10.0, label: Thermostat, icon: thermostat,
+     features: ["Set point|°C", Contact type]}
+  - {key: sensor, since: 0.10.0, label: Sensor, icon: sensor, safety: true,
+     features: [Sensor type, Output signal, "Operating voltage|V", Input channel 1,
+                Input channel 2]}
+  - {key: guard_switch, since: 0.10.0, label: Interlocking device, icon: guard_switch, safety: true,
+     features: [Interlocking type, Coding level, Contacts, Input channel 1, Input channel 2,
+                HMI text]}
+  - {key: emergency_stop, since: 0.10.0, label: Emergency stop device, icon: emergency_stop, safety: true,
+     features: [Actuator type, Contacts, Input channel 1, Input channel 2, HMI text]}
+  - {key: push_button, since: 0.10.0, label: Push button, icon: push_button, safety: true,
+     features: [Button function, Colour, Contacts, Input channel 1, Input channel 2]}
+  - {key: operator_device, since: 0.10.0, label: Operator device (S), icon: operator_device, safety: true,
+     features: [Device type, Input channel 1, Input channel 2, HMI text]}
+  - {key: indicator_light, since: 0.10.0, label: Indicator light, icon: indicator_light,
+     features: [Colour, "Rated voltage|V"]}
+  - {key: signal_device, since: 0.10.0, label: Signal device, icon: signal_device,
+     features: [Signal type, "Rated voltage|V", "Sound pressure level|dB"]}
+  - {key: indicating_device, since: 0.10.0, label: Indicating device (P), icon: indicating_device,
+     features: [Device type, "Rated voltage|V"]}
+  - {key: safety_device, since: 0.10.0, label: Safety component, icon: safety_device, safety: true,
+     features: [Device type, Input channel 1, Input channel 2, HMI text]}
   - {key: generator, label: Generator, icon: generator, interval: 12,
      features: [IP rating, Thermal class, Insulation class, Line conductors, N conductor,
                 Year of manufacture,
@@ -164,6 +241,15 @@ kinds:
                 {key: source_near, label: Nearest distance to the main source, unit: m},
                 {key: source_far, label: Farthest distance to the main source, unit: m}]}
 
+# What a safety component notes besides type and serial number: the function it serves, where
+# its number was read, its lot where it has no serial number, and the types that may stand in
+# for it. The protocol lists every element that names a safety function.
+safety:
+  - Safety function
+  - Number taken from
+  - Lot
+  - Permitted substitutes
+
 lists:
   Cable type: cable_type
   Supply cable: cable_type
@@ -189,3 +275,22 @@ lists:
   Supply frequency: supply_frequency
   Ex zone: ex_zone
   Type of ignition protection: ignition_protection
+  Number taken from: number_source
+  Fuse type: fuse_type
+  Transformer type: transformer_type
+  Drive type: drive_type
+  Module type: io_type
+  Safety module type: safety_io_type
+  Bus system: bus_system
+  Bus function: bus_function
+  Sensor type: sensor_type
+  Interlocking type: interlocking_type
+  Coding level: coding_level
+  Actuator type: actuator_type
+  Button function: button_function
+  Colour: colour
+  Signal type: signal_type
+  Contact type: contact_type
+  Mirror contacts: yes_no
+  Lockable: yes_no
+  Utilization category: utilization_category
