@@ -40,18 +40,27 @@ def build_context():
 
 
 def supply(db, root) -> None:
-    """Adds the kinds a later version brings, each once: the settings of the data folder note
-    what was offered, so a kind deleted afterwards stays deleted."""
+    """Adds the kinds and templates a later version brings, each once: the settings of the
+    data folder note what was offered, so one deleted afterwards stays deleted."""
     from PySide6.QtCore import QSettings
 
+    from .reporting.template_loading import LATER
     from .store.supply import later_kinds, supply_kinds
 
     settings = QSettings(str(root / "settings.ini"), QSettings.Format.IniFormat)
-    noted = set(str(settings.value("supplied/kinds", "") or "").split()) - {""}
-    supply_kinds(db, noted)
-    if not later_kinds() <= noted:
-        settings.setValue("supplied/kinds", " ".join(sorted(noted | later_kinds())))
-        settings.sync()
+
+    def noted(key: str) -> set[str]:
+        return set(str(settings.value(key, "") or "").split()) - {""}
+
+    supply_kinds(db, noted("supplied/kinds"))
+    names = {row["name"] for row in db.templates()}
+    for file in sorted(set(LATER) - noted("supplied/templates")):
+        if tr(SHIPPED[file]) not in names:
+            db.save_template(tr(SHIPPED[file]), in_program_language(shipped_template_text(file)))
+    for key, offered in (("supplied/kinds", later_kinds()), ("supplied/templates", set(LATER))):
+        if not offered <= noted(key):
+            settings.setValue(key, " ".join(sorted(noted(key) | offered)))
+    settings.sync()
 
 
 def choose_language(application) -> None:

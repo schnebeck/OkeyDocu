@@ -53,3 +53,13 @@ def test_the_kinds_of_the_first_release_are_never_offered_again(tmp_path):
 def test_every_kind_has_its_picture():
     folder = resources.files("okeydocu") / "data" / "icons"
     assert all((folder / f"{kind.icon}.svg").is_file() for kind in shipped_kinds())
+
+
+def test_a_later_template_is_offered_once(tmp_path):
+    db = Database(tmp_path / "okeydocu.sqlite")
+    supply(db, tmp_path)
+    names = [row["name"] for row in db.templates()]
+    assert "Sicherheitsabnahme" in names
+    db.execute("DELETE FROM templates WHERE name='Sicherheitsabnahme'")
+    supply(db, tmp_path)
+    assert "Sicherheitsabnahme" not in [row["name"] for row in db.templates()]

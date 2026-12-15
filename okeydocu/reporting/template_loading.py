@@ -23,7 +23,9 @@ class TemplateError(Exception):
 STANDARD = "standard.yaml"  # the default template of a fresh installation
 SHIPPED = {STANDARD: N_("Standard report"), "compact.yaml": N_("Standard report, compact"),
            "by_function.yaml": N_("Report by measured quantity"),
-           "noise_declaration.yaml": N_("Noise emission declaration")}
+           "noise_declaration.yaml": N_("Noise emission declaration"),
+           "safety_acceptance.yaml": N_("Safety acceptance")}
+LATER = ("safety_acceptance.yaml",)  # brought by a later version: added once to older data
 
 
 def shipped_template_text(file: str) -> str:

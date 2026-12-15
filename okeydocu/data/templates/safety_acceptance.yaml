@@ -1,0 +1,84 @@
+# OkeyDocu - template for the acceptance of the safety functions of a machine.
+#
+# The first page stays upright: head, machine and summary. The rest goes across: the safety
+# components with their serial numbers by assembly, then every check list worked through at
+# several elements side by side, a column per element, then what else was measured.
+# Texts are English and appear in the language of the report.
+name: Safety acceptance
+blocks:
+  - type: letterhead
+    title: Safety acceptance report
+    lines:
+      - "{{ campaign.title }}"
+      - "{{ asset.kind_text }}: {{ asset.name }}"
+      - "Tested on {{ campaign.date }}"
+    client:
+      - "{{ customer.name }}"
+      - "{{ customer.street }}"
+      - "{{ customer.zip }} {{ customer.city }}"
+      - "Department: {{ campaign.department }}"
+      - "Contact: {{ campaign.contact }}"
+      - "Phone: {{ campaign.contact_phone }}"
+      - "{{ campaign.contact_email }}"
+    contractor:
+      - "{{ company.name }}"
+      - "{{ company.street }}"
+      - "{{ company.zip }} {{ company.city }}"
+      - "Cost centre: {{ campaign.cost_center }}"
+      - "Job number: {{ campaign.job_number }}"
+      - "Inspector: {{ campaign.tester }}"
+    qr: true
+    logo: true
+  - type: fields
+    rows:
+      - ["{{ asset.kind_text }}", "{{ asset.name }}"]
+      - [Identifier, "{{ asset.identifier }}"]
+      - [Manufacturer, "{{ asset.manufacturer }}"]
+      - [Type, "{{ asset.type }}"]
+      - [Serial number, "{{ asset.serial_no }}"]
+      - [Remark, "{{ asset.comment }}"]
+    features: asset
+  - type: heading
+    when: devices
+    level: 2
+    text: Test instrument
+  - type: devices
+    blocks:
+      - type: fields
+        rows:
+          - [Type, "{{ device.manufacturer }} {{ device.model }}"]
+          - [Serial number, "{{ device.serial_no }}"]
+          - [Calibrated on, "{{ device.calibrated_on }}"]
+          - [Recalibration due, "{{ device.recalibration_due }}"]
+  - type: heading
+    level: 2
+    text: Summary
+  - type: summary
+  - type: page_break
+    orientation: landscape
+  - type: heading
+    level: 2
+    text: Safety components
+  - type: components
+  - type: checklists
+  - type: structure
+    order: place
+    layout: compact
+    many:
+      summary: true
+  - type: heading
+    when: places
+    level: 2
+    text: Notes and attachments
+  - type: attachments
+  - type: heading
+    level: 2
+    text: Result
+  - type: text
+    when: campaign.seal
+    text: "Record seal: {{ campaign.seal }}"
+  - type: signature
+    result: "Test result: {{ verdict }}"
+    labels: ["Place, date", "Signature of inspector"]
+    fills: ["{% if company.city %}{{ company.city }}, {% endif %}{{ report.date }}",
+            "{{ campaign.tester }}"]
