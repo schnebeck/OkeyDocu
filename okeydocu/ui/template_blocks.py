@@ -15,7 +15,7 @@ from ..reporting.template_model import block_summary, new_block
 
 
 TOP_ONLY = (*REPEATS, "logo", "structure", "summary", "components",
-            "checklists")  # blocks that never stand inside a repeat
+            "checklists", "page_break")  # blocks that never stand inside a repeat
 
 
 class TemplateBlocks:

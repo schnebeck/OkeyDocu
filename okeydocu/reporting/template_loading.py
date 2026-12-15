@@ -50,8 +50,9 @@ _KNOWN_BLOCKS = {
     "heading", "text", "notice", "fields", "steps", "devices", "measurements", "photos",
     "signature", "logo",
     "attachments", "letterhead", "structure", "summary", "noise", "declaration", "components",
-    "checklists",
+    "checklists", "page_break",
 }
+ORIENTATIONS = ("", "portrait", "landscape")
 
 
 def _validate(blocks: list, images: dict, nested: bool = False) -> None:
@@ -65,6 +66,11 @@ def _validate(blocks: list, images: dict, nested: bool = False) -> None:
             _validate(block.get("blocks", []), images, nested=True)
         if kind == "structure" and nested:
             raise TemplateError(tr("The measurements by structure do not belong in a repetition."))
+        if kind == "page_break" and nested:
+            raise TemplateError(tr("A page break does not belong in a repetition."))
+        if kind == "page_break" and block.get("orientation", "") not in ORIENTATIONS:
+            raise TemplateError(tr("Unknown orientation: {orientation}",
+                                   orientation=repr(block.get("orientation"))))
         if kind == "checklists" and nested:
             raise TemplateError(tr("The check lists side by side do not belong in a repetition."))
         if kind == "components" and nested:

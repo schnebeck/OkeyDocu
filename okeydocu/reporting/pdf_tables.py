@@ -165,3 +165,30 @@ def share_widths(tables: list, usable: float, fonts: tuple[str, str], size: floa
         for node in members:
             node.widths = widths
 
+
+def field_style(rule) -> list:
+    """A field list: label and value start at their first line, a hairline under each."""
+    return [
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.3, rule),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+        ("LEFTPADDING", (0, 0), (0, -1), 0),
+    ]
+
+
+def table_style(shade, rule, ink, summed: int | None) -> list:
+    """A table: a shaded head, a hairline under each row, and a rule above the summary rows
+    that start at row `summed`, if any."""
+    style = [
+        ("BACKGROUND", (0, 0), (-1, 0), shade),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.3, rule),
+        # A row reads like a line of a list: everything starts at its first line.
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
+    ]
+    if summed is not None:
+        style.append(("LINEABOVE", (0, summed), (-1, summed), 0.8, ink))
+    return style
+

@@ -52,6 +52,7 @@ from .nodes import (  # noqa: F401
     Markup,
     Node,
     Notice,
+    PageTurn,
     Paragraph,
     Photos,
     SignatureLine,
@@ -138,6 +139,8 @@ def _resolve_blocks(blocks: list[dict], values: dict, nodes: list[Node]) -> None
             nodes.extend(structure_nodes(block, without_sheets(values) if shown else values))
         elif kind == "checklists":
             nodes.extend(checklist_nodes(block, values))
+        elif kind == "page_break":
+            nodes.append(PageTurn(block.get("orientation", "")))
         elif kind == "components":
             nodes.extend(component_nodes(block, values))
         elif kind == "noise":

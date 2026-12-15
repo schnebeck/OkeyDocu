@@ -51,11 +51,11 @@ def _cut(text: str, font: str, width: float) -> str:
     return text.rstrip(" ·") + ELLIPSIS if text else ""
 
 
-def fitted_head(parts: list[str], font: str) -> tuple[str, str]:
+def fitted_head(parts: list[str], font: str, page_width: float = A4[0]) -> tuple[str, str]:
     """The head as a left and a right-aligned part: what was tested and the occasion on the
     left, the title of the report on the right. The title, often a long test basis, is
     shortened first; what was tested stays whole while it can."""
-    room = A4[0] - 2 * _EDGE
+    room = page_width - 2 * _EDGE
     if len(parts) < 2:
         return _cut(" · ".join(parts), font, room), ""
     left, title = " · ".join(parts[:-1]), parts[-1]
@@ -69,14 +69,15 @@ def _head(canvas, font: str, left: str, right: str, top: float) -> None:
     """One line and a rule right above the text, so every page shows what it belongs to."""
     if not (left or right):
         return
+    width = canvas._pagesize[0]
     line = top + _HEAD_GAP
     canvas.setFont(font, _HEAD_SIZE)
     canvas.setFillColor(_MUTED)
     canvas.drawString(_EDGE, line + 3, left)
-    canvas.drawRightString(A4[0] - _EDGE, line + 3, right)
+    canvas.drawRightString(width - _EDGE, line + 3, right)
     canvas.setStrokeColor(_RULE)
     canvas.setLineWidth(0.6)
-    canvas.line(_EDGE, line, A4[0] - _EDGE, line)
+    canvas.line(_EDGE, line, width - _EDGE, line)
 
 
 def _credit(canvas, font: str) -> None:
@@ -91,11 +92,11 @@ def _credit(canvas, font: str) -> None:
 
 
 def page_painters(nodes: list[Node], logos: list, budget, font: str,
-                  top: float) -> tuple[Callable, Callable]:
-    """What the first page and the later pages draw before their text; `top` is where the
-    text of a page begins, from the bottom of the sheet."""
+                  margin: float) -> tuple[Callable, Callable]:
+    """What the first page and the later pages draw before their text; `margin` is where the
+    text of a page begins, from the top of the sheet, upright or across."""
     parts, _ = running_head(nodes)
-    left, right = fitted_head(parts, font)
+    heads = {width: fitted_head(parts, font, width) for width in (A4[0], A4[1])}
     every_page = [logo for logo in logos if logo.every_page]
 
     def first_page(canvas, _) -> None:
@@ -106,6 +107,7 @@ def page_painters(nodes: list[Node], logos: list, budget, font: str,
     def later_page(canvas, _) -> None:
         budget.new_page()
         _draw_logos(canvas, every_page)
-        _head(canvas, font, left, right, top)
+        width, height = canvas._pagesize
+        _head(canvas, font, *heads.get(width, heads[A4[0]]), height - margin)
 
     return first_page, later_page

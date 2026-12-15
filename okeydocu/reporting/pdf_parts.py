@@ -28,7 +28,7 @@ from reportlab.platypus import Flowable, Image
 
 from ..campaign.photo_proxies import QUALITY, make_proxy, reduced
 from ..l10n import tr
-from .logo import MARGIN_MM, PAGE_HEIGHT_MM, logo_ratio
+from .logo import MARGIN_MM, PAGE_HEIGHT_MM, PAGE_WIDTH_MM, logo_ratio
 from .nodes import Logo
 
 _FONT_DIRS = ("/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu", "/usr/share/fonts/TTF")
@@ -68,13 +68,14 @@ def _width(text: str, font: str) -> float:
     return stringWidth(text, font, FOOT_SIZE)
 
 
-def foot_layout(left: str, middle: str, right: str, font: str) -> tuple[str, float]:
+def foot_layout(left: str, middle: str, right: str, font: str,
+                page_width: float = A4[0]) -> tuple[str, float]:
     """The left part as it fits and where the middle part starts. The middle stands centred
     while it keeps its distance to both sides; otherwise it moves up to the right part, and
     only where even that is too little the left part is shortened, with an ellipsis."""
-    start, end = FOOT_EDGE, A4[0] - FOOT_EDGE - _width(right, font)
+    start, end = FOOT_EDGE, page_width - FOOT_EDGE - _width(right, font)
     width = _width(middle, font)
-    centred = (A4[0] - width) / 2
+    centred = (page_width - width) / 2
     if not middle:
         return left, centred
     if start + _width(left, font) + FOOT_GAP <= centred and centred + width + FOOT_GAP <= end:
@@ -110,21 +111,29 @@ class _NumberedCanvas(pdf_canvas.Canvas):
             self.setFont(self.font, FOOT_SIZE)
             self.setFillColor(colors.HexColor("#5b6670"))
             page = tr("Page {page} of {total}", page=self._pageNumber, total=total)
-            left, middle_x = foot_layout(self.footer, self.middle, page, self.font)
+            width = self._pagesize[0]
+            left, middle_x = foot_layout(self.footer, self.middle, page, self.font, width)
             self.drawString(FOOT_EDGE, 10 * mm, left)
             self.drawString(middle_x, 10 * mm, self.middle)
-            self.drawRightString(A4[0] - FOOT_EDGE, 10 * mm, page)
+            self.drawRightString(width - FOOT_EDGE, 10 * mm, page)
             super().showPage()
         super().save()
 
 
 def _draw_logos(canvas, logos: list[Logo]) -> None:
+    """A logo is placed on an upright page; across, it keeps to the edges it is nearest to."""
+    wider = canvas._pagesize[0] / mm - PAGE_WIDTH_MM
+    lower = canvas._pagesize[1] / mm - PAGE_HEIGHT_MM
     for logo in logos:
         height = logo.width_mm * logo_ratio(logo.data)
+        middle = logo.x_mm + logo.width_mm / 2
+        x = logo.x_mm + (wider if middle > PAGE_WIDTH_MM * 2 / 3 else
+                         wider / 2 if middle > PAGE_WIDTH_MM / 3 else 0.0)
+        y = logo.y_mm + (lower if logo.y_mm + height > PAGE_HEIGHT_MM * 2 / 3 else 0.0)
         canvas.drawImage(
             ImageReader(io.BytesIO(logo.data)),
-            logo.x_mm * mm,
-            (PAGE_HEIGHT_MM - logo.y_mm - height) * mm,
+            x * mm,
+            (canvas._pagesize[1] / mm - y - height) * mm,
             logo.width_mm * mm,
             height * mm,
             mask="auto",

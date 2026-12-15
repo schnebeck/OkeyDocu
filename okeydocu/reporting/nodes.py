@@ -50,6 +50,13 @@ class Notice:
 
 
 @dataclass
+class PageTurn:
+    """What follows starts on a new page, upright or across; empty keeps the orientation."""
+
+    orientation: str = ""
+
+
+@dataclass
 class Fields:
     rows: list[tuple[str, str]]
     picture: Path | None = None  # stands beside the rows, such as the tested object
@@ -126,4 +133,4 @@ class Logo:
 
 
 Node = (Heading | Paragraph | Notice | Fields | Table | Photos | Footnoted | SignatureLine
-        | Logo | Letterhead)
+        | Logo | Letterhead | PageTurn)

@@ -14,14 +14,14 @@ from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
-from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     CondPageBreak,
     KeepTogether,
+    NextPageTemplate,
+    PageBreak,
     Paragraph,
-    SimpleDocTemplate,
     Spacer,
 )
 from reportlab.platypus import Table as PdfTable
@@ -39,13 +39,23 @@ from .nodes import (
     Markup,
     Node,
     Notice,
+    PageTurn,
     Photos,
     SignatureLine,
     Table,
 )
 from .nodes import Paragraph as TextNode
+from .pdf_document import LANDSCAPE, PORTRAIT, Room, build, orientations, starts_turned
 from .pdf_frames import letterhead, signature
-from .pdf_tables import ContinuedTable, caption_of, column_widths, narrow_spaces, share_widths
+from .pdf_tables import (
+    ContinuedTable,
+    caption_of,
+    column_widths,
+    field_style,
+    narrow_spaces,
+    share_widths,
+    table_style,
+)
 from .pdf_pages import page_painters, running_head
 from .pdf_parts import _NumberedCanvas, _register_fonts, _reserved_space
 from .pdf_photos import Footnoted as FootnotedFlowable
@@ -56,7 +66,6 @@ _INK = colors.HexColor("#1f2933")
 _RULE = colors.HexColor("#c8ced6")
 _SHADE = colors.HexColor("#eef1f4")
 _ALERT = colors.HexColor("#a4262c")
-_FRAME_PADDING = 6
 _KEEP_TABLE = 22 * mm  # a table's header and its first rows
 _KEEP_PHOTOS = 75 * mm  # one row of photos with their captions
 
@@ -77,10 +86,10 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
     }
     alert = ParagraphStyle("alert", parent=body, fontName=bold, textColor=_ALERT)
     # The frame keeps 6 points on either side; what is as wide as it starts where text does.
-    usable = A4[0] - 36 * mm - 2 * _FRAME_PADDING
-
+    # The room changes where a page break turns the page.
+    start = starts_turned(nodes)
+    room = Room(start)
     budget = PageBudget()
-    page_height = A4[1] - 2 * MARGIN_MM * mm
 
     def text(value: str, style=body) -> Paragraph:
         """Markup as it is; plain text escaped, each of its lines on a line of its own."""
@@ -90,16 +99,11 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
     def field_rows(node: Fields) -> list[list[Paragraph]]:
         return [[text(k, head_cell), text(v, cell)] for k, v in node.rows if v.strip()]
 
-    def fields(node: Fields, rows: list | None = None, width: float = usable) -> PdfTable:
+    def fields(node: Fields, rows: list | None = None, width: float | None = None) -> PdfTable:
         rows = field_rows(node) if rows is None else rows
-        table = PdfTable(rows, colWidths=[usable * 0.3, width - usable * 0.3])
-        table.setStyle(TableStyle([
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LINEBELOW", (0, 0), (-1, -1), 0.3, _RULE),
-            ("TOPPADDING", (0, 0), (-1, -1), 2.5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
-            ("LEFTPADDING", (0, 0), (0, -1), 0),
-        ]))
+        key = Room(PORTRAIT).usable * 0.3  # the labels keep their column on either page
+        table = PdfTable(rows, colWidths=[key, (width or room.usable) - key])
+        table.setStyle(TableStyle(field_style(_RULE)))
         return table
 
     def placed(node: Fields) -> list:
@@ -107,32 +111,22 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
         if node.picture is None:
             return [fields(node)]
         return beside_picture(field_rows(node), lambda rows, width: fields(node, rows, width),
-                              node.picture, usable)
+                              node.picture, room.usable)
 
     def table(node: Table, body: list | None = None, last: bool = True) -> PdfTable:
         rows = [[text(h, head_cell) for h in node.headers]]
         rows += [[text(c, cell) for c in row] for row in node.rows] if body is None else body
         rows += [[text(c, head_cell) for c in row] for row in node.summary] if last else []
         if not hasattr(node, "widths"):  # the same columns on every page the table spans
-            node.widths = column_widths(node.headers, node.rows, node.summary, usable,
+            node.widths = column_widths(node.headers, node.rows, node.summary, room.usable,
                                         (regular, bold), cell.fontSize, node.stretch)
         result = ContinuedTable(rows, colWidths=node.widths, repeatRows=1)
-        style = [
-            ("BACKGROUND", (0, 0), (-1, 0), _SHADE),
-            ("LINEBELOW", (0, 0), (-1, -1), 0.3, _RULE),
-            # A row reads like a line of a list: everything starts at its first line.
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("TOPPADDING", (0, 0), (-1, -1), 2.5),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
-        ]
-        if node.summary and last:
-            first = len(rows) - len(node.summary)
-            style.append(("LINEABOVE", (0, first), (-1, first), 0.8, _INK))
-        result.setStyle(TableStyle(style))
+        summed = len(rows) - len(node.summary) if node.summary and last else None
+        result.setStyle(TableStyle(table_style(_SHADE, _RULE, _INK, summed)))
         return result
 
     def cells(items: list[tuple]) -> list:
-        return photo_cells(items, usable, cell, bold, f"#{_ALERT.hexval()[2:]}")
+        return photo_cells(items, room.usable, cell, bold, f"#{_ALERT.hexval()[2:]}")
 
     def footnoted(node: Footnoted, caption, lead: list) -> FootnotedFlowable:
         """The photos below the rows that name them; their marks' texts under each photo."""
@@ -146,19 +140,29 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
             build = lambda part, last: fields(node.body, part)  # noqa: E731
             node.refs = [refs for (_, v), refs in zip(node.body.rows, node.refs) if v.strip()]
         counts = [len(refs) for refs in node.refs]
-        return FootnotedFlowable(build, rows, counts, cells(items), usable, budget, page_height,
-                                 caption, lead)
+        return FootnotedFlowable(build, rows, counts, cells(items), room.usable, budget,
+                                 room.height, caption, lead)
 
     logos = [node for node in nodes if isinstance(node, Logo)]
     every_top, first_top, bottom = _reserved_space(logos)
-    share_widths([node for node in nodes if isinstance(node, Table)], usable, (regular, bold),
-                 cell.fontSize)
+    turned = orientations(nodes)
+    for side in (PORTRAIT, LANDSCAPE):
+        share_widths([node for node, on in zip(nodes, turned) if isinstance(node, Table)
+                      and on == side], Room(side).usable, (regular, bold), cell.fontSize)
     story = []
     if first_top > every_top:
         story.append(Spacer(1, (first_top - every_top) * mm))
     headings: list = []  # waiting for what they stand over
     title = ""  # the nearest heading, named again where a table goes on over a page
     for index, node in enumerate(nodes):
+        if isinstance(node, PageTurn):
+            story.extend(headings)
+            headings = []
+            orientation = node.orientation or room.orientation
+            if any(not isinstance(item, Spacer) for item in story):
+                story += [NextPageTemplate(orientation), PageBreak()]
+            room = Room(orientation)
+            continue
         if isinstance(node, Heading):
             headings.append(text(node.text, heading[min(node.level, 3)]))
             title = node.text
@@ -186,16 +190,16 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
             story.append(Spacer(1, 4))
             continue
         elif isinstance(node, Photos):
-            rows = photo_rows(cells(node.items), usable, budget)
+            rows = photo_rows(cells(node.items), room.usable, budget)
             if rows:
-                above = sum(item.wrap(usable, A4[1])[1] for item in headings)
+                above = sum(item.wrap(room.usable, room.height)[1] for item in headings)
                 story += [CondPageBreak(_KEEP_PHOTOS + above), *headings, *rows]
                 headings = []
             continue
         elif isinstance(node, SignatureLine):
-            flowable = signature(node, usable, cell, body, bold)
+            flowable = signature(node, room.usable, cell, body, bold)
         elif isinstance(node, Letterhead):
-            story.extend(letterhead(node, usable, body, bold))
+            story.extend(letterhead(node, room.usable, body, bold))
             story.append(Spacer(1, 10))
             continue
         else:
@@ -203,10 +207,10 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
         # Headings never stay alone at the foot of a page: they go with what follows, and a
         # long table or a row of photos starts on a new page unless its beginning still fits.
         if isinstance(node, Table):
-            above = sum(item.wrap(usable, A4[1])[1] for item in headings)
+            above = sum(item.wrap(room.usable, room.height)[1] for item in headings)
             # A table of up to half a page is not split; a longer one keeps its beginning.
-            whole = flowable.wrap(usable, page_height)[1]
-            story.append(CondPageBreak((whole if whole <= page_height / 2 else _KEEP_TABLE)
+            whole = flowable.wrap(room.usable, room.height)[1]
+            story.append(CondPageBreak((whole if whole <= room.height / 2 else _KEEP_TABLE)
                                        + above))
             story.extend(headings)
             story.append(flowable)
@@ -221,13 +225,11 @@ def render_pdf(nodes: list[Node], target: Path | io.BytesIO, footer: str = "") -
     # The day of the inspection stands in the middle of every foot.
     canvas_class = type("Canvas", (_NumberedCanvas,), {"footer": footer, "font": regular,
                                                        "middle": running_head(nodes)[1]})
-    document = SimpleDocTemplate(
-        str(target) if isinstance(target, Path) else target, pagesize=A4, leftMargin=18 * mm,
-        rightMargin=18 * mm, topMargin=(MARGIN_MM + every_top) * mm,
-        bottomMargin=(MARGIN_MM + bottom) * mm, title=tr("Test report"), author="",
-        creator=f"{APP_NAME} – {TAGLINE}",
-    )
-    top = A4[1] - document.topMargin
-    first_page, later_page = page_painters(nodes, logos, budget, regular, top)
-    document.build(story, onFirstPage=first_page, onLaterPages=later_page,
-                   canvasmaker=canvas_class)
+    margins = ((MARGIN_MM + every_top) * mm, (MARGIN_MM + bottom) * mm)
+    first_page, later_page = page_painters(nodes, logos, budget, regular, margins[0])
+
+    def paint(canvas, document) -> None:
+        (first_page if canvas.getPageNumber() == 1 else later_page)(canvas, document)
+
+    build(str(target) if isinstance(target, Path) else target, story, start, paint, margins,
+          canvas_class, title=tr("Test report"), author="", creator=f"{APP_NAME} – {TAGLINE}")
