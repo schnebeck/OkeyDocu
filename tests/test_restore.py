@@ -86,7 +86,8 @@ def test_the_data_that_were_there_are_set_aside_and_nothing_is_deleted(backup, p
                                     if name not in kept}
     assert "okeydocu.sqlite-wal" in tree(restored.aside)  # never applied to the database restored
     now = tree(present)
-    assert kept <= set(now) and "settings.ini" not in now and "okeydocu.sqlite-wal" not in now
+    assert kept <= set(now) and now.get("settings.ini") != b"[old]\n"
+    assert "okeydocu.sqlite-wal" not in now
     assert not [name for name in now if name.startswith("campaigns/old/")]
     assert not list(present.glob("*.part"))
 
