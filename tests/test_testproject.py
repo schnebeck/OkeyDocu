@@ -50,6 +50,22 @@ def test_a_test_project_works_in_a_folder_of_its_own(tmp_path, monkeypatch):
         testprojects.enter("unknown")
 
 
+def test_a_test_project_of_another_layout_is_laid_out_anew(tmp_path, monkeypatch):
+    import sqlite3
+
+    from okeydocu.store.database import SCHEMA_VERSION
+
+    for version, kept in ((SCHEMA_VERSION, True), (SCHEMA_VERSION - 4, False)):
+        monkeypatch.setenv("OKEYDOCU_DATA", str(tmp_path / str(version)))
+        target = testprojects.folder("prime")
+        target.mkdir(parents=True)
+        connection = sqlite3.connect(target / testprojects.DATABASE)
+        connection.execute(f"PRAGMA user_version = {version}")
+        connection.close()
+        testprojects.enter("prime")
+        assert (target / testprojects.DATABASE).exists() == kept
+
+
 def test_the_project_is_laid_out_once_and_measures_with_the_simulated_instrument(app):
     with speaking("de"):
         testprojects.prepare(app, "prime")

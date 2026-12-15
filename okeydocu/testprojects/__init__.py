@@ -9,7 +9,8 @@
 """A test project is the program on data of its own, made up and ready to play with: started
 with `--testproject <name>`, the program works in a folder of that name below its data and
 never touches the real records. The project is laid out on the first start and kept from then
-on; `--fresh` begins it anew.
+on; `--fresh` begins it anew, and so does a project whose data have the layout of another
+program version, since they are made up and can be laid out again.
 
     prime   a machine and its parts, two campaigns under way, and a PROFITEST PRIME without
             hardware: panel, dial, guides and setting lists, with random readings
@@ -21,11 +22,13 @@ from __future__ import annotations
 
 import os
 import shutil
+import sqlite3
 from pathlib import Path
 
 from ..paths import data_dir
 
 PROJECTS = ("prime", "pce")
+DATABASE = "okeydocu.sqlite"
 
 
 def folder(name: str) -> Path:
@@ -35,14 +38,28 @@ def folder(name: str) -> Path:
 
 def enter(name: str, fresh: bool = False) -> Path:
     """Points the program at the test project's data. To be called before anything opens the
-    database; `fresh` throws the project away first."""
+    database; `fresh` throws the project away first, as does an outdated layout."""
     if name not in PROJECTS:
         raise ValueError(name)
     target = folder(name)
-    if fresh and target.exists():
+    if target.exists() and (fresh or _outdated(target / DATABASE)):
         shutil.rmtree(target)
     os.environ["OKEYDOCU_DATA"] = str(target)
     return target
+
+
+def _outdated(path: Path) -> bool:
+    """Whether the database at `path` has the layout of another program version."""
+    from ..store.database import SCHEMA_VERSION
+
+    if not path.exists():
+        return False
+    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+    finally:
+        connection.close()
+    return version not in (0, SCHEMA_VERSION)
 
 
 def prepare(context, name: str) -> None:
