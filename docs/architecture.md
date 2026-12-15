@@ -375,6 +375,16 @@ reports in a different language find the title the same way. The plan editor sho
 plan's title, points and texts in the program language; a text left as shown keeps the stored
 source text, so the plan stays translatable, and only a text actually changed is stored as typed.
 
+A plan of its own can also give its texts per language, without a catalogue: the plan's name and a
+step's title, question, text, instructions and warnings may each be written as `{en: …, de: …}`, a
+list of paragraphs as `{en: [...], de: [...]}`. Reading such a plan gathers these texts under the
+step's `languages`, together with the plan's name under `plan`, and a stored step keeps them. The
+program shows its own language, a protocol its own (`plan_name` for the plan's name, the
+question of an answer asked again); a language not given falls back to English, then to the first
+one written. The plan editor offers a second language beside the program's, preset to one the plan
+already gives (`ui/plan_text_pair.py`); each text then has a field for it beneath. Written in both,
+a text is kept per language; emptied down to the program's language, it is kept once again.
+
 `tests/test_l10n.py` requires, for every marked text and every word of the supplied plans and
 instructions, a German entry with the same placeholders, and reports entries that nothing
 uses.

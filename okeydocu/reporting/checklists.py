@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from ..campaign.plan import plan_name
 from ..l10n import in_language
 from ..model import Verdict
 
@@ -91,7 +92,7 @@ def sheets(service, campaign_id: int) -> list[Sheet]:
                  for block in blocks]
         if not any(step.kind == "check" for step in (s for _, s in steps[0])):
             continue
-        sheet = Sheet(in_language(steps[0][0][1].run or title))  # as the answers name it
+        sheet = Sheet(plan_name(steps[0][0][1], title))  # as the answers name it
         for block in steps:
             first, step = block[0]
             home = service.step_home(first, step)

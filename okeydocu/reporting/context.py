@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ..campaign.line_conductors import ConductorBook
+from ..campaign.plan import plan_name
 from ..campaign.photo_view import PhotoView
 from ..campaign.service import MANUAL, CampaignService
 from ..devices import is_simulated, setting_words
@@ -29,6 +30,7 @@ from ..vocabulary import function_markup
 from .attached import Attached, head_picture, places, sort_attached
 from .conditions import conditions_text
 from .context_texts import (
+    asked,
     campaign_signature,
     clock_summary,
     company_context,
@@ -152,7 +154,8 @@ def build_context(service: CampaignService, campaign_id: int) -> dict:
         if plan_step.kind == "note":
             continue
         if plan_step.kind == "check" and row["status"] == "done":
-            _add_answers(steps, plan_step.run or row["plan_title"], measured)
+            asked(measured, plan_step)
+            _add_answers(steps, plan_name(plan_step, row["plan_title"]), measured)
             continue
         # A repeat inspection reads like any other: its points are grouped by what was
         # measured; only one left out stands on its own, with its reason.
@@ -162,7 +165,7 @@ def build_context(service: CampaignService, campaign_id: int) -> dict:
         title = in_language(plan_step.title)
         if repeat:
             title = _point_title(service, plan_step, title)
-        plan = "" if repeat else in_language(plan_step.run or row["plan_title"])
+        plan = "" if repeat else plan_name(plan_step, row["plan_title"])
         step = ReportStep(title, plan_step.function, row["status"], row["note"], measured,
                           plan_step.kind == "check", plan, number)
         for measurement in measured:

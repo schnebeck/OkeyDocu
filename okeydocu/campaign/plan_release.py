@@ -20,6 +20,7 @@ from ..l10n import available, in_language, speaking, tr
 from ..store import CampaignClosed
 from .plan import says_draft, without_draft
 from .plan_blocks import PlanBlock
+from .plan_language import pick
 
 
 def _names(title: str) -> set[str]:
@@ -27,7 +28,7 @@ def _names(title: str) -> set[str]:
     found = set()
     for code in available():
         with speaking(code):
-            found.add(without_draft(in_language(title)))
+            found.add(without_draft(in_language(pick(title))))
     return found
 
 
@@ -64,7 +65,9 @@ class PlanReleaseMixin:
         self._retitle(campaign_id)
         if stored is not None:
             stored["released"] = True
-            stored["title"] = without_draft(stored["title"])
-            self.db.save_plan(stored["key"], stored["title"],
+            title = stored["title"]
+            stored["title"] = {code: without_draft(text) for code, text in title.items()} \
+                if isinstance(title, dict) else without_draft(title)
+            self.db.save_plan(stored["key"], pick(stored["title"]),
                               yaml.safe_dump(stored, allow_unicode=True, sort_keys=False))
         return stored is not None

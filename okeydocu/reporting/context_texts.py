@@ -8,12 +8,25 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, datetime
 
 from ..devices import driver_info
 from ..l10n import signed_seconds, tr
 from .language import day, moment
 from .logo import LogoError, decode_logo
+
+
+def asked(measured: list, step) -> None:
+    """An answer keeps its question as it was asked. A step that gives its texts per
+    language asks it in the protocol's language instead."""
+    if not step.languages:
+        return
+    question = step.question or step.title
+    for measurement in measured:
+        results = tuple(replace(r, quantity=replace(r.quantity, raw=question))
+                        if r.key == "question" else r for r in measurement.data.results)
+        measurement.data = replace(measurement.data, results=results)
 
 
 def company_context(company: dict[str, str]) -> dict:

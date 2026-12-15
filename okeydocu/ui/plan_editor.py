@@ -12,9 +12,9 @@ import yaml
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QHBoxLayout,
     QLabel,
-    QLineEdit,
     QListWidget,
     QListWidgetItem,
     QPushButton,
@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..campaign.plan import load_instructions, parse_plan
+from ..campaign.plan_language import pick
 from ..l10n import in_language, tr
 from .board import GutterSplitter
 from .common import ROW_ID, AppContext
@@ -30,7 +31,8 @@ from .footer_bar import FooterBar
 from .list_rename import rename_from_list
 from .plan_editor_plans import PlanEditorPlans
 from .plan_editor_points import PlanEditorPoints
-from .plan_step_form import PlanStepForm, kept
+from .plan_step_form import PlanStepForm
+from .plan_text_pair import TextPair
 from .plan_test_run import PlanTestRun
 from .steady_text import SteadyText
 from .template_editor import TemplateEditor
@@ -75,14 +77,17 @@ class PlanEditorPage(PlanEditorPlans, PlanEditorPoints, QWidget):
         templates.clicked.connect(lambda: TemplateEditor(self.app, self).exec())
         left_layout.addWidget(templates)
 
-        self.title = QLineEdit()
-        self.title.setPlaceholderText(tr("Name of the test plan"))
-        self.title.textEdited.connect(self._edited)
+        self.title = TextPair(placeholder=tr("Name of the test plan"))
+        self.title.edited.connect(self._edited)
         self.released = QCheckBox(tr("Released"))
         self.released.toggled.connect(self._edited)
+        self.second = QComboBox()
+        self.second.addItem(tr("One language"), "")
+        self.second.activated.connect(lambda _: self._show_second())
         head = QHBoxLayout()
         head.addWidget(self.title, 1)
-        head.addWidget(self.released)
+        head.addWidget(self.second, 0, Qt.AlignmentFlag.AlignTop)
+        head.addWidget(self.released, 0, Qt.AlignmentFlag.AlignTop)
         self.steps = QListWidget()
         self.steps.setItemDelegate(SteadyText(self.steps))
         self.steps.currentRowChanged.connect(lambda _: self._step_chosen())
@@ -167,13 +172,14 @@ class PlanEditorPage(PlanEditorPlans, PlanEditorPoints, QWidget):
         self.data = yaml.safe_load(row["body"]) if row else None
         self.title.blockSignals(True)
         self.released.blockSignals(True)
+        self._offer_languages()
         # A shipped plan keeps its title in the source language; it is shown in this one.
-        self.stored_title = self.data["title"] if self.data else ""
-        self.title.setText(in_language(self.stored_title))
+        self.title.show_value(self.data["title"] if self.data else "", self.second.currentData())
         self.released.setChecked(bool(self.data and self.data.get("released")))
         self.title.blockSignals(False)
         self.released.blockSignals(False)
-        for widget in (self.title, self.released, self.steps, self.copy_button, self.delete_button):
+        for widget in (self.title, self.second, self.released, self.steps, self.copy_button,
+                       self.delete_button):
             widget.setEnabled(self.data is not None)
         self.state.setText("")
         self._fill_steps(0)
@@ -182,8 +188,7 @@ class PlanEditorPage(PlanEditorPlans, PlanEditorPoints, QWidget):
 
     def _edited(self) -> None:
         if self.data is not None:
-            typed = self.title.text().strip() or tr("Untitled")
-            self.data["title"] = kept(self.stored_title, typed)
+            self.data["title"] = self.title.value() or tr("Untitled")
             self.data["released"] = self.released.isChecked()
             self.state.setText(tr("Saving …"))
             self._saving.start()
@@ -195,7 +200,7 @@ class PlanEditorPage(PlanEditorPlans, PlanEditorPoints, QWidget):
             self.state.setText(tr("Saved"))
             item = self.plans.currentItem()
             if item is not None and item.data(ROW_ID) == self.data["key"]:
-                item.setText(in_language(self.data["title"]))
+                item.setText(in_language(pick(self.data["title"])))
 
     def hideEvent(self, event) -> None:
         self.save()

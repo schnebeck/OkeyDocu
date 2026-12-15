@@ -337,7 +337,8 @@ Messungen und Prüfungen als Kampagne übernehmen.
 Englisch, mit landesüblicher Schreibweise von Datum und Zahlen. Alle mitgelieferten Inhalte wie
 Elementarten, Merkmale, Messgrößen und Bewertungen folgen der gewählten Sprache; eigene Eingaben
 bleiben unverändert. Die Protokollsprache ist unabhängig von der Oberfläche wählbar, sodass eine
-auf Deutsch durchgeführte Prüfung als englisches Protokoll an den Kunden gehen kann. Die
+auf Deutsch durchgeführte Prüfung als englisches Protokoll an den Kunden gehen kann. Eigene Prüfpläne können ihre Fragen in
+mehreren Sprachen enthalten: Beantwortet wird auf Deutsch, gedruckt auf Englisch. Die
 Oberfläche ist auf Full-HD-Bildschirme (1920 × 1080) ausgelegt, wie sie bei Laptops im
 Außeneinsatz üblich sind.
 

@@ -316,7 +316,8 @@ dates and numbers written the way the language writes them. Everything the progr
 follows the language, kinds of elements, their features, quantities and verdicts; names the
 inspector types in stay as they were written. The language of a report is chosen on its own,
 independent of the program's language: an inspection worked in German can go to the customer as
-a report in English. The layout is made for Full HD screens (1920 × 1080), the usual
+a report in English. A test plan of one's own can carry its questions in several languages,
+so they are answered in German and printed in English. The layout is made for Full HD screens (1920 × 1080), the usual
 display of a laptop taken into the field.
 
 ![The same campaign in English and in German, each with names typed in its language](docs/images/languages.png)

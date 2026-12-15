@@ -15,7 +15,7 @@ import yaml
 
 from ..devices.registry import instruction_folders
 from ..l10n import N_, available, in_language, speaking, tr
-from .plan_language import told
+from .plan_language import PLAN, pick, told
 
 DRAFT = N_("{title} (draft)")
 
@@ -96,6 +96,8 @@ class PlanStep:
     run: str = ""  # the run the step belonged to, by name
     run_kind: str = ""
     block: str = ""  # the assignment of a plan to a campaign the step came with
+    # Texts given per language, by field; the fields above hold the current language's.
+    languages: dict = field(default_factory=dict, compare=False)
 
     def accepts(self, function: str) -> bool:
         return function == self.function or function in self.also_accepts
@@ -138,6 +140,7 @@ class PlanStep:
             run=data.get("run", ""),
             run_kind=data.get("run_kind", ""),
             block=data.get("block", ""),
+            languages=dict(data.get("languages") or {}),
         )
 
 
@@ -189,14 +192,33 @@ def _parse_step(raw: dict, instructions: dict[str, dict]) -> PlanStep:
 
 
 def parse_plan(text: str) -> Plan:
+    """A plan whose name is given per language hands that on to each of its steps."""
     raw = yaml.safe_load(text)
     instructions = _raw_instructions()
+    named = raw["title"] if isinstance(raw["title"], dict) else None
+    steps = tuple(_parse_step(step, instructions) for step in raw.get("steps") or ())
+    if named:
+        steps = tuple(_named(step, named) for step in steps)
     return Plan(
         key=raw["key"],
-        title=in_language(raw["title"]),
+        title=in_language(pick(raw["title"])),
         released=bool(raw.get("released", False)),
-        steps=tuple(_parse_step(step, instructions) for step in raw.get("steps") or ()),
+        steps=steps,
     )
+
+
+def plan_name(step: PlanStep, stored: str) -> str:
+    """The name of the plan a stored step came with, in the current language. `stored` is
+    the name kept with the step, which also tells a draft; a point of a repeat names its run."""
+    given = step.languages.get(PLAN)
+    if step.run or not given:
+        return in_language(step.run or stored)
+    name = pick(given)
+    return tr(DRAFT, title=name) if says_draft(stored) and not says_draft(name) else name
+
+
+def _named(step: PlanStep, name: dict) -> PlanStep:
+    return PlanStep.from_dict({**step.to_dict(), "languages": {**step.languages, PLAN: name}})
 
 
 def builtin_plan_texts() -> list[str]:
