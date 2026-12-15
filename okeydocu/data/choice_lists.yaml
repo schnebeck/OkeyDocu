@@ -518,8 +518,8 @@ lists:
     label: Number taken from
     help: >-
       Where the serial or lot number of a component was read: the export of the engineering
-      tool, a photo, the type plate seen at the inspection.
-    values: [TIA export, photo, type plate]
+      tool, a list of the maker, a photo, the type plate seen at the inspection.
+    values: [TIA export, serial list, photo, type plate]
   fuse_type:
     label: Fuse type
     help: Utilization category of the fuse link after IEC 60269.

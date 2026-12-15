@@ -80,6 +80,7 @@ class StructureActions(QObject):
             kind_menu(menu.addMenu(tr("Change kind")), catalog, self.change_kind)
             menu.addAction(QIcon.fromTheme("document-properties"), tr("Properties …"),
                            lambda: self.properties_requested.emit(self._target()))
+        menu.addAction(QIcon.fromTheme("view-list-details"), tr("Components …"), self.components)
         if single and self._movable() is not None:
             menu.addAction(QIcon.fromTheme("go-up"), tr("Move up"),
                            lambda: self.shift(-1)).setShortcut(QKeySequence(UP))
@@ -204,6 +205,13 @@ class StructureActions(QObject):
         box.setDefaultButton(box.addButton(tr("Cancel"), QMessageBox.ButtonRole.RejectRole))
         box.exec()
         return box.clickedButton() is delete
+
+    def components(self) -> None:
+        """The parts below the chosen element as one table; the tree shows what was typed."""
+        from .components_dialog import ComponentsDialog
+
+        ComponentsDialog(self.app, self._target(), self.tree.window()).exec()
+        self._rebuilt_with(self._target())
 
     def clean_up(self) -> None:
         root = self._target()
