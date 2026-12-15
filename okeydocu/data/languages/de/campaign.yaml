@@ -258,8 +258,6 @@ texts:
   "⚠ The rotary switch is at no measuring position, {wanted} is needed.": "⚠ Der Drehschalter steht auf keiner Messstellung, gebraucht wird {wanted}."
   "⚠ The rotary switch is set to {position}, {wanted} is needed.": "⚠ Der Drehschalter steht auf {position}, gebraucht wird {wanted}."
   "The rotary switch is set to {position}.": "Der Drehschalter steht auf {position}."
-  All connections made.: Alle Verbindungen hergestellt.
-  "Make connection {number} of {total} and click it in the drawing.": "Verbindung {number} von {total} herstellen und in der Grafik anklicken."
   Measure step again: Messschritt erneut messen
   "Instrument {name} is connected": "Messgerät {name} ist verbunden"
   "Connecting to the instrument {name} …": "Verbinde mit dem Messgerät {name} …"

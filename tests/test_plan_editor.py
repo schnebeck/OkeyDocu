@@ -229,8 +229,6 @@ def test_a_test_run_takes_simulated_readings(qtbot, app):
     qtbot.addWidget(run)
     page = run.page
     page.device_set.setChecked(True)
-    for index in range(page.wiring.total):
-        page.wiring.wire_clicked(index)
     page.confirm_button.click()
     page.simulate_button.click()
     service = run.app.service

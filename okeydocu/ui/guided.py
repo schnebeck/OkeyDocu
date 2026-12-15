@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QScrollArea,
-    QSplitter,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
@@ -34,8 +33,11 @@ from .guided_actions import GuidedActions
 from .guided_pages import CheckPage, NotePage
 from .guided_steps import GuidedSteps
 from .instrument_control import InstrumentControl
+from .primary import primary
 from .step_list import StepList
-from .wiring_view import WiringView
+
+
+TEXT_WIDTH = 760  # lines of the step's text stay short enough to read
 
 
 def _label(wrap: bool = True) -> QLabel:
@@ -48,7 +50,9 @@ def _label(wrap: bool = True) -> QLabel:
 class GuidedPage(GuidedSteps, GuidedActions, QWidget):
     """A wizard: one point at a time, with its place in the plan always in sight.
 
-    The list of points stands beside the measurements, not in here.
+    The list of points stands beside the measurements, not in here. A measuring step whose
+    function the instrument has a guide for is measured through that guide, at the step's
+    element; the setup can also be confirmed without it.
     """
 
     changed = Signal()
@@ -56,6 +60,7 @@ class GuidedPage(GuidedSteps, GuidedActions, QWidget):
     step_shown = Signal(object)
     loose_counted = Signal(int)
     plan_done = Signal()  # the last step passed with none left open
+    guide_wanted = Signal(str, object)  # function and element of the step to measure, guided
 
     def __init__(self, app: AppContext, instrument: InstrumentControl):
         super().__init__()
@@ -68,15 +73,6 @@ class GuidedPage(GuidedSteps, GuidedActions, QWidget):
         self.steps = StepList()
         self.steps.currentRowChanged.connect(lambda _: self._show_step())
 
-        self.wiring = WiringView()
-        self.wiring.progress.connect(self._wiring_progress)
-        self.wiring_hint = QLabel()
-        centre = QWidget()
-        centre_layout = QVBoxLayout(centre)
-        centre_layout.setContentsMargins(0, 0, 0, 0)
-        centre_layout.addWidget(self.wiring, 1)
-        centre_layout.addWidget(self.wiring_hint)
-
         self.step_title = _label()
         self.settings_text = _label()
         self.warnings_text = _label()
@@ -88,26 +84,22 @@ class GuidedPage(GuidedSteps, GuidedActions, QWidget):
         self.selector_hint = _label()
         self.confirm_button = QPushButton(tr("Confirm setup"))
         self.confirm_button.clicked.connect(self.confirm)
+        self.guide_button = primary(QPushButton(tr("Guided measurement \u2026")))
+        self.guide_button.clicked.connect(self.guide)
         inner = QWidget()
         side = QVBoxLayout(inner)
         for widget in (self.step_title, self.warnings_text, self.settings_text,
                        self.instructions_text, self.source_text):
             side.addWidget(widget)
+        side.addWidget(self.guide_button, 0, Qt.AlignmentFlag.AlignLeft)
         side.addStretch()
         side.addWidget(self.selector_hint)
         side.addWidget(self.device_set)
-        side.addWidget(self.confirm_button)
-        scroll = QScrollArea()
-        scroll.setWidget(inner)
-        scroll.setWidgetResizable(True)
-        # The tick box cannot wrap, so its words set how narrow the column may get.
-        frame = scroll.verticalScrollBar().sizeHint().width() + 2 * scroll.frameWidth()
-        scroll.setMinimumWidth(max(320, inner.minimumSizeHint().width() + frame))
-
-        upper = QSplitter(objectName="guided-step")
-        for widget in (centre, scroll):
-            upper.addWidget(widget)
-        upper.setStretchFactor(0, 1)
+        side.addWidget(self.confirm_button, 0, Qt.AlignmentFlag.AlignLeft)
+        inner.setMaximumWidth(TEXT_WIDTH)
+        upper = QScrollArea(objectName="guided-step")
+        upper.setWidget(inner)
+        upper.setWidgetResizable(True)
 
         self.simulate_function = QComboBox()
         for key in SIMULATED_FUNCTIONS:

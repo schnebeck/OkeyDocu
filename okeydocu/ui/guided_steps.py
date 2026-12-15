@@ -12,7 +12,7 @@ from datetime import datetime
 
 from PySide6.QtWidgets import QTableWidgetItem
 
-from ..devices import is_simulated
+from ..devices import driver_info, is_simulated
 from ..l10n import tr
 from . import step_text
 from .common import ROW_ID, filling, function_short, value_line
@@ -25,6 +25,7 @@ class GuidedSteps:
     # What the chosen element states for the settings it decides, and its designation.
     element: tuple = ((), "")
     only: tuple[int, ...] | None = None  # the steps of the plan being run
+    offers_guides = False  # someone opens the guide of a step: the campaign page does
 
     def _rows(self) -> list:
         """The steps of the plan run, or of every test plan; points of a repeat never."""
@@ -97,7 +98,6 @@ class GuidedSteps:
         self._show_position(self.steps.count())
         if row is None:
             self.pages.setCurrentWidget(self.measure_page)
-            self.wiring.show_step(None)
             for label in (self.step_title, self.settings_text, self.warnings_text,
                           self.instructions_text, self.source_text):
                 label.setText("")
@@ -121,13 +121,12 @@ class GuidedSteps:
         self.step_shown.emit(row["id"])
 
     def _show_setup(self, step, number: int, status: str) -> None:
-        self.wiring.show_step(
-            step if step.wiring else None, connected=status == "active", locked=status != "pending"
-        )
+        """A step with a guide leaves the how to the guide; one without lists it here."""
         self.step_title.setText(step_text.title_html(step, number))
         self.settings_text.setText(step_text.settings_html(step, *self.element))
         self.warnings_text.setText(step_text.warnings_html(step))
-        self.instructions_text.setText(step_text.instructions_html(step))
+        guided = self._guided(step)
+        self.instructions_text.setText("" if guided else step_text.instructions_html(step))
         self.source_text.setText(step_text.source_html(step))
         self.simulate_function.setCurrentIndex(
             max(self.simulate_function.findData(step.function), 0)
@@ -162,15 +161,12 @@ class GuidedSteps:
         mark = "✓ " if position.functions else ""
         return mark + tr("The rotary switch is set to {position}.", position=position.label)
 
-    def _wiring_progress(self, done: int, total: int) -> None:
-        if not total:
-            self.wiring_hint.setText("")
-        elif done == total:
-            self.wiring_hint.setText(tr("All connections made."))
-        else:
-            self.wiring_hint.setText(tr("Make connection {number} of {total} and click it in the"
-                                        " drawing.", number=done + 1, total=total))
-        self._update_actions()
+    def _guided(self, step) -> bool:
+        """Whether the campaign's instrument has a guide for the function of `step`."""
+        campaign = self._campaign()
+        info = driver_info(campaign["driver"]) if campaign is not None else None
+        known = info is not None and step.function in info.guided
+        return self.offers_guides and step.kind == "measure" and known
 
     def _update_actions(self) -> None:
         campaign = self._campaign()
@@ -182,10 +178,9 @@ class GuidedSteps:
         self.confirm_button.setText(
             tr("Confirm setup") if status == "pending" else tr("Measure step again")
         )
-        ready = self.device_set.isChecked() and (
-            self.wiring.complete or self.wiring.step is None
-        )
-        self.confirm_button.setEnabled(status != "pending" or ready)
+        self.confirm_button.setEnabled(status != "pending" or self.device_set.isChecked())
+        step = self.app.service.plan_step(row) if row is not None else None
+        self.guide_button.setVisible(step is not None and self._guided(step))
         simulated = bool(campaign and is_simulated(campaign["driver"]))
         self.simulate_button.setVisible(simulated)
         self.simulate_function.setVisible(simulated)

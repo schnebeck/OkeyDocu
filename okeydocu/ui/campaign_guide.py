@@ -16,7 +16,8 @@ from __future__ import annotations
 
 from shiboken6 import isValid
 
-from ..devices import Capability, DeviceError, create_driver, is_manual
+from ..campaign.measuring_place import measured_functions
+from ..devices import Capability, DeviceError, create_driver, driver_info, is_manual
 from .measuring_window import MeasuringWindow
 
 
@@ -24,10 +25,18 @@ class CampaignGuide:
     """Mixed into the campaign page."""
 
     guide_window: MeasuringWindow | None = None
+    step_window: MeasuringWindow | None = None  # the guide open for a test plan step
     position = None  # where the switch stood when the instrument was asked last
     new_parents: dict[int, int] | None = None  # campaign to where new elements hang
 
-    def open_guide(self, function: str) -> None:
+    def guide_step(self, function: str, asset_id: int | None) -> None:
+        """The guide of a test plan step, at the step's element where it names one. Closing
+        it tells the plan; a guide it replaces stays the plan's no more."""
+        self.step_window = None
+        self.open_guide(function, asset_id)
+        self.step_window = self.guide_window
+
+    def open_guide(self, function: str, asset_id: int | None = None) -> None:
         campaign = self._campaign()
         if campaign is None:
             return
@@ -44,11 +53,11 @@ class CampaignGuide:
                 if booked is not None and not is_manual(booked.driver) else None
         except DeviceError:
             return
-        window = MeasuringWindow(self.app, campaign_id,
-                                 booked.driver if booked else campaign["driver"], function,
-                                 self.place_targets.get(campaign_id),
+        key = booked.driver if booked else campaign["driver"]
+        window = MeasuringWindow(self.app, campaign_id, key, function,
+                                 asset_id or self.place_targets.get(campaign_id),
                                  self.new_parents.get(campaign_id), self.window(),
-                                 repeat=not self.free.starter.is_first(function),
+                                 repeat=not self._first(campaign_id, key, function),
                                  simulated=simulated and booked is None, sensor=sensor)
         window.sensor_read.connect(lambda reading: self._guide_took(campaign_id, slot, window, reading))
         window.dial_turned.connect(self._guide_turns_dial)
@@ -66,6 +75,13 @@ class CampaignGuide:
         window.show()
         if self.position is not None:
             window.show_selector(self.position)
+
+    def _first(self, campaign_id: int, driver: str, function: str) -> bool:
+        """Whether the campaign has no reading yet that ends the guide of `function`."""
+        info = driver_info(driver)
+        guide = info.guide(function) if info is not None and function in info.guided else None
+        measured = measured_functions(self.app.db, campaign_id)
+        return guide is not None and not any(guide.ended_by(key) for key in measured)
 
     def _guide_place(self, campaign_id: int, asset_id: int) -> None:
         self.place_targets[campaign_id] = asset_id
@@ -101,6 +117,9 @@ class CampaignGuide:
         if self.guide_window is window:
             self.guide_window = None
         window.deleteLater()
+        if self.step_window is window:
+            self.step_window = None
+            self.guided.guide_closed()
         self._update()
 
     def close_guide(self) -> None:

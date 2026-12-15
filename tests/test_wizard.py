@@ -277,8 +277,6 @@ def test_a_reason_is_required(qtbot):
 def test_typed_measurement_lands_in_the_shown_step(window, page, app, monkeypatch):
     page.steps.setCurrentRow(3)
     page.device_set.setChecked(True)
-    for index in range(page.wiring.total):
-        page.wiring.wire_clicked(index)
     page.confirm_button.click()
     step = app.service.steps(page.campaign_id)[3]
 

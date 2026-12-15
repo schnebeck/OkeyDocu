@@ -23,7 +23,6 @@ page, window = guided_helpers.page, guided_helpers.window
 def test_new_campaign_opens_on_the_first_step(page):
     assert page.steps.count() == 5
     assert page.steps.currentRow() == 0
-    assert page.wiring.total == 2
     assert "Simulation" in page.banner.text()
     assert "Entwurf" in page.banner.text()
 
@@ -33,7 +32,6 @@ def test_measuring_needs_a_confirmed_setup(page):
     connect_all(page)
     page.confirm_button.click()
     assert page.simulate_button.isEnabled()
-    assert page.wiring.locked
 
 
 def test_any_number_of_measurements_lands_on_the_step(page, window):

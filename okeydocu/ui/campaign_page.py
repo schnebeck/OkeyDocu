@@ -177,6 +177,8 @@ class CampaignPage(CampaignDisplay, CampaignStatus, CampaignEdge, CampaignAction
         self.guided.started.connect(self._started)
         self.guided.changed.connect(self._data_changed)
         self.guided.step_shown.connect(self.values.show_step)
+        self.guided.guide_wanted.connect(self.guide_step)
+        self.guided.offers_guides = True
         self.guided.loose_counted.connect(self._show_loose)
         self.values.changed.connect(self._data_changed)
         self.values.edit_requested.connect(self._show_editor)

@@ -7,8 +7,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import pytest
-from PySide6.QtCore import QPoint, Qt
-from PySide6.QtTest import QTest
 
 from okeydocu.__main__ import build_context
 from okeydocu.campaign.plan import load_plans
@@ -42,14 +40,7 @@ def shown(page):
     return page.window().campaign.values.table.rowCount()
 
 
-def click_wire(view, index):
-    point = view.mapFromScene(view.wire_point(index))
-    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(point.x(), point.y()))
-
-
 def connect_all(page):
-    for index in range(page.wiring.total):
-        click_wire(page.wiring, index)
     page.device_set.setChecked(True)
 
 

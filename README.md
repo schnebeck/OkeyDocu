@@ -257,7 +257,8 @@ it, a defect in red.
 ![A photo of an RCD with two numbered marks, classed as a defect](docs/images/photo-marks.png)
 
 **Test plans, repeat inspections and campaign templates.** A test plan leads through questions
-and measurements in a wizard; a visual inspection to DIN VDE 0100-600 and, for a machine to
+and measurements in a wizard, each measurement through the guided measurement of its function
+where the instrument has one; a visual inspection to DIN VDE 0100-600 and, for a machine to
 EN 60204-1, its inspection, its functional tests and its electrical test come as drafts, each
 question with the clause it rests on; they are copied, changed and renamed in an
 editor of their own. A draft that has proved itself by being worked off in a campaign is released

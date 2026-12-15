@@ -99,7 +99,6 @@ texts:
   pass: i. O.
   fail: n. i. O.
   "{value} (target {setpoint})": "{value} (Soll {setpoint})"
-  Selector switch: Drehschalter
   Click sorts, dragging moves, right-click chooses columns: Klick sortiert, Ziehen verschiebt, Rechtsklick wählt Spalten
   "Sort by “{name}” ascending": "Nach „{name}“ aufsteigend sortieren"
   "Sort by “{name}” descending": "Nach „{name}“ absteigend sortieren"

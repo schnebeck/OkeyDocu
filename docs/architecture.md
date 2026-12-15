@@ -1528,7 +1528,13 @@ Skipping needs a reason. Y, N and S answer without the mouse. An answer is store
 (`visual_inspection`), so it appears in the table and in the report. Answering again
 replaces the old answer. In the report, answers form a table; hints do not appear there.
 
-A measuring point runs like this: click the setup in the connection diagram, confirm the settings, measure, Next.
+A measuring point whose function the campaign's instrument has a guide for runs through that guide:
+"Guided measurement …" opens the step's setup and the measuring window (`MeasuringWindow`) for the
+function, at the element the step names or the one readings go to; the repeat of a function already
+measured in the campaign runs shortened, as without a plan. Closing the window with a reading on the
+step finishes it and brings up the next one; without a reading the step stays open. The setup can also
+be confirmed by hand, with a tick for rotary switch and settings; a step whose function has no guide
+lists its instructions in the page and runs only that way: confirm, measure, Next.
 With a live connection every value is already there; without it, Next fetches the instrument memory. A measured value
 is assigned to the active step if the function fits; otherwise it is listed under “Without a step” while a
 plan is run, ready to be assigned to the step shown. A measurement taken beside the plans and booked on an

@@ -22,6 +22,8 @@ from .setting_warning import campaign_note
 class GuidedActions:
     """Starts the campaign, then acts on the step chosen in the list."""
 
+    guiding: int | None = None  # the step whose guide is open
+
     def start_campaign(
         self, asset_id: int, plan: Plan, title: str, tester: str, driver_key: str, port: str = "",
         user_id: int | None = None,
@@ -49,6 +51,31 @@ class GuidedActions:
         self.status.setText(tr("Setup confirmed. Now measure as often as needed and save on the"
                                 " instrument."))
         self._fill_steps()
+
+    def guide(self) -> None:
+        """Opens the setup of the step shown and measures it through the guide of its
+        function, at the step's element where it names one."""
+        row = self._step()
+        if row is None:
+            return
+        if row["status"] != "active":
+            self.app.service.confirm_setup(row["id"])
+            self._fill_steps()
+        self.guiding = row["id"]
+        step = self.app.service.plan_step(row)
+        self.guide_wanted.emit(step.function, step.asset_id)
+
+    def guide_closed(self) -> None:
+        """The guide of a step was closed. With a reading on the step it is finished and the
+        plan goes on; without one the step stays open."""
+        step_id, self.guiding = self.guiding, None
+        row = self.app.db.one("SELECT * FROM steps WHERE id=?", step_id) if step_id else None
+        if row is None or row["status"] != "active":
+            return
+        if not self.app.service.measurements(self.campaign_id, step_id):
+            return
+        self.select_step(step_id)
+        self.next_point()
 
     def simulate(self) -> None:
         """Stands in for the operator measuring and saving on the instrument."""

@@ -1,5 +1,5 @@
 # OkeyDocu - tests/test_guided_instrument.py
-# Wiring and the instrument's clock in the guided flow, with the simulator.
+# The guide of a step and the instrument's clock in the guided flow, with the simulator.
 #
 # Producer: thorsten.schnebeck@gmx.net
 # Generator: Claude Opus 5.5
@@ -8,92 +8,54 @@
 
 from datetime import datetime, timedelta
 
-from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QImage
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QInputDialog
 
 from okeydocu.campaign.service import ClockState
 from okeydocu.ui.status_badges import clock_icon
 
 from . import guided_helpers
-from .guided_helpers import click_wire
 
 # pytest looks fixtures up by name in the test module.
 page, window = guided_helpers.page, guided_helpers.window
 
 
-def test_setup_cannot_be_confirmed_before_it_is_connected(page):
+def test_setup_cannot_be_confirmed_before_the_settings_are_ticked(page):
     assert not page.confirm_button.isEnabled()
     page.device_set.setChecked(True)
-    assert not page.confirm_button.isEnabled()
-    for index in range(page.wiring.total):
-        click_wire(page.wiring, index)
     assert page.confirm_button.isEnabled()
 
 
-def test_setting_check_is_required_too(page):
-    for index in range(page.wiring.total):
-        click_wire(page.wiring, index)
-    assert not page.confirm_button.isEnabled()
+def test_a_step_with_a_guide_offers_it_and_leaves_the_how_to_it(page):
+    assert page.guide_button.isVisibleTo(page) and page.instructions_text.text() == ""
+    page.steps.setCurrentRow(1)  # the simulator has no guide for the insulation
+    assert not page.guide_button.isVisibleTo(page) and page.instructions_text.text()
 
 
-def test_connections_are_ticked_in_order_only(page):
-    click_wire(page.wiring, 1)
-    assert page.wiring.done == 0
-    click_wire(page.wiring, 0)
-    click_wire(page.wiring, 1)
-    assert page.wiring.done == 2
+def test_the_guide_opens_the_setup_and_the_measuring_window(page, window):
+    page.guide_button.click()
+    campaign = window.campaign
+    assert page._step()["status"] == "active"
+    assert campaign.guide_window is not None and campaign.guide_window is campaign.step_window
+    assert campaign.guide_window.guide.function == "rlo"
+    assert not campaign.guide_window.repeat  # the campaign has no reading of it yet
+    campaign.close_guide()
 
 
-def test_last_connection_can_be_taken_back(page):
-    click_wire(page.wiring, 0)
-    click_wire(page.wiring, 0)
-    assert page.wiring.done == 0
+def test_closing_the_guide_with_a_reading_finishes_the_step(page, window):
+    page.guide_button.click()
+    page.simulate_button.click()
+    window.campaign.close_guide()
+    steps = window.app.service.steps(page.campaign_id)
+    assert steps[0]["status"] == "done"
+    assert page.steps.currentRow() == 1
 
 
-def test_crossing_wires_can_both_be_ticked(page):
-    page.steps.setCurrentRow(2)
-    view = page.wiring
-    for index in range(view.total):
-        click_wire(view, index)
-    assert view.complete
-
-
-def test_a_click_exactly_on_a_crossing_reaches_the_next_wire(page):
-    page.steps.setCurrentRow(2)
-    view = page.wiring
-    click_wire(view, 0)
-    crossing = view.wires[1].path().pointAtPercent(0.5)
-    point = view.mapFromScene(crossing)
-    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(point.x(), point.y()))
-    assert view.done == 2
-
-
-def test_markers_do_not_overlap(page):
-    page.steps.setCurrentRow(2)
-    view = page.wiring
-    points = [view.wire_point(i) for i in range(view.total)]
-    for a in range(len(points)):
-        for b in range(a + 1, len(points)):
-            distance = (points[a] - points[b]).manhattanLength()
-            assert distance > 30
-
-
-def test_marker_and_its_label_sit_together(page):
-    page.steps.setCurrentRow(2)
-    view = page.wiring
-    for index, (badge, label) in enumerate(view.badges):
-        point = view.wire_point(index)
-        assert badge.rect().center() == point
-        centre = label.mapToScene(label.boundingRect().center())
-        assert (centre - point).manhattanLength() < 3
-
-
-def test_cross_wired_step_draws_what_the_manual_says(page):
-    page.steps.setCurrentRow(2)
-    wires = {w.target: w.socket for w in page.wiring.step.wiring.wires}
-    assert wires == {"l1": "1(L)", "l2": "3(PE)", "l3": "2(N)"}
+def test_closing_the_guide_without_a_reading_leaves_the_step_open(page, window):
+    page.guide_button.click()
+    window.campaign.close_guide()
+    assert window.app.service.steps(page.campaign_id)[0]["status"] == "active"
+    assert page.steps.currentRow() == 0
 
 
 def _skew_clock(page, seconds):
@@ -195,3 +157,12 @@ def test_a_lost_link_counts_as_a_break_but_a_stop_asked_for_does_not(page):
     session._stop.clear()
     session._on_state(LinkState.LOST, "")
     assert session.gap
+
+
+def test_a_second_guide_of_the_same_function_runs_shortened(page, window):
+    page.guide_button.click()
+    page.simulate_button.click()
+    window.campaign.close_guide()
+    window.campaign.open_guide("rlo")
+    assert window.campaign.guide_window.repeat
+    window.campaign.close_guide()

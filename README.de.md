@@ -274,7 +274,8 @@ Beschriftungen darunter und Mängel in Rot.
 ![Foto eines RCD mit zwei nummerierten Markierungen, als Mangel eingestuft](docs/images/de/photo-marks.png)
 
 **Prüfpläne, Wiederholungsprüfungen und Vorlagen.** Prüfpläne führen als Assistent durch Fragen
-und Messungen. Als Entwürfe enthalten sind die Besichtigung nach DIN VDE 0100-600 sowie für
+und Messungen; jede Messung läuft über die geführte Messung ihrer Messart, wo das Messgerät eine
+hat. Als Entwürfe enthalten sind die Besichtigung nach DIN VDE 0100-600 sowie für
 Maschinen nach EN 60204-1 Besichtigung, Funktionsprüfungen und elektrische Prüfung; jede Frage
 verweist auf ihren Normabschnitt. Ein eigener Editor erlaubt es, Pläne zu kopieren, anzupassen
 und umzubenennen. Hat sich ein Entwurf in einer Kampagne bewährt, wird er nach dem Abarbeiten
