@@ -94,6 +94,8 @@ class FakeInstrument:
             self.incoming.put(empty_reply(command))
         elif command == "IDNXML:GET:SERIALNO":
             self.incoming.put(reply(command, self.serial_no))
+        elif command.startswith("USERINPUT "):
+            self.incoming.put(b"0\n")
         else:
             self.incoming.put(reply(command, b"M506A"))
 

@@ -18,13 +18,14 @@ from datetime import date, timedelta
 
 from ...l10n import N_, tr
 from ...model import DeviceIdentity
-from ..base import DeviceError, FoundInstrument, SelectorPosition
+from ..base import Capability, DeviceError, FoundInstrument, SelectorPosition
 from ..driver_info import DriverInfo
 from ..simulator import SimulatedMeter
 from . import panel
 from .guides import GUIDES, guide_for
 from .selector import selector_position
 from .setting_lists import setting_list, softkey_view
+from .value_entry import entry_lines
 
 KEY = "profitest-prime-simulated"
 LABEL = N_("PROFITEST PRIME, simulated (no hardware)")
@@ -34,6 +35,7 @@ LIKE = {"rlo_25a": "rlo", "riso_ramp": "riso", "i_ramp": "rcd_time", "zloop_dc":
 
 
 class SimulatedPrime(SimulatedMeter):
+    capabilities = SimulatedMeter.capabilities | Capability.TYPE_VALUE
     simulated_functions = tuple(
         function for function in GUIDES
         if LIKE.get(function, function) in SimulatedMeter.simulated_functions)
@@ -41,6 +43,7 @@ class SimulatedPrime(SimulatedMeter):
     def __init__(self, **options):
         super().__init__(**options)
         self.position: int | None = None  # where the switch stands, as the instrument counts
+        self.entered = ""  # the value last sent to an entry field
 
     def identify(self) -> DeviceIdentity:
         due = date.today() + timedelta(days=200)
@@ -55,6 +58,10 @@ class SimulatedPrime(SimulatedMeter):
         if self.position is None:
             raise DeviceError(tr("The rotary switch has not been moved yet."))
         return selector_position(self.position)
+
+    def enter_value(self, value: str) -> None:
+        entry_lines(value)  # refuses what the instrument's keyboard could not type
+        self.entered = value
 
     def _drawn(self, function: str):
         return super()._drawn(LIKE.get(function, function))

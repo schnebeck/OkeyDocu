@@ -101,6 +101,7 @@ class CampaignActions(CampaignTasks):
             self.session.reading.connect(self._received)
             self.session.link.connect(self._link_changed)
             self.session.selector.connect(self._selector_read)
+            self.session.entered.connect(self.guide_entered)
             self.instrument.session = self.session
             self.live_id = self.list.live_id = campaign_id
         self.list.refresh()

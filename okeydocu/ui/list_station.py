@@ -13,7 +13,10 @@ of a setting opens its list on the drawn display; there the softkeys move the cu
 down, pass to the choices, confirm the one under the cursor and take the list over, which
 closes it. What was taken over stands in the list the next time, and a setting that describes
 the test point shows on the view from then on. A link beside each setting the guide names
-opens its list as well and steps through its settings."""
+opens its list as well and steps through its settings. Where the setting selected in the open
+list takes a value entered by hand and the instrument lets values be typed into it, a second
+link asks for the value and sends it to the field the operator has opened on the instrument;
+once it is taken there, the list shows it as taken over."""
 
 from __future__ import annotations
 
@@ -21,18 +24,23 @@ from dataclasses import replace
 from html import escape
 
 from PySide6.QtCore import QEvent, Qt
+from PySide6.QtWidgets import QMessageBox
 
 from ..devices.guide import CONFIGURE
 from ..devices.screen import LIST_KEYS, SettingList
 from ..l10n import N_, tr
+from . import typed_value
 from .list_art import reading, spot_of
 
 LINK = "list:"
+SEND = "send:"
 CLICKABLE = N_("The softkeys in the picture can be pressed: a click works them as on the"
                " instrument.")
 
 
 class ListStation:
+    types_values = False  # the instrument takes a value typed into a field opened on it
+    sending = None  # softkey, list and wording of a value on its way to the instrument
     """Mixed into the measuring window, which holds `setting_list` and `softkey_view`, the
     driver's ways to the list a softkey row opens and to the view it switches to; `listed`,
     the softkey whose list is open with the list as it stands, or None; `taken`, what was
@@ -71,8 +79,14 @@ class ListStation:
             text = tr("Show its list") if shown is None else \
                 tr("Back to the view") if shown.selected == len(shown.settings) - 1 else \
                 tr("Next in its list")
-            links.append(f' <a href="{LINK}{index}">{escape(text)}</a>')
+            links.append(f' <a href="{LINK}{index}">{escape(text)}</a>' + self._send_link(shown))
         return links
+
+    def _send_link(self, shown: SettingList | None) -> str:
+        typed = shown is not None and shown.settings[shown.selected].typed
+        if not (typed and self.types_values):
+            return ""
+        return f' \u00b7 <a href="{SEND}">{escape(tr("Send a value"))} \u2026</a>'
 
     def _list_hint(self) -> str:
         view = self._view()
@@ -90,6 +104,9 @@ class ListStation:
         return self.softkey_view(view, row) if self.softkey_view and row else None
 
     def _follow_list(self, href: str) -> None:
+        if href.startswith(SEND):
+            self._send_value()
+            return
         if not href.startswith(LINK):
             return
         index = int(href.removeprefix(LINK))
@@ -152,6 +169,28 @@ class ListStation:
         setting = listing.settings[listing.selected]
         in_force = reading(listing, listing.selected, self.place.stated)
         return spot_of(setting, in_force) or (0, 0)
+
+    def _send_value(self) -> None:
+        """Asks for the value of the setting selected in the open list and sends it."""
+        if self.listed is None:
+            return
+        index, listing = self.listed
+        setting = listing.settings[listing.selected]
+        number = typed_value.ask(self, setting)
+        if number is not None:
+            self.sending = (index, listing, typed_value.worded(setting, number))
+            self.value_typed.emit(number)
+
+    def value_entered(self, failure: str) -> None:
+        """The instrument's answer to a value sent: taken over, or why not."""
+        sent, self.sending = self.sending, None
+        if failure:
+            QMessageBox.warning(self, tr("Send a value"), failure)
+        elif sent is not None:
+            index, listing, wording = sent
+            taken = dict(listing.taken) | {listing.selected: wording}
+            self._take_over(index, replace(listing, taken=tuple(taken.items())))
+            self._show_configure()
 
     def _take_over(self, index: int, listing: SettingList) -> None:
         """Closes the list and keeps what was confirmed in it."""

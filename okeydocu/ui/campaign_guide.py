@@ -57,6 +57,10 @@ class CampaignGuide:
         window.parent_chosen.connect(
             lambda parent_id: self.new_parents.__setitem__(campaign_id, parent_id))
         window.selector_wanted.connect(self._guide_asks_selector)
+        types = driver is not None and Capability.TYPE_VALUE in driver.capabilities
+        if booked is None and types:  # only the campaign's own instrument has a session
+            window.types_values = True
+            window.value_typed.connect(self.session.enter_value)
         window.finished.connect(lambda _: self._guide_closed(window))
         self.guide_window = window
         window.show()
@@ -109,6 +113,10 @@ class CampaignGuide:
         self.free.starter.follow(position)
         if self.guide_window is not None and isValid(self.guide_window):
             self.guide_window.show_selector(position)
+
+    def guide_entered(self, failure: str) -> None:
+        if self.guide_window is not None and isValid(self.guide_window):
+            self.guide_window.value_entered(failure)
 
     def guide_reading(self, campaign_id: int, reading) -> None:
         window = self.guide_window

@@ -57,6 +57,8 @@ texts:
   The installation tree holds nodes without a reachable parent.: Der Anlagenbaum enthält Knoten ohne erreichbaren Elternknoten.
   The clock of this instrument cannot be set.: Die Uhr dieses Messgeräts lässt sich nicht stellen.
   This instrument does not report its rotary switch.: Dieses Messgerät meldet seinen Drehschalter nicht.
+  "Values cannot be sent to this instrument.": "Diesem Messgerät lassen sich keine Werte senden."
+  "The instrument's keyboard cannot type {value}.": "Die Tastatur des Messgeräts kann {value} nicht schreiben."
   This instrument delivers no live results.: Dieses Messgerät liefert keine Live-Ergebnisse.
   This instrument delivers no texts.: Dieses Messgerät liefert keine Texte.
   Simulator (no hardware): Simulator (ohne Hardware)

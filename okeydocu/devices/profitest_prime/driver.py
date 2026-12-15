@@ -25,6 +25,7 @@ from .push_print import HEARTBEAT_S, PUSH_TIMEOUT_S, RECONNECT_DELAY_S, PushPrin
 from .selector import SELECTOR_COMMAND, selector_position
 from .texts import TEXTS_COMMAND, TEXTS_TIMEOUT_S, parse_texts
 from .transport import PrimeTransport
+from .value_entry import GAP_S, entry_lines
 
 log = logging.getLogger(__name__)
 
@@ -44,6 +45,7 @@ class ProfitestPrimeDriver(PushPrintMixin, MeterDriver):
     capabilities = (
         Capability.READ_STORED | Capability.CLOCK | Capability.SET_CLOCK
         | Capability.LIVE_RESULTS | Capability.SELECTOR | Capability.TEXTS
+        | Capability.TYPE_VALUE
     )
 
     def __init__(
@@ -146,6 +148,16 @@ class ProfitestPrimeDriver(PushPrintMixin, MeterDriver):
             return selector_position(int(text))
         except ValueError:
             raise DeviceError(tr("Unexpected switch position: {text}", text=repr(text))) from None
+
+    def enter_value(self, value: str) -> None:
+        """On request only, like the switch: the field has to be open on the instrument."""
+        transport = self._transport
+        if transport is None:
+            raise DeviceError(tr("The connection to the instrument is not open."))
+        for line in entry_lines(value):
+            transport.type_line(line)
+            time.sleep(GAP_S)  # the instrument reads its scanner buffer once typing pauses
+        log.info("Value %s typed into the instrument", value)
 
     def read_texts(self) -> DeviceTexts:
         if self._transport is None:

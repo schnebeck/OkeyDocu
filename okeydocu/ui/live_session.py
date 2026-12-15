@@ -35,6 +35,7 @@ class LiveSession(QObject):
     reading = Signal(int, object)
     link = Signal(str, str)
     selector = Signal(object)
+    entered = Signal(str)  # a value sent to the instrument: empty when taken, else why not
 
     def __init__(self, driver: MeterDriver, campaign_id: int = 0, parent=None, name: str = ""):
         super().__init__(parent)
@@ -88,6 +89,24 @@ class LiveSession(QObject):
             self.selector.emit(self.driver.read_selector())
         except DeviceError as err:
             log.info("Selector not readable: %s", err)
+
+    def enter_value(self, value: str) -> None:
+        """Types `value` into the field open on the instrument; answers through `entered`."""
+        if Capability.TYPE_VALUE not in self.driver.capabilities:
+            return
+        if Capability.SIMULATED_TRIGGER in self.driver.capabilities:
+            self._enter_value(value)
+        else:
+            threading.Thread(target=self._enter_value, args=(value,), daemon=True).start()
+
+    def _enter_value(self, value: str) -> None:
+        try:
+            self.driver.enter_value(value)
+        except DeviceError as err:
+            log.info("Value not entered: %s", err)
+            self.entered.emit(str(err))
+            return
+        self.entered.emit("")
 
     def _keep_trying(self) -> None:
         while not self._stop.is_set():

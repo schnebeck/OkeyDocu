@@ -200,7 +200,9 @@ cores of the supply cable. The supply station says whether to measure live or de
 limits shows the key block of the instrument alone, with the softkeys to set beside their
 labels, and names the standards with their clauses the measurement rests on and what it is taken
 for. The softkeys of the drawing can be pressed: they switch the view or open the list of a
-setting and work it as on the instrument, with the choice the element states marked. The last
+setting and work it as on the instrument, with the choice the element states marked. A value
+entered by hand, such as a limit of your own, can be sent from the laptop to the field opened
+with the pen on the instrument; the instrument takes it over at once. The last
 station waits for the result, puts its values on the drawn display and says where further
 readings are taken.
 

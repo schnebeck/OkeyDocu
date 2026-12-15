@@ -42,6 +42,9 @@ class Capability(Flag):
     # The app may take a reading, nothing is applied to the installation: the driver has
     # `latest()` (reading, its age, seconds still to settle) and `take()`.
     TAKE = auto()
+    # A value goes into an entry field the operator has opened on the instrument, and is
+    # confirmed there: `enter_value()`.
+    TYPE_VALUE = auto()
 
 
 @dataclass(frozen=True)
@@ -98,7 +101,8 @@ class MeterDriver(ABC):
 
     The interface is deliberately read-oriented. The operator sets up and
     starts every measurement on the instrument itself; nothing here can start
-    a measurement. Its clock is the one setting that can be changed.
+    a measurement. What can be changed is its clock, and the value of an entry
+    field the operator has opened on the instrument.
     """
 
     capabilities: Capability = Capability.NONE
@@ -127,6 +131,10 @@ class MeterDriver(ABC):
     def read_selector(self) -> SelectorPosition:
         """Where the function selector stands. Raises DeviceError if that cannot be told."""
         raise DeviceError(tr("This instrument does not report its rotary switch."))
+
+    def enter_value(self, value: str) -> None:
+        """Puts `value` into the entry field open on the instrument and confirms it."""
+        raise DeviceError(tr("Values cannot be sent to this instrument."))
 
     def subscribe_live(
         self, on_reading: Callable[[LiveReading], None],

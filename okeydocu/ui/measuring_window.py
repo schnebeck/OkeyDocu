@@ -71,6 +71,7 @@ class MeasuringWindow(PlaceStation, DialStation, StationKinds, SensorStations, R
     simulate_wanted = Signal(str)  # a simulated instrument is to measure this function
     sensor_read = Signal(object)  # a reading the window took from its sensor
     pointed = Signal(str)  # the sensor was asked to show itself: what it shows, or what failed
+    value_typed = Signal(str)  # a value to be typed into the field open on the instrument
 
     def __init__(self, app, campaign_id: int, driver: str, function: str,
                  asset_id: int | None, new_parent: int | None = None, parent=None,

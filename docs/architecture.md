@@ -720,8 +720,21 @@ clock as found before setting it (`campaign/instrument_history.py`, `ui/instrume
 The log needs no connection.
 
 `transport.py` keeps a fixed list of allowed commands: read commands, the three commands of the
-push mode and the query of the rotary switch. Everything else is rejected before sending, because write commands replace the
+push mode, the query of the rotary switch and the three lines of a value entry. Everything else is rejected before sending, because write commands replace the
 instrument contents and an unknown command could trigger a measurement with real test voltage.
+
+**Value entry:** `enter_value()` types a value into the entry field the operator has opened on the
+instrument, such as the editable limit at the end of a limit list (`value_entry.py`). `USERINPUT`
+puts text into the buffer of the barcode scanner, which the instrument reads 200 ms after the last
+character. With the on-screen keyboard open, plain text goes into the field; text framed by stars is
+a scanner command. The driver sends `*DEL*ALL*` (empty the field), the value and `*OK*` (the
+keyboard's Enter), 0.6 s apart. The value holds only digits, point and slash, the characters of the
+instrument's keyboard; the instrument does not check what the scanner types. No other star command is
+sent: none presses a key or starts a measurement, and `*EDIT*OBJ*` sets the current database object
+without a check, after which a search walks the object tree in a circle and stops the instrument
+until its power is cut. A value equal to a fixed entry of the list selects that entry. In the
+measuring window, "Send a value …" beside an open list asks for the number
+(`ui/typed_value.py`); once the instrument has taken it, the drawn list shows it as taken over.
 
 A reader thread owns the connection and separates replies from unsolicited events. Commands
 run one at a time; replies are matched through the command echo. Commands without an XML form reply with

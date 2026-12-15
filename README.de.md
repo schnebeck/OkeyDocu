@@ -209,7 +209,9 @@ bringt seinen eigenen Ablauf mit. Beim PROFITEST PRIME sind es sechs:
 - **Versorgung:** Angabe, ob unter Spannung oder spannungsfrei gemessen wird.
 - **Modus und Grenzwerte:** Darstellung des Tastenblocks mit den einzustellenden Softkeys,
   ergänzt um die maßgeblichen Normabschnitte und den Zweck der Messung. Die Softkeys sind
-  bedienbar wie am Gerät; die vom Element vorgegebene Einstellung ist markiert.
+  bedienbar wie am Gerät; die vom Element vorgegebene Einstellung ist markiert. Einen frei
+  einstellbaren Wert, etwa einen eigenen Grenzwert, schickt der Laptop in das Feld, das am Gerät
+  mit dem Stift geöffnet ist; das Gerät übernimmt ihn sofort.
 - **Messen:** Das Ergebnis erscheint im Display-Abbild, zusammen mit dem Hinweis, wo als Nächstes
   zu messen ist.
 

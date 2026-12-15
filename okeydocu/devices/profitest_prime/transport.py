@@ -28,6 +28,7 @@ from .channels import (  # noqa: F401
     socket,
 )
 from .framing import EVENT, REPLY, TEXT, FrameSplitter  # noqa: F401
+from . import value_entry
 from .selector import SELECTOR_COMMAND
 
 # The complete list of what may leave this program. Writes replace instrument
@@ -170,6 +171,16 @@ class PrimeTransport:
         if command not in TEXT_COMMANDS:
             raise ForbiddenCommand(tr("Not on the list of allowed commands: {command}",
                                        command=repr(command)))
+        return self._text_exchange(command, timeout_s)
+
+    def type_line(self, line: str, timeout_s: float = TEXT_TIMEOUT_S) -> None:
+        """Send one of the three lines of a value entry, which answer with a code alone."""
+        if not value_entry.allowed(line):
+            raise ForbiddenCommand(tr("Not on the list of allowed commands: {command}",
+                                       command=repr(line)))
+        self._text_exchange(line, timeout_s)
+
+    def _text_exchange(self, command: str, timeout_s: float) -> str:
         with self._command_lock:
             while not self._lines.empty():
                 self._lines.get_nowait()
