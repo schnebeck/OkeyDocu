@@ -66,6 +66,7 @@ texts:
   Show its list: Liste zeigen
   "Send a value": "Wert senden"
   "Open the entry with the pen on the instrument, then send.\n{name} {sign} … {unit}:": "Am Gerät den Eintrag mit dem Stift öffnen, dann senden.\n{name} {sign} … {unit}:"
+  "{value} {unit} is proposed from length and cross-section of the supply cable.": "Vorschlag aus Länge und Querschnitt der Anschlussleitung: {value} {unit}."
   "The softkeys in the picture can be pressed: a click works them as on the instrument.": "Die Softkeys im Bild lassen sich drücken: Ein Klick bedient sie wie am Gerät."
   Next in its list: Weiter in der Liste
   Back to the view: Zurück zur Messansicht

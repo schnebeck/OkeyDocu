@@ -53,7 +53,7 @@ def test_a_value_sent_and_taken_reads_in_the_list(window, monkeypatch):
     index = _open_limits(window)
     sent = []
     window.value_typed.connect(sent.append)
-    monkeypatch.setattr(typed_value, "ask", lambda parent, setting: "0,25")
+    monkeypatch.setattr(typed_value, "ask", lambda parent, setting, suggested: "0,25")
     window.step_text.linkActivated.emit(SEND)
     assert sent == ["0,25"]
     window.value_entered("")
@@ -66,7 +66,7 @@ def test_a_value_not_taken_leaves_the_list_as_it_was(window, monkeypatch):
     window.types_values = True
     index = _open_limits(window)
     warned = []
-    monkeypatch.setattr(typed_value, "ask", lambda parent, setting: "0,25")
+    monkeypatch.setattr(typed_value, "ask", lambda parent, setting, suggested: "0,25")
     monkeypatch.setattr("okeydocu.ui.list_station.QMessageBox.warning",
                         lambda *args: warned.append(args[2]))
     window.step_text.linkActivated.emit(SEND)
@@ -80,6 +80,27 @@ def test_a_cancelled_question_sends_nothing(window, monkeypatch):
     _open_limits(window)
     sent = []
     window.value_typed.connect(sent.append)
-    monkeypatch.setattr(typed_value, "ask", lambda parent, setting: None)
+    monkeypatch.setattr(typed_value, "ask", lambda parent, setting, suggested: None)
     window.step_text.linkActivated.emit(SEND)
     assert sent == [] and window.sending is None
+
+
+def test_a_protective_conductor_limit_is_proposed_from_the_supply_cable(window):
+    index = _open_limits(window)
+    setting = window._listing(index).settings[0]
+    stated = {"cable_length": "10", "cross_section": "1,5"}.get
+    with speaking("de"):
+        assert typed_value.proposed("rlo", setting, lambda key: stated(key) or "") == "0,23"
+        assert typed_value.proposed("rlo", setting, lambda key: "") == ""
+        assert typed_value.proposed("riso", setting, lambda key: stated(key) or "") == ""
+
+
+def test_the_question_offers_what_the_element_proposes(window, monkeypatch):
+    asked = []
+    monkeypatch.setattr(typed_value, "ask",
+                        lambda parent, setting, suggested: asked.append(suggested))
+    window.types_values = True
+    window.place = window.place.entered({"cable_length": "10", "cross_section": "1,5"})
+    _open_limits(window)
+    window.step_text.linkActivated.emit(SEND)
+    assert asked == ["0,23"]

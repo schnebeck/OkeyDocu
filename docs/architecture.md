@@ -745,6 +745,8 @@ without a check, after which a search walks the object tree in a circle and stop
 until its power is cut. A value equal to a fixed entry of the list selects that entry. In the
 measuring window, "Send a value …" beside an open list asks for the number
 (`ui/typed_value.py`); once the instrument has taken it, the drawn list shows it as taken over.
+For a protective conductor limit in ohms, the number the element gives stands in the field, from
+length and cross-section of its supply cable (`conductor_limit`), as the guide proposes it.
 
 A reader thread owns the connection and separates replies from unsolicited events. Commands
 run one at a time; replies are matched through the command echo. Commands without an XML form reply with

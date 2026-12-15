@@ -176,7 +176,8 @@ class ListStation:
             return
         index, listing = self.listed
         setting = listing.settings[listing.selected]
-        number = typed_value.ask(self, setting)
+        suggested = typed_value.proposed(self.guide.function, setting, self.place.stated)
+        number = typed_value.ask(self, setting, suggested)
         if number is not None:
             self.sending = (index, listing, typed_value.worded(setting, number))
             self.value_typed.emit(number)
