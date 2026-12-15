@@ -211,7 +211,8 @@ bringt seinen eigenen Ablauf mit. Beim PROFITEST PRIME sind es sechs:
   ergänzt um die maßgeblichen Normabschnitte und den Zweck der Messung. Die Softkeys sind
   bedienbar wie am Gerät; die vom Element vorgegebene Einstellung ist markiert. Einen frei
   einstellbaren Wert, etwa einen eigenen Grenzwert, schickt der Laptop in das Feld, das am Gerät
-  mit dem Stift geöffnet ist; das Gerät übernimmt ihn sofort.
+  mit dem Stift geöffnet ist; das Gerät übernimmt ihn sofort. Für den Schutzleiterwiderstand
+  steht dort schon der Grenzwert, der sich aus Länge und Querschnitt der Anschlussleitung ergibt.
 - **Messen:** Das Ergebnis erscheint im Display-Abbild, zusammen mit dem Hinweis, wo als Nächstes
   zu messen ist.
 
@@ -289,6 +290,8 @@ direkt dort freigegeben.
   baugleiche Anlage. Offene Vorlagen entwickeln sich mit jeder Prüfung weiter; beim Abschluss
   werden Abweichungen zur Übernahme angeboten. Für Seriengeräte sind Prüfpunkte und Messungen
   verbindlich, nur die Reihenfolge ist frei, und Abweichungen sind zu begründen.
+
+![Ein Prüfplan an einer Maschine: Sein erster Schritt hat die geführte Messung an der Maschine geöffnet, die Messleitungen liegen an PE-Schiene und Gehäuse](docs/images/de/plan.png)
 
 **Protokolle.** Protokolle entstehen aus Vorlagen, die in einem grafischen Editor mit
 Live-Vorschau, Briefkopf und Logo gestaltet werden. Die Sprache, Deutsch oder Englisch, wird je

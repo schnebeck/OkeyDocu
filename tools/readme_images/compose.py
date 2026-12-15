@@ -25,7 +25,7 @@ FONTS = "/usr/share/fonts/truetype/noto/NotoSans-"
 NIGHT, DEEP = (12, 22, 38), (24, 44, 70)
 ORANGE, INK = (245, 158, 36), (26, 30, 36)
 # Pictures taken, by the name the README shows them under; {lang} is the language taken in.
-PLAIN = {"campaign": "campaign-{lang}", "overview": "overview-{lang}",
+PLAIN = {"campaign": "campaign-{lang}", "overview": "overview-{lang}", "plan": "plan-{lang}",
          "guide-dial": "guide-dial-{lang}", "guide-leads": "guide-leads-{lang}",
          "photo-marks": "photo-marks-{lang}", "settings-check": "settings-check-{lang}",
          "report": "report-{lang}-1", "languages": "languages", "banner": "banner-{lang}",
@@ -125,6 +125,13 @@ def banner(lang: str) -> None:
     canvas.convert("RGB").save(f"{OUT}banner-{lang}.png")
 
 
+def plan(lang: str) -> None:
+    """The plan run with the measuring window its step opened laid over it."""
+    canvas = Image.open(f"{OUT}plan-guide-{lang}.png").convert("RGBA")
+    laid(canvas, scaled(f"plan-window-{lang}", 900), (630, 290))
+    canvas.convert("RGB").save(f"{OUT}plan-{lang}.png")
+
+
 def reduced(source: str, target: str, colours="") -> None:
     """A picture with a palette: a fraction of the size, and no difference to the eye."""
     options = ["--quality", "88-100"] if not colours else [colours, "--nofs"]
@@ -155,6 +162,7 @@ languages()
 for lang, folder in FOLDERS.items():
     os.makedirs(os.path.join(REPO, folder), exist_ok=True)
     banner(lang)
+    plan(lang)
     for name, taken in PLAIN.items():
         reduced(f"{OUT}{taken.format(lang=lang)}.png", os.path.join(REPO, folder, f"{name}.png"))
     animation(lang)

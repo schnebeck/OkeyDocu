@@ -202,7 +202,9 @@ labels, and names the standards with their clauses the measurement rests on and 
 for. The softkeys of the drawing can be pressed: they switch the view or open the list of a
 setting and work it as on the instrument, with the choice the element states marked. A value
 entered by hand, such as a limit of your own, can be sent from the laptop to the field opened
-with the pen on the instrument; the instrument takes it over at once. The last
+with the pen on the instrument; the instrument takes it over at once. For a protective
+conductor limit the field already holds the one reckoned from length and cross-section of the
+supply cable. The last
 station waits for the result, puts its values on the drawn display and says where further
 readings are taken.
 
@@ -269,6 +271,8 @@ campaign template keeps the structure and the points of an inspection and can be
 installation or copied onto another of the same build. As an open pattern it is edited along the
 way and offers what a campaign did differently when it is ended; for series devices its points
 and measurements are fixed, their order is free, and deviations need a reason.
+
+![A test plan run on a machine: its first step opened the guided measurement at the machine, the test leads laid to PE bar and housing](docs/images/plan.png)
 
 **Reports.** Reports are made from templates in a graphical editor with live preview, letterhead
 and logo, in German or English, chosen for each report. A template block can show none,
