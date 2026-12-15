@@ -289,15 +289,29 @@ direkt dort freigegeben.
 
 **Protokolle.** Protokolle entstehen aus Vorlagen, die in einem grafischen Editor mit
 Live-Vorschau, Briefkopf und Logo gestaltet werden. Die Sprache, Deutsch oder Englisch, wird je
-Protokoll gewählt. Mitgeliefert werden vier Vorlagen: nach Elementen gegliedert, kompakt, nach
-Prüfplänen und Messgrößen geordnet sowie die Geräuschemissionsangabe. Eine davon ist
-Standard für neue Kampagnen. Das
+Protokoll gewählt. Mitgeliefert werden fünf Vorlagen: nach Elementen gegliedert, kompakt, nach
+Prüfplänen und Messgrößen geordnet, die Geräuschemissionsangabe und die Abnahme der
+Sicherheitsfunktionen einer Maschine. Eine davon ist Standard für neue Kampagnen. Das
 Protokoll nennt den Messtag und bei der Unterschrift das Abschlussdatum.
 
 Das erste Bild an der Anlage erscheint im Protokollkopf neben den Angaben zum Prüfobjekt; ein
 anderes lässt sich über sein Kontextmenü wählen. In der Gliederung nach Elementen stehen die
 Antworten eines Prüfplans als eigene Tabelle bei ihrem Element, die begründet ausgelassenen
-Fragen direkt darunter.
+Fragen direkt darunter. Ein Prüfplan, der an mehreren Elementen abgearbeitet wurde, etwa an
+jedem Not-Halt, steht auf Wunsch als eine Tabelle mit einer Spalte je Element. Die Bauteilliste
+nennt jedes Sicherheitsbauteil mit Typ und Seriennummer, nach Baugruppen, und markiert eine
+Seriennummer, die zwei Teile tragen. Ein Seitenumbruch stellt die folgenden Seiten quer, damit
+breite Tabellen die lange Seite bekommen.
+
+**Maschinen und ihre Bauteile.** Neben Anlagen kennt die Struktur die elektrische Ausrüstung
+einer Maschine, jedes Teil mit eigenem Symbol: Schaltschrank, Lasttrennschalter, Schütz,
+Leitungsschutzschalter, Sicherung, Netzteil, Antriebsregler, Klemmleiste, SPS,
+Sicherheitssteuerung, E/A- und Sicherheits-E/A-Baugruppen, Feldbus, Lüfter, Sensor,
+Verriegelungseinrichtung, Not-Halt, Drucktaster und Leuchtmelder, dazu je Klasse nach
+IEC 81346-2 eine allgemeine Art für den Rest. Seriennummern werden in einer Tabelle aller Teile
+unter einem Element erfasst, von Hand oder mit dem Scanner, und mit einer Liste aus dem
+Engineering-Werkzeug oder vom Hersteller abgeglichen: Was stimmt, was fehlt, was abweicht und
+was dem Baum fehlt.
 
 Mit dem Abschluss wird die Kampagne versiegelt. Archivierte PDFs erhalten eine Prüfsumme und
 bewahren die verwendete Vorlage. Protokolle lassen sich als PAdES signieren, mit einem

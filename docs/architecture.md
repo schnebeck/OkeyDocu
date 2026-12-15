@@ -60,6 +60,35 @@ lists; they are edited under Settings → Choice lists (`ui/choice_lists_page.py
 Supplied texts are stored in English in the database and translated through the catalogues; the
 facts are checked against two independent sources each.
 
+The electrical equipment of a machine has kinds of its own, named as IEC 81346-2 classes them:
+concrete parts with a picture of their own (control cabinet, switch-disconnector, contactor,
+circuit breaker, fuse, power supply, drive controller, terminal strip, PLC, safety controller,
+I/O and safety I/O module, fieldbus module, fan, sensor, interlocking device, emergency stop,
+push button, indicator light and more), and per class a general kind for what has none, marked
+by its letter (Q, F, T, K, S, P). A kind with `safety: true` in `data/kinds.yaml` also takes the
+features every safety component notes (`safety:` there): safety function, where its number was
+read, lot and permitted substitutes. A kind marked `since` came with a later version: the first
+start of that version adds it to a database an earlier one made, with the choice lists its
+features name (`store/supply.py`). The settings of the data folder (`settings.ini`, group
+`supplied`) note what was offered, so a kind deleted afterwards stays deleted; shipped
+templates of a later version (`LATER` in `reporting/template_loading.py`) are added the same
+way.
+
+“Components …” in the menu of the tree opens the parts below the chosen element as one table in
+the order of the tree (`ui/components_dialog.py`): identifier, designation, kind, maker, type,
+serial number, lot and where the number was read. A cell saves at once. Typing starts editing and
+Return goes on to the cell below, so a scanner that ends each code with Return fills a column
+part by part; several lines pasted fill it downwards (`ui/components_table.py`). The table shows
+the safety components, the elements whose kind offers a safety function or that name one, or all
+elements. A list of serial numbers is compared with it (`serials/`): a spreadsheet, read with the
+standard library from its first sheet, or CSV. A column headed as serial number and one headed
+as designation win; without them a row counts when a cell holds a reference designation and its
+last cell the number, as in the lists makers keep. A line belongs to the element whose
+designation it names, the same one or the end of a longer one. Each part then reads “matches”,
+“missing”, “differs” or “not in the list”, lines no element takes stand below as “not in the
+tree”, and a number two parts carry is marked; the missing numbers are taken in one step and
+note the list as their source.
+
 The tooltip of a value (`ui/choice_tips.py`) names only the properties in which the values
 of the list differ: for B, C, D “Circuit breaker” is left out, next to fuses it is
 there. A characteristic curve is drawn for the element: its rated current turns multiples into amperes, its
@@ -1577,7 +1606,33 @@ below the letterhead. The signature line can carry the result framed above it, g
 passed, red for failed; its fields may contain data fields, such as the name of the
 inspector.
 
+### Component list and check lists side by side
+
+The block “Component list” (`reporting/components.py`) lists every part below the installation
+that names a safety function, or is of a kind the block names (`kinds:`), with type, serial or lot
+number, where the number was read and its remarks, under the assembly right below the
+installation it sits in. A serial number two parts carry is marked on both.
+
+The block “Check lists side by side” (`reporting/checklists.py`, `reporting/checklist_nodes.py`)
+gathers a test plan assigned at several elements, such as one per emergency stop, into one
+sheet: a row per step, a column per element headed by the last part of its reference
+designation, the marks pass, fail and n/a, and the remarks of a row at its end, said once where
+all elements share them. A note of the plan opens a section, so a plan holds a check list and a
+shutdown matrix one under the other. Past `columns` elements (6) a further table takes the
+rest. Where a template holds this block, the measurements by structure leave out the answers it
+shows; the summary still counts them.
+
+Tables of one grid (`Table.grid`) share their columns, measured over all their rows, so the
+tables of a block line up one under the other (`share_widths` in `reporting/pdf_tables.py`).
+
 ### Page break
+
+The block “Page break” starts a new page, upright or across (`orientation: portrait` or
+`landscape`, empty keeps it); the pages that follow keep the orientation, and a break ahead of
+all text turns the first page (`reporting/pdf_document.py`). Tables there get the room of the
+long side. Running head, foot and page number follow the width of the page they stand on; a logo
+placed for an upright page keeps to the edges it is nearest to. The shipped template “Safety
+acceptance” keeps its first page upright and turns the rest across.
 
 Headings stay with what follows. Before a table a new page begins if the header row
 and the first rows no longer fit, before a photo row if one row of images no longer fits. If

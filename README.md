@@ -269,14 +269,18 @@ and measurements are fixed, their order is free, and deviations need a reason.
 
 **Reports.** Reports are made from templates in a graphical editor with live preview, letterhead
 and logo, in German or English, chosen for each report. A template block can show none,
-one or many measurements per element. Four templates come along: one ordered by element, a
+one or many measurements per element. Five templates come along: one ordered by element, a
 compact one, one that states the test plans first and then keeps each measured quantity
-together in the order measured, and the noise emission declaration. One of them is the default
-for new campaigns. A campaign is given its template, and its preview shows
+together in the order measured, the noise emission declaration, and the acceptance of the safety
+functions of a machine. One of them is the default for new campaigns. A campaign is given its template, and its preview shows
 the report drawn with it. The first picture attached to the installation stands in the head of
 the report, beside the fields that describe the tested object; another is chosen from its menu.
 Ordered by element, the answers of a test plan form a table of their own at their element, and
-the questions left out, each with its reason, follow right below. A report names the day
+the questions left out, each with its reason, follow right below. A plan worked through at
+several elements, such as one per emergency stop, can stand side by side as one table with a
+column per element; a component list names every safety component with type and serial
+number, by assembly, and marks a serial number two parts carry. A page break turns the pages
+that follow across, so wide tables get the long side. A report names the day
 measured on and, by the signature, the day the campaign was ended. Ending a campaign seals the
 record;
 archived PDFs carry a checksum and keep the template they were made with. Reports can be signed
@@ -284,6 +288,15 @@ as PAdES with an X.509 certificate from a PKCS#12 file or straight from an NSS d
 the one of Firefox or Thunderbird; pinentry asks for the key password.
 
 ![The first page of a report](docs/images/report.png)
+
+**Machines and their parts.** Besides installations, the structure knows the electrical
+equipment of a machine, each with a picture of its own: control cabinet, switch-disconnector,
+contactor, circuit breaker, fuse, power supply, drive controller, terminal strip, PLC, safety
+controller, I/O and safety I/O modules, fieldbus, fan, sensor, interlocking device, emergency
+stop, push button and indicator light, with a general kind per class of IEC 81346-2 for the
+rest. Serial numbers are typed into one table of all parts below an element, by hand or with a
+scanner, and compared with a list from the engineering tool or the maker: what matches, what is
+missing, what differs and what the tree lacks.
 
 **Records that last.** Measured values, units and time stamps cannot be changed once stored;
 content changes to a measurement are logged and marked in the report. Closed campaigns are sealed
